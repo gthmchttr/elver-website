@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="{{base}}assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="{{base}}assets/recursive.woff2" crossorigin>
+{{styles}}
+<script src="{{base}}assets/site.js" defer></script>
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="{{base}}index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="{{base}}docs/index.html">Docs</a>
+<a href="{{base}}docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+{{main}}
+<footer class="foot">
+<p>Elver 0.0.1. Loads data from A to B.</p>
+<p><a href="{{base}}assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>
