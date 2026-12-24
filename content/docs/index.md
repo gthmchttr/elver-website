@@ -4,7 +4,7 @@ kind: docs
 ---
 Elver is a command-line tool that loads data from A to B. A and B can each be files or a database. You describe the load in one short file, and Elver moves the rows.
 
-> **Version 0.0.1, in early development.** The core, the pipeline file and the connector SDK exist. The `elver` command and the CSV, JSON, Postgres, SQLite and DuckDB connectors are still being built. These pages describe how Elver works as designed, and mark what is planned.
+> **Version 0.0.1, an early version.** The `elver` command and the CSV, JSON, Postgres, SQLite and DuckDB connectors work. Commands, options and file formats can still change between versions.
 
 ## What a pipeline looks like
 
@@ -25,10 +25,11 @@ streams: [public.orders, public.customers]
 
 ## What it runs on
 
-Elver runs on your machine, for as long as the load takes. There is no server to keep running. Scheduling, transforming data and object storage are outside its scope, and so is Windows.
+Elver runs on Linux, for as long as the load takes. There is no server to keep running. Scheduling, transforming data and object storage are outside its scope, and so is Windows.
 
 ## Where to go next
 
+- [Install Elver](install.html) takes you from the source code to a working command.
 - [Your first pipeline](first-pipeline.html) goes from an empty file to a finished load.
 - [The pipeline file](pipeline-file.html) lists every option.
 - [How loading works](loading.html) explains append, replace, merge and what happens after a crash.

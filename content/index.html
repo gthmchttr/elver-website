@@ -30,7 +30,7 @@ streams: [public.orders, public.customers]
 <p>This is a whole pipeline. Everything you leave out, Elver decides, and it tells you what it chose and why.</p>
 </div>
 <p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/first-pipeline.html">Write your first pipeline</a></p>
-<div class="status"><p><strong>Version 0.0.1, in early development.</strong> The core, the pipeline file and the connector SDK exist. The <code>elver</code> command and the five connectors are still being built.</p></div>
+<div class="status"><p><strong>Version 0.0.1, an early version.</strong> The <code>elver</code> command and all five connectors work. Elver runs on Linux and is <a href="docs/install.html">built from source</a>.</p></div>
 </section>
 
 <section class="how">
@@ -102,13 +102,13 @@ orders.yaml:7:12: unknown option "profil", did you mean "profile"?
 <p>Each connector works in both directions, so any of the five can be A or B.</p>
 <div class="table" tabindex="0" role="region" aria-label="Connectors">
 <table>
-<thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th><th scope="col">Status</th></tr></thead>
+<thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th></tr></thead>
 <tbody>
-<tr><th scope="row">CSV</th><td>Many files at once, plain or compressed</td><td>Append, replace</td><td><span class="tag">Being built</span></td></tr>
-<tr><th scope="row">JSON</th><td>Many files at once, plain or compressed</td><td>Append, replace</td><td><span class="tag">Being built</span></td></tr>
-<tr><th scope="row">Postgres</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td><td><span class="tag">Being built</span></td></tr>
-<tr><th scope="row">SQLite</th><td>Tables or new rows</td><td>Append, replace, merge</td><td><span class="tag">Being built</span></td></tr>
-<tr><th scope="row">DuckDB</th><td>Tables or new rows</td><td>Append, replace, merge</td><td><span class="tag">Being built</span></td></tr>
+<tr><th scope="row">CSV</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
+<tr><th scope="row">JSON</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
+<tr><th scope="row">Postgres</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td></tr>
+<tr><th scope="row">SQLite</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>
+<tr><th scope="row">DuckDB</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>
 </tbody>
 </table>
 </div>

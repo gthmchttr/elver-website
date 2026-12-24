@@ -137,6 +137,8 @@ Elver remembers where each pipeline ended. `name` says which memory to use. A fi
 name: nightly
 ```
 
+If you rename the file, set `name` to the old name to continue where it stopped.
+
 ## Variables
 
 | You write | You get |

@@ -19,6 +19,7 @@ DIST = HERE / "dist"
 # In reading order. The sidebar and the previous and next links follow it.
 DOCS = [
     "index",
+    "install",
     "first-pipeline",
     "pipeline-file",
     "loading",

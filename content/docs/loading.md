@@ -4,8 +4,6 @@ kind: docs
 ---
 Every load answers two questions. What do we read? How do we write it? You can choose both for each stream, and Elver chooses whatever you leave open.
 
-> **Planned:** the command that runs loads is still being built. This page describes how it works as designed.
-
 ## One commit
 
 Rows first go to a staging area in the destination, where nobody can see them. When all of them have arrived, one atomic commit does three things together:
@@ -56,7 +54,7 @@ streams:
 Two things are good to know:
 
 - A row can be saved late with an older cursor value, and then a cursor can miss it. Merge reads back a little further to catch such rows, five minutes by default. Only a full read closes the gap completely.
-- With append, when several rows can share a cursor value, the rows at the newest value wait until a newer one appears. This way none is loaded twice.
+- With append, when several rows can share a cursor value, the rows at the newest value wait until a newer one appears. This way none is loaded twice. `elver run` tells you when rows are waiting. A cursor whose values are unique avoids the wait.
 
 A cursor does not see deleted rows. For those, read everything or capture changes.
 

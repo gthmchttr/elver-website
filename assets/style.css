@@ -88,7 +88,6 @@ table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.
 th, td { text-align: left; vertical-align: top; padding: 0.7rem clamp(0.7rem, 2vw, 1.25rem) 0.7rem 0; border-bottom: 1px solid var(--line); }
 thead th { font-weight: 400; color: var(--soft); font-size: 0.9375rem; }
 tbody th { font-weight: 600; }
-.tag { color: var(--from); }
 
 .landing section { padding: clamp(3rem, 8vw, 6.5rem) var(--edge) 0; }
 .landing section > * { max-width: 75rem; margin-inline: auto; }
