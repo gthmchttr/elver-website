@@ -1,0 +1,12 @@
+$ elver preview orders.yaml --rows 3
+╭────────────┬─────────────┬───────────────┬─────────────────────╮
+│         id │ customer_id │         total │ updated_at          │
+│ int64, key │       int64 │ decimal(12,2) │ timestamp, UTC      │
+├────────────┼─────────────┼───────────────┼─────────────────────┤
+│          1 │           2 │          1.10 │ 2026-01-01 00:01:00 │
+│          2 │           3 │          2.20 │ 2026-01-01 00:02:00 │
+│          3 │           4 │          3.30 │ 2026-01-01 00:03:00 │
+╰────────────┴─────────────┴───────────────┴─────────────────────╯
+
+3 rows of about 5,000 in public.orders. Nothing was written.
+Other streams to preview: billing.invoices, public.customers

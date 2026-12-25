@@ -1,9 +1,9 @@
-title: Install Elver
+title: Install
 description: Build the elver command and its connectors from source on Linux.
 kind: docs
+lead: Elver is one command, `elver`, and one small program for each connector. You build them from source, on Linux.
+about: the command and its connectors
 ---
-Elver is one command, `elver`, and one small program for each connector. You build them from source, on Linux.
-
 ## What you need
 
 - [Rust](https://www.rust-lang.org/tools/install) 1.89 or newer

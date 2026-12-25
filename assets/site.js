@@ -17,6 +17,10 @@ if (navigator.clipboard) {
   });
 }
 
+// The menu shows the page you are on, however long it is.
+const here = document.querySelector(".menu.wide [aria-current]");
+if (here) here.closest("nav").scrollTop = here.offsetTop - 300;
+
 // A page opened straight from disk loads its font too late to be used on its own.
 if (location.protocol === "file:") {
   const script = document.querySelector('script[src$="site.js"]');

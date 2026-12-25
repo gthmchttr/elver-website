@@ -1,0 +1,10 @@
+$ elver check shop.yaml
+╭─────────────┬────────┬───────────────────────────────────────────────────╮
+│ part        │ result │ details                                           │
+├─────────────┼────────┼───────────────────────────────────────────────────┤
+│ file        │ ok     │ shop.yaml is valid: postgres to sqlite, 3 streams │
+│ source      │ ok     │ postgres can be reached (connector 0.0.1)         │
+│ destination │ ok     │ sqlite can be reached (connector 0.0.1)           │
+╰─────────────┴────────┴───────────────────────────────────────────────────╯
+
+Next: elver plan shop.yaml

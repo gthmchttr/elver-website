@@ -1,35 +1,14 @@
-title: Introduction
-description: What Elver is, what it does, and where to begin.
+title: Overview
+description: Guides, reference and connectors for Elver, and a first pipeline file to start from.
 kind: docs
 ---
-Elver is a command-line tool that loads data from A to B. A and B can each be files or a database. You describe the load in one short file, and Elver moves the rows.
-
-> **Version 0.0.1, an early version.** The `elver` command and the CSV, JSON, Postgres, SQLite and DuckDB connectors work. Commands, options and file formats can still change between versions.
-
-## What a pipeline looks like
-
-```yaml title="orders.yaml"
-from: { postgres: { url: ${PG_URL} } }
-to:   { duckdb: { path: warehouse.db } }
-streams: [public.orders, public.customers]
-```
-
-`from` is where the data is, `to` is where it goes, and `streams` lists the tables to load. Everything else has a default.
-
-## What Elver takes care of
-
-- **Correct loads.** New data becomes visible in one atomic commit, together with a note of where the load ended. A crash never leaves half a commit behind.
-- **Loading only what is new.** Elver can read whole tables, only rows that moved since the last run, or every change a database records.
-- **Speed.** Rows go directly from the source to the destination, in parallel, in a compact column format called Arrow.
-- **Clear errors.** The whole file is checked before anything runs. You see every mistake at once, and no message repeats a value from your file.
-
-## What it runs on
-
-Elver runs on Linux, for as long as the load takes. There is no server to keep running. Scheduling, transforming data and object storage are outside its scope, and so is Windows.
-
-## Where to go next
-
-- [Install Elver](install.html) takes you from the source code to a working command.
-- [Your first pipeline](first-pipeline.html) goes from an empty file to a finished load.
-- [The pipeline file](pipeline-file.html) lists every option.
-- [How loading works](loading.html) explains append, replace, merge and what happens after a crash.
+<h1 class="pick"><label class="f">Load from <select id="from"><option value="csv">CSV files</option><option value="duckdb">DuckDB</option><option value="json">JSON files</option><option value="postgres" selected>Postgres</option><option value="sqlite">SQLite</option></select></label> <label class="t">to <select id="to"><option value="csv">CSV files</option><option value="duckdb" selected>DuckDB</option><option value="json">JSON files</option><option value="postgres">Postgres</option><option value="sqlite">SQLite</option></select></label>, <label><select id="much" aria-label="How much to load"><option value="all">everything each time</option><option value="new">only what is new</option></select></label></h1>
+<div class="result">
+<figure class="code"><figcaption>orders.yaml</figcaption><pre tabindex="0"><code id="file"><span class="a">from</span>: { <span class="k">postgres</span>: { url: "<span class="v">${PG_URL}</span>" } }
+<span class="b">to</span>:   { <span class="k">duckdb</span>: { path: warehouse.duckdb } }
+<span class="k">streams</span>: [orders, customers]</code></pre></figure>
+<div class="term"><p class="cmd">elver check orders.yaml</p><p class="cmd">elver plan orders.yaml</p><p class="cmd">elver run orders.yaml</p></div>
+</div>
+<p class="hint" id="hint" aria-live="polite">Every run loads both tables in full and replaces the old copy in one step.</p>
+{{shelf}}
+<script src="../assets/picker.js" defer></script>

@@ -1,0 +1,44 @@
+title: Run it on a schedule
+description: Run Elver from cron or any job runner, and notice when a run fails.
+kind: docs
+lead: Elver runs once and stops. Cron, or the job runner you already have, decides when.
+about: with cron or a job runner
+---
+## With cron
+
+Cron starts with almost no environment, so load your variables first and use full paths.
+
+```sh title="crontab -e"
+0 * * * *  . /etc/elver.env && /usr/local/bin/elver run /srv/shop.yaml >> /var/log/elver.log 2>&1
+```
+
+```sh title="/etc/elver.env, readable only by its user"
+export PG_URL='postgres://loader:password@db.example.com/shop'
+```
+
+Paths in the pipeline file start at the directory of that file, wherever Elver is run from.
+
+## Notice a failure
+
+The exit code says how a run ended. Let your job runner send an alert for anything but `0`.
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Something failed |
+| `2` | The file, a setting or the command line is wrong. Nothing was loaded |
+| `130` | Cancelled |
+
+`elver run shop.yaml --json` prints one JSON document with the rows of each table, and what failed and why.
+
+## Two runs at once
+
+A second run of the same pipeline is refused while the first one is still going. If this happens often, run it less often.
+
+If a source or destination is briefly out of reach, Elver tries again by itself, with longer and longer pauses, before it gives up.
+
+## In a container
+
+- Send `SIGTERM` to stop. Elver ends in good order within about two seconds.
+- Keep the directory `.elver` next to the pipeline file if you can. It holds the history that `elver status` shows. Without it, loads are still correct: the destination knows how far it is loaded.
+- Give each pipeline a fixed `name`. That is how it finds its place.

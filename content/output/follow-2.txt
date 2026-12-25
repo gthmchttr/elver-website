@@ -1,0 +1,9 @@
+$ elver run follow.yaml
+Loaded 2 streams. 12 rows in 0.3 s, 46 rows/s
+
+╭───────────┬────────┬──────┬───────┬────────┬──────────╮
+│ stream    │ result │ rows │  time │ rows/s │ rejected │
+├───────────┼────────┼──────┼───────┼────────┼──────────┤
+│ customers │ loaded │    0 │ 0.1 s │      - │        - │
+│ orders    │ loaded │   12 │ 0.1 s │     84 │        - │
+╰───────────┴────────┴──────┴───────┴────────┴──────────╯

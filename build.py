@@ -16,17 +16,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DIST = HERE / "dist"
 
-# In reading order. The sidebar and the previous and next links follow it.
-DOCS = [
-    "index",
-    "install",
-    "first-pipeline",
-    "pipeline-file",
-    "loading",
-    "connectors",
-    "building-a-connector",
-    "glossary",
-]
+# In reading order. The menu and the previous and next links follow it.
+GROUPS = {
+    "Start": ["index", "install", "first-pipeline"],
+    "Guides": [
+        "copy-a-database",
+        "load-only-new",
+        "follow-postgres",
+        "load-files",
+        "schedule",
+        "before-you-go-live",
+    ],
+    "Reference": ["commands", "pipeline-file", "connectors"],
+    "Connectors": ["csv", "duckdb", "json", "postgres", "sqlite"],
+    "Inside Elver": ["loading", "building-a-connector", "glossary"],
+}
+DOCS = [name for names in GROUPS.values() for name in names]
 
 
 # Code highlighting
@@ -78,10 +83,9 @@ def inline(text):
     parts = re.split(r"`([^`]+)`", text)
     for i, part in enumerate(parts):
         if i % 2:
-            parts[i] = f"<code>{html.escape(part, quote=False)}</code>"
-        else:
-            parts[i] = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
-    text = "".join(parts)
+            part = html.escape(part, quote=False).replace("*", "&#42;")
+            parts[i] = f"<code>{part}</code>"
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", "".join(parts))
     return re.sub(r"\[((?:(?!\]\().)+?)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
 
 
@@ -108,8 +112,94 @@ def table(rows):
     )
 
 
+# What the command printed, recorded from a terminal, in content/output
+
+def paint(column, text):
+    """The colors that the command itself uses."""
+    shown = html.escape(text, quote=False)
+    look = {
+        "ok": "ok", "loaded": "ok", "succeeded": "ok", "yes": "ok",
+        "no": "warn", "failed": "bad", "up to date": "dim",
+    }.get(text)
+    if column == "rejected":
+        look = "dim" if text in "0-" else "warn"
+    elif column in ("part", "from", "to", "stream", "connector"):
+        look = "name"
+    elif column == "why" or text == "-":
+        look = "dim"
+    elif column == "choice":
+        return f"<b>{shown}</b>"
+    return f'<span class="{look}">{shown}</span>' if look else shown
+
+
+def grid(lines):
+    """A table drawn with lines, as one that fits any screen."""
+    split = next(i for i, line in enumerate(lines) if line[0] == "├")
+    cells = [line.strip("│").split("│") for line in lines if line[0] == "│"]
+    head, rows = cells[:split], []
+    for row in cells[split:]:
+        row = [c.strip() for c in row]
+        if row[0]:
+            rows.append(row)
+        else:  # The line above goes on.
+            rows[-1] = [
+                f"{a}\n{b}" if b.startswith("next:") else f"{a} {b}".strip()
+                for a, b in zip(rows[-1], row)
+            ]
+    names = [c.strip() for c in head[0]]
+    classes = []
+    drawn = [line.strip("│").split("│") for line in lines if line[0] == "│"]
+    for i, (name, *cells) in enumerate(zip(names, head[0], *rows)):
+        right = any(row[i].strip() and row[i].startswith("  ") for row in drawn)
+        long = max(map(len, cells[1:])) > 40
+        classes.append(' class="r"' if right else ' class="long"' if long else "")
+    out = "<table><thead>"
+    for i, row in enumerate(head):
+        look = ' class="dim"' if i else ""
+        out += f"<tr{look}>" + "".join(
+            f"<th{c}>{html.escape(t.strip())}</th>" for c, t in zip(classes, row)
+        ) + "</tr>"
+    out += "</thead><tbody>"
+    for row in rows:
+        out += "<tr>" + "".join(
+            f"<td{c}>{paint(n, t)}</td>" for c, n, t in zip(classes, names, row)
+        ) + "</tr>"
+    return out + "</tbody></table>"
+
+
+def terminal(text):
+    command, *lines = text.strip("\n").split("\n")
+    out, at = [], 0
+    while at < len(lines):
+        if lines[at].startswith("╭"):
+            end = next(i for i in range(at, len(lines)) if lines[i].startswith("╰"))
+            out.append(grid(lines[at + 1 : end]))
+            at = end
+        elif lines[at]:
+            end = at
+            while end + 1 < len(lines) and lines[end + 1] and lines[end + 1][0] != "╭":
+                end += 1
+            part = lines[at]
+            for before, line in zip(lines[at:end], lines[at + 1 : end + 1]):
+                # A long line that the terminal broke is one line again.
+                part += (" " if len(before) > 85 and line[0] != " " else "\n") + line
+            part = html.escape(part, quote=False)
+            part = re.sub(r"^(Loaded)", r'<span class="ok">\1</span>', part)
+            part = re.sub(r"^([Ff]ailed:)", r'<span class="bad">\1</span>', part)
+            part = re.sub(r"^(\w+)(?=: (?:\d+ streams|succeeded))", r"<b>\1</b>", part)
+            part = re.sub(r"(?<=: )succeeded", '<span class="ok">succeeded</span>', part)
+            out.append(f"<p>{part}</p>")
+            at = end
+        at += 1
+    command = html.escape(command.removeprefix("$ "), quote=False)
+    return (
+        '<div class="term" tabindex="0" role="region" aria-label="In a terminal">'
+        f'<p class="cmd">{command}</p>{"".join(out)}</div>'
+    )
+
+
 def render(text):
-    """Returns the HTML and the second-level headings as (id, text)."""
+    """Returns the content as (kind, HTML), and the second-level headings as (id, text)."""
     kept = []
 
     def keep(m):
@@ -124,23 +214,53 @@ def render(text):
             level, title = len(heading[1]), inline(heading[2])
             if level == 2:
                 headings.append((slug(title), title))
-            out.append(f'<h{level} id="{slug(title)}">{title}</h{level}>')
+            out.append((f"h{level}", f'<h{level} id="{slug(title)}">{title}</h{level}>'))
         elif stash := re.fullmatch(r"\0(\d+)\0", block):
-            out.append(kept[int(stash[1])])
+            out.append(("code", kept[int(stash[1])]))
+        elif output := re.fullmatch(r"@output ([\w-]+)", block):
+            path = HERE / f"content/output/{output[1]}.txt"
+            out.append(("code", terminal(path.read_text())))
         elif block.startswith("|"):
-            out.append(table(lines))
+            out.append(("wide", table(lines)))
         elif block.startswith("> "):
-            out.append(f'<p class="note">{inline(" ".join(l[2:] for l in lines))}</p>')
+            note = inline(" ".join(line[2:] for line in lines))
+            out.append(("wide", f'<p class="note">{note}</p>'))
         elif re.match(r"- |\d+\. ", block):
             tag = "ul" if block[0] == "-" else "ol"
             items = re.split(r"^(?:- |\d+\. )", block, flags=re.M)[1:]
             items = "".join(f"<li>{inline(' '.join(i.split()))}</li>" for i in items)
-            out.append(f"<{tag}>{items}</{tag}>")
-        elif block.startswith("<"):
-            out.append(re.sub(r"\0(\d+)\0", lambda m: kept[int(m[1])], block))
+            out.append(("text", f"<{tag}>{items}</{tag}>"))
         else:
-            out.append(f"<p>{inline(' '.join(lines))}</p>")
-    return "\n".join(out), headings
+            out.append(("text", f"<p>{inline(' '.join(lines))}</p>"))
+    return out, headings
+
+
+def arrange(blocks):
+    """Puts code next to the words before it. A narrow screen shows one below the other."""
+    rows, words, side = [], [], []
+
+    def close():
+        if words and side:
+            rows.append(f'<div class="row pair"><div>{"".join(words)}</div>'
+                        f'<div class="side">{"".join(side)}</div></div>')
+        elif words or side:
+            rows.append(f'<div class="row">{"".join(words + side)}</div>')
+        words.clear()
+        side.clear()
+
+    for kind, block in blocks:
+        if kind == "code":
+            side.append(block)
+            continue
+        if side or kind in ("h2", "h3", "wide"):
+            # A heading stays with what it is about.
+            if not (kind == "wide" and len(words) == 1 and words[0].startswith("<h")):
+                close()
+        words.append(block)
+        if kind == "wide":
+            close()
+    close()
+    return "\n".join(rows)
 
 
 def read(path):
@@ -217,15 +337,35 @@ def eel():
 # Pages
 
 def menu(current, headings, pages):
-    items = []
-    for name in DOCS:
-        here = ' aria-current="page"' if name == current else ""
-        inner = ""
-        if here and len(headings) > 1:
-            links = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in headings)
-            inner = f"<ul>{links}</ul>"
-        items.append(f'<li><a href="{name}.html"{here}>{pages[name][0]["title"]}</a>{inner}</li>')
-    return f"<ul>{''.join(items)}</ul>"
+    out = ""
+    for group, names in GROUPS.items():
+        items = ""
+        for name in names:
+            here = ' aria-current="page"' if name == current else ""
+            inner = ""
+            if here and len(headings) > 1:
+                inner = f'<ul class="parts">{parts(headings)}</ul>'
+            title = pages[name][0].get("menu", pages[name][0]["title"])
+            items += f'<li><a href="{name}.html"{here}>{title}</a>{inner}</li>'
+        out += f"<p>{group}</p><ul>{items}</ul>"
+    return out
+
+
+def parts(headings):
+    return "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in headings)
+
+
+def shelf(pages):
+    """Every page with what it is about, for the first page."""
+    out = ""
+    for group, names in GROUPS.items():
+        links = "".join(
+            f'<li><a href="{n}.html">{pages[n][0].get("menu", pages[n][0]["title"])}</a> '
+            f'<span>{pages[n][0]["about"]}</span></li>'
+            for n in names if n != "index"
+        )
+        out += f"<section><h2>{group}</h2><ul>{links}</ul></section>"
+    return f'<div class="shelf">{out}</div>'
 
 
 def fill(template, values):
@@ -241,10 +381,11 @@ def main():
     shutil.copytree(HERE / "assets", DIST / "assets")
     (DIST / "docs").mkdir()
     layout = (HERE / "content/layout.html").read_text()
-    css = re.sub(r"\s*\n\s*", "\n", (HERE / "assets/style.css").read_text())
-    (DIST / "assets/style.css").write_text(css)
-    script = re.sub(r"(?m)^\s*//.*\n", "", (HERE / "assets/site.js").read_text())
-    (DIST / "assets/site.js").write_text(script)
+    for path in DIST.glob("assets/*.css"):
+        path.write_text(re.sub(r"\s*\n\s*", "\n", path.read_text()))
+    for path in DIST.glob("assets/*.js"):
+        path.write_text(re.sub(r"(?m)^\s*//.*\n", "", path.read_text()))
+    css = (DIST / "assets/style.css").read_text()
 
     def write(path, base, meta, main, styles=None):
         styles = styles or f'<link rel="stylesheet" href="{base}assets/style.css">'
@@ -257,22 +398,36 @@ def main():
 
     pages = {name: read(HERE / f"content/docs/{name}.md") for name in DOCS}
     template = (HERE / "content/docs.html").read_text()
+    sheets = "".join(
+        f'<link rel="stylesheet" href="../assets/{name}.css">\n' for name in ("style", "docs")
+    )
     for i, name in enumerate(DOCS):
         meta, text = pages[name]
-        content, headings = render(text)
+        if name == "index":
+            text = re.sub(r"^```([^\n]*)\n(.*?)\n```$", lambda m: code(m[1], m[2]), text,
+                          flags=re.M | re.S)
+            content, headings = fill(text, {"shelf": shelf(pages)}), []
+        else:
+            blocks, headings = render(text)
+            lead = f'<p class="lead">{inline(meta["lead"])}</p>'
+            content = f'<h1>{meta["title"]}</h1>\n{lead}\n{arrange(blocks)}'
         around = ""
         for at, rel, word in [(i - 1, "prev", "Previous"), (i + 1, "next", "Next")]:
             if 0 <= at < len(DOCS):
                 around += (f'<a rel="{rel}" href="{DOCS[at]}.html"><span>{word}</span> '
                            f'{pages[DOCS[at]][0]["title"]}</a>')
+        toc = ""
+        if len(headings) > 1:
+            toc = (f'<nav class="toc" aria-label="On this page"><p>On this page</p>'
+                   f"<ul>{parts(headings)}</ul></nav>")
         main = fill(template, {
             "menu": menu(name, headings, pages),
-            "title": meta["title"],
             "content": content,
+            "toc": toc,
             "around": around,
         })
         page = {**meta, "title": f'{meta["title"]} | Elver docs'}
-        write(f"docs/{name}.html", "../", page, main)
+        write(f"docs/{name}.html", "../", page, main, sheets)
 
     # Shown at any address, so its styles travel with it.
     meta, body = read(HERE / "content/404.html")

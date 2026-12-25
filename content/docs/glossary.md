@@ -1,6 +1,8 @@
 title: Glossary
 description: The words Elver uses, in plain language.
 kind: docs
+lead: The words Elver uses, in plain language.
+about: every term in one line
 ---
 | Word | Meaning |
 |---|---|

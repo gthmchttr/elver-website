@@ -1,9 +1,9 @@
-title: Building a connector
+title: Build a connector
 description: How an Elver connector is put together, and the rules that keep its loads correct.
 kind: docs
+lead: A connector is a small program written in Rust. The SDK handles the conversation with Elver, the data channels, cancelling and row counts. Your code reads, stages and commits.
+about: with the SDK
 ---
-A connector is a small program written in Rust. The SDK handles the conversation with Elver, the data channels, cancelling and row counts. Your code reads, stages and commits.
-
 Two files in the [repository](https://github.com/gthmchttr/elver) are the best companions to this page. `core/sdk/src/traits.rs` is the contract. `core/testkit/src/bin/elver-connector-ledger.rs` is a small working connector that uses nearly all of it.
 
 ## The pieces

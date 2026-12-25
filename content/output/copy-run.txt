@@ -1,0 +1,10 @@
+$ elver run shop.yaml
+Loaded 3 streams. 6,300 rows in 0.1 s, 58k rows/s
+
+╭──────────────────┬────────┬───────┬───────┬────────┬──────────╮
+│ stream           │ result │  rows │  time │ rows/s │ rejected │
+├──────────────────┼────────┼───────┼───────┼────────┼──────────┤
+│ customers        │ loaded │ 1,000 │ 0.1 s │    14k │        - │
+│ orders           │ loaded │ 5,000 │ 0.1 s │    70k │        - │
+│ billing_invoices │ loaded │   300 │ 0.1 s │     4k │        - │
+╰──────────────────┴────────┴───────┴───────┴────────┴──────────╯
