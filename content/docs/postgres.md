@@ -8,12 +8,7 @@ about: rights, locks, slots, types
 
 ## What it can do
 
-| Mode | Supported |
-|---|---|
-| `read: full`, `cursor` | Yes |
-| `read: resume` | Yes: every insert, update and delete |
-| `write: append`, `replace`, `merge` | Yes |
-| `together` | Yes, as a source and as a destination |
+@support postgres
 
 ## Connect
 

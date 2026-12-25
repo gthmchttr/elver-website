@@ -18,6 +18,7 @@ import accepts
 import scenarios
 import settings
 import speed
+import support
 
 HERE = Path(__file__).resolve().parent
 DIST = HERE / "dist"
@@ -462,6 +463,8 @@ def render(text, pair=None):
             out.append(("wide", speed.overview(route)))
         elif failed := re.fullmatch(r"@failure ([\w-]+)", block):
             out.append(("code", failure(failed[1])))
+        elif part := re.fullmatch(r"@support (\w+)", block):
+            out.append(("wide", support.all_of_them() if part[1] == "all" else support.one(part[1], inline)))
         elif block == "@tools":
             out.append(("wide", table(speed.tools())))
         elif wanted := re.fullmatch(r"@settings (\w+) (\w+)", block):

@@ -8,12 +8,7 @@ about: locks, memory, types
 
 ## What it can do
 
-| Mode | Supported |
-|---|---|
-| `read: full`, `cursor` | Yes |
-| `read: resume` | No: DuckDB keeps no change log to continue from. Use a cursor |
-| `write: append`, `replace`, `merge` | Yes |
-| `together` | Yes, as a source and as a destination |
+@support duckdb
 
 ## One program per file
 

@@ -1,0 +1,104 @@
+"""What each connector supports: one matrix for its own page, and one of all connectors."""
+
+import html
+
+NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "postgres": "Postgres", "sqlite": "SQLite"}
+FILES, TABLES = ("csv", "json"), ("duckdb", "postgres", "sqlite")
+WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
+MODES, FILE = "connectors.html#", "pipeline-file.html#"
+
+
+def each(names, *cell):
+    return dict.fromkeys(names, cell)
+
+
+# (what, setting, its page, {connector: (mark, a few words for the matrix of all, one sentence)})
+READ = [
+    ("Every row", "read: full", MODES + "read-full", each(NAMES, "yes", "", "Every row, on every run")),
+    ("Only newer rows", "read: cursor", MODES + "read-cursor",
+     each(NAMES, "yes", "", "Rows above the highest value of a column so far")),
+    ("Continue from the last run", "read: resume", MODES + "read-resume", {
+        **each(FILES, "yes", "new files", "Loads the files that are new since the last run"),
+        "postgres": ("yes", "every change", "Every insert, update and delete since the last run"),
+        "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
+        "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
+    }),
+    ("Notice deleted rows", "", "", {
+        **each(NAMES, "no", "", "Use `read: full` with `write: replace` to drop them"),
+        "postgres": ("yes", "with resume", "With `read: resume`"),
+    }),
+    ("Several tables from the same moment", "together", FILE + "together",
+     each(NAMES, "yes", "", "No table is newer than another")),
+    ("Read one table in parallel", "parallelism", FILE + "parallelism", {
+        "csv": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
+        "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
+        **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
+    }),
+]
+WRITE = [
+    ("Add rows", "write: append", MODES + "write-append", {
+        **each(FILES, "yes", "in a folder", "Adds a new file, so `path` must be a folder"),
+        **each(TABLES, "yes", "", "Leaves existing rows alone"),
+    }),
+    ("Swap everything", "write: replace", MODES + "write-replace",
+     each(NAMES, "yes", "", "The new rows appear all at once, at the end")),
+    ("Update by key", "write: merge", MODES + "write-merge", {
+        **each(FILES, "no", "", "Files have no keys, so a row cannot be found and changed"),
+        **each(TABLES, "yes", "", "Updates rows whose key exists, and adds the others"),
+    }),
+    ("Remove deleted rows", "", "", {
+        **each(FILES, "no", "", "Files have no keys, so a row cannot be found and removed"),
+        **each(TABLES, "yes", "from Postgres", "With `write: merge`, from a Postgres source read with `resume`"),
+    }),
+    ("Several tables in one commit", "together", FILE + "together", {
+        **each(FILES, "no", "", "Each table has its own files, and those change one at a time"),
+        **each(TABLES, "yes", "", "All tables change together, or none does"),
+    }),
+    ("Write one table in parallel", "parallelism", FILE + "parallelism", {
+        **each(NAMES, "yes", "", "Lanes fill it together"),
+        "sqlite": ("no", "", "SQLite allows one writer at a time"),
+    }),
+    ("Take in new columns", "", "", {
+        **each(FILES, "yes", "in new files", "In new files. Older ones stay as they are"),
+        **each(TABLES, "yes", "", "Adds them to the table"),
+    }),
+    ("Continue a large load after a failure", "profile: large", FILE + "profile",
+     each(NAMES, "yes", "", "Goes on after the last part that was saved")),
+]
+
+
+def mark(kind, words=""):
+    note = f" <small>{html.escape(words)}</small>" if words else ""
+    return f'<span class="mark {kind}">{WORDS[kind]}</span>{note}'
+
+
+def label(what, setting, page):
+    if not setting:
+        return what
+    return f'{what} <a href="{page}"><code>{setting}</code></a>'
+
+
+def draw(kind, name, head, groups):
+    width = len(head) + 1
+    columns = "".join(f'<th scope="col">{h}</th>' for h in head)
+    body = "".join(
+        f'<tbody><tr class="side"><th colspan="{width}" scope="rowgroup">{side}</th></tr>'
+        + "".join(f'<tr><th scope="row">{what}</th>' + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+                  for what, cells in rows) + "</tbody>"
+        for side, rows in groups)
+    return (f'<div class="table support {kind}" tabindex="0" role="region" aria-label="{name}">'
+            f'<table><thead><tr><td></td>{columns}</tr></thead>{body}</table></div>')
+
+
+def one(connector, inline):
+    rows = lambda table: [(label(*r[:3]), (mark(r[3][connector][0]), inline(r[3][connector][2]))) for r in table]
+    name = NAMES[connector]
+    return draw("one", f"What {name} supports", ("Supported", "Details"),
+                [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
+
+
+def all_of_them():
+    rows = lambda table: [(label(*r[:3]), [mark(*r[3][c][:2]) for c in NAMES]) for r in table]
+    head = [f'<a href="{c}.html">{n}</a>' for c, n in NAMES.items()]
+    return draw("all", "What each connector supports", head,
+                [("As a source", rows(READ)), ("As a destination", rows(WRITE))])

@@ -6,16 +6,7 @@ about: full, cursor, resume, append, replace, merge
 ---
 ## What each connector supports
 
-| | [CSV](csv.html) | [DuckDB](duckdb.html) | [JSON](json.html) | [Postgres](postgres.html) | [SQLite](sqlite.html) |
-|---|---|---|---|---|---|
-| `read: full` | yes | yes | yes | yes | yes |
-| `read: cursor` | yes | yes | yes | yes | yes |
-| `read: resume` | new files | no | new files | every change | no |
-| `write: append` | in a folder | yes | in a folder | yes | yes |
-| `write: replace` | yes | yes | yes | yes | yes |
-| `write: merge` | no | yes | no | yes | yes |
-| `together` as a source | yes | yes | yes | yes | yes |
-| `together` as a destination | no | yes | no | yes | yes |
+@support all
 
 `elver connectors` shows this for the versions you have installed, and `elver connectors sqlite` says why something is not possible.
 

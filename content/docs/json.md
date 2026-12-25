@@ -8,14 +8,7 @@ about: lines, arrays, nested objects
 
 ## What it can do
 
-| Mode | Supported |
-|---|---|
-| `read: full`, `cursor` | Yes |
-| `read: resume` | Yes: loads the files that are new since the last run |
-| `write: append` | Yes, in a folder. It adds a file |
-| `write: replace` | Yes |
-| `write: merge` | No: files have no keys, so a row cannot be found and changed |
-| `together` | As a source. Files cannot be committed in one step |
+@support json
 
 ## Which tables a path gives
 
