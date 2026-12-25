@@ -9,7 +9,8 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = still.matches, resting = false, side = "to";
 
-  // The new word pushes the old one out: up for the source, down for the destination.
+  // The new word pushes the old one out: up for the source, down for the destination. The line
+  // below it follows the width of the word.
   function roll(name) {
     const slot = selects[name].parentNode.querySelector(".slot");
     const old = slot.lastElementChild;
@@ -17,10 +18,15 @@
     word.textContent = names[selects[name].value];
     if (still.matches) return slot.replaceChildren(word);
     const way = name === "from" ? 1 : -1;
-    slot.replaceChildren(old, word);
+    const before = slot.offsetWidth;
+    slot.replaceChildren(word);
+    const after = slot.offsetWidth;
+    old.style.width = 0;
+    slot.prepend(old);
     const how = { duration: 520, easing: "cubic-bezier(0.3, 0.9, 0.3, 1)" };
     old.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-100 * way}%)`, opacity: 0 }], how).onfinish = () => old.remove();
     word.animate([{ transform: `translateY(${100 * way}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], how);
+    slot.animate([{ width: `${before}px` }, { width: `${after}px` }], how);
   }
 
   function show(name) {

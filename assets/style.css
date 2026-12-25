@@ -100,7 +100,7 @@ tbody th { font-weight: 600; }
 .roll.from { color: var(--from); } .roll.to { color: var(--to); }
 .roll select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
 .roll:has(:focus-visible) { outline: 3px solid var(--to); outline-offset: 6px; border-radius: 3px; }
-.slot { display: grid; overflow: hidden; overflow: clip; overflow-clip-margin: 0.02em; padding-right: 0.95em; min-width: 5.2em; }
+.slot { display: grid; overflow: hidden; overflow: clip; overflow-clip-margin: 0.02em; padding-right: 0.95em; }
 .slot span { grid-area: 1 / 1; }
 .slot::after { content: ""; position: absolute; right: 0.12em; top: 0.42em; width: 0.3em; height: 0.3em; border: solid; border-width: 0 0.075em 0.075em 0; transform: rotate(45deg); }
 .intro p { max-width: 31rem; margin-top: 1.4rem; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; }
