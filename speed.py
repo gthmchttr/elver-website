@@ -2,12 +2,13 @@
 
 import html
 import json
+import math
 import pathlib
 
 import scenarios
 
 DATA = json.loads((pathlib.Path(__file__).parent / "content/speed.json").read_text())
-WIDTH, HEIGHT, LEFT, RIGHT, TOP, BOTTOM = 720, 340, 46, 150, 14, 40
+WIDTH, HEIGHT, LEFT, RIGHT, TOP, BOTTOM = 720, 360, 52, 176, 34, 44
 
 
 def short(n):
@@ -18,40 +19,49 @@ def seconds(t):
     return f"{t:.1f} s" if t < 60 else f"{int(t // 60)} min {round(t % 60)} s"
 
 
-def rate(r):
-    return f"{r / 1e6:.2f}M" if r >= 1e6 else f"{round(r / 1000)}K"
-
-
 def ticks(top):
-    step = next(s for s in (50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000) if top / s <= 5)
-    return [i * step for i in range(int(top / step) + 2)]
+    """Round seconds from 0 to at least `top`."""
+    step = next(s for s in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 60) if top / s <= 6)
+    return [round(i * step, 1) for i in range(math.ceil(top / step - 1e-9) + 1)]
 
 
 def show(source, to):
     runs = DATA["routes"][f"{source}-{to}"]
     names = {"csv": "CSV", "json": "JSON"}
     title = f"{names.get(source, scenarios.NAMES[source])} to {names.get(to, scenarios.NAMES[to])}"
-    lines = {tool: [(r["rows"], r["rows"] / r["wall"]) for r in found] for tool, found in runs.items()}
-    marks = ticks(max(v for line in lines.values() for _, v in line))
-    most, last = marks[-1], max(DATA["sizes"])
+    lines = {tool: [(r["rows"], r["wall"]) for r in found] for tool, found in runs.items()}
+    last = max(DATA["sizes"])
+    # Lines of much slower tools leave the graph at the top, or the others could not be told apart.
+    slowest = {tool: max(v for _, v in line) for tool, line in lines.items()}
+    near = [v for tool, v in slowest.items() if lines[tool][-1][0] == last and v <= 5 * min(slowest.values())]
+    marks = ticks(max(near + [slowest["Elver"]]))
+    most = marks[-1]
     x = lambda n: LEFT + (WIDTH - LEFT - RIGHT) * n / last
     y = lambda v: HEIGHT - BOTTOM - (HEIGHT - TOP - BOTTOM) * v / most
-    out = [f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="Rows per second by table size, {title}. '
+    out = [f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="Time to load by number of rows, {title}. '
            'The table below has the numbers.">']
     for m in marks:
         out.append(f'<path class="grid" d="M{LEFT} {y(m):.1f}H{WIDTH - RIGHT}"/>'
-                   f'<text x="{LEFT - 8}" y="{y(m) + 4:.1f}" text-anchor="end">{rate(m) if 0 < m < 1e6 else f"{m / 1e6:g}M" if m else 0}</text>')
+                   f'<text x="{LEFT - 8}" y="{y(m) + 4:.1f}" text-anchor="end">{f"{m:g} s" if m else 0}</text>')
     for n in DATA["sizes"]:
         out.append(f'<text x="{x(n):.1f}" y="{HEIGHT - BOTTOM + 20}" text-anchor="middle">{short(n)}</text>')
-    out.append(f'<text x="{(LEFT + WIDTH - RIGHT) / 2:.0f}" y="{HEIGHT - 2}" text-anchor="middle">rows in the table</text>')
+    out.append(f'<text x="{(LEFT + WIDTH - RIGHT) / 2:.0f}" y="{HEIGHT - 5}" text-anchor="middle">rows loaded</text>')
+    out.append('<text x="0" y="14">time to load</text>')
     order = sorted(lines, key=lambda t: t == "Elver")
+    ends = []
     for tool in order:
-        points = [(x(n), y(v)) for n, v in lines[tool]]
+        points, line = [], lines[tool]
+        for (n0, v0), (n, v) in zip([line[0]] + line, line):
+            if v > most:
+                points.append((x(n0 + (n - n0) * (most - v0) / (v - v0)) if v > v0 else x(n), y(most)))
+                break
+            points.append((x(n), y(v)))
+        ends.append([points[-1][1], points[-1][0], tool, -slowest[tool]])
         look = "elver" if tool == "Elver" else "other"
         out.append(f'<g class="{look}"><path d="M' + "L".join(f"{a:.1f} {b:.1f}" for a, b in points) + '"/>'
-                   + "".join(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4"/>' for a, b in points) + "</g>")
+                   + "".join(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4"/>' for (a, b), (_, v) in zip(points, line) if v <= most) + "</g>")
     # Names at the ends of the lines, moved apart where they would touch.
-    ends = sorted([y(line[-1][1]), x(line[-1][0]), tool] for tool, line in lines.items())
+    ends.sort(key=lambda e: (e[0], e[3]))
     places = [e[0] for e in ends]
     for _ in range(50):
         for i in range(1, len(places)):
@@ -60,10 +70,11 @@ def show(source, to):
                 places[i - 1], places[i] = middle - 8.5, middle + 8.5
         if places[-1] > HEIGHT - BOTTOM + 2:
             places[-1] = HEIGHT - BOTTOM + 2
-    for (at, end, tool), place in zip(ends, places):
+    for (at, end, tool, _), place in zip(ends, places):
         look = ' class="us"' if tool == "Elver" else ""
+        took = seconds(slowest[tool]) if lines[tool][-1][0] == last else "over 2.5 min"
         out.append(f'<path class="lead-line" d="M{end + 6:.1f} {at:.1f}L{WIDTH - RIGHT + 14} {place:.1f}"/>'
-                   f'<text{look} x="{WIDTH - RIGHT + 18}" y="{place + 4:.1f}">{tool}</text>')
+                   f'<text{look} x="{WIDTH - RIGHT + 18}" y="{place + 4:.1f}">{tool} <tspan>{took}</tspan></text>')
     edges = [x(0)] + [(x(a) + x(b)) / 2 for a, b in zip(DATA["sizes"], DATA["sizes"][1:])] + [WIDTH - RIGHT + 6]
     for n, a, b in zip(DATA["sizes"], edges, edges[1:]):
         rows = sorted(((r["wall"], tool) for tool, found in runs.items() for r in found if r["rows"] == n))
@@ -83,8 +94,9 @@ def show(source, to):
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""
         body += f'<tr{look}><th scope="row">{tool}</th>{times}{cost}</tr>'
+    cut = " Lines that run off the top took longer; the time is next to the name." if max(slowest.values()) > most else ""
     return (
-        f'<figure class="graph"><figcaption><b>{title}: rows per second.</b> Higher is faster.</figcaption>'
+        f'<figure class="graph"><figcaption><b>{title}: time to load.</b> Lower is faster.{cut}</figcaption>'
         f'<div class="plot" tabindex="0" role="region" aria-label="Graph">{"".join(out)}</div><div class="tip" hidden></div></figure>'
         '<div class="table numbers" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
         f'<th scope="col">Time to load</th>{head}<th scope="col">CPU, 6M</th><th scope="col">Memory, 6M</th></tr></thead>'
