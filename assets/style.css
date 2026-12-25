@@ -115,10 +115,10 @@ tbody th { font-weight: 600; }
 .heart { fill: var(--heart); }
 @keyframes swim { from { stroke-dashoffset: 600; } }
 
-.file .code { background: none; width: fit-content; max-width: 100%; }
-.file .code figcaption { padding: 0; font-size: 1rem; }
-.file .code pre { padding: 0.4rem 0 0; font-size: clamp(0.72rem, 3.35vw, 2.1rem); line-height: 1.55; }
-.file .code button { top: -0.25rem; right: 0; background: var(--water); color: var(--ink); }
+.file .code { background: var(--page); width: fit-content; max-width: 100%; }
+.file .code figcaption { padding: 0.9rem 5rem 0 clamp(1rem, 2.5vw, 1.8rem); font-size: 1rem; }
+.file .code pre { padding: 0.4rem clamp(1rem, 2.5vw, 1.8rem) clamp(1rem, 2vw, 1.5rem); font-size: clamp(0.72rem, 2.9vw, 2rem); line-height: 1.55; }
+.file .code button { top: 0.6rem; right: 0.6rem; background: var(--page); color: var(--ink); }
 .file > p { max-width: 38rem; margin-top: 1.2rem; }
 .file > p + p { margin-top: 0.6rem; }
 #pause { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }

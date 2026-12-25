@@ -28,7 +28,7 @@
     const from = selects.from.value, to = selects.to.value;
     example.innerHTML = files[from][to];
     guide.href = `docs/${from}-to-${to}.html`;
-    guide.textContent = `${names[from]} to ${names[to]}: settings, speed and guide`;
+    guide.textContent = `${names[from]} to ${names[to]}: focused guide`;
   }
 
   function set(stop) {

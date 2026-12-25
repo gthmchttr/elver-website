@@ -59,8 +59,9 @@ article p code, article li code, article td code, article th code { background: 
 .term .ok { color: var(--good); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
 .term .name { all: unset; color: var(--aqua); } .term .dim { color: var(--deepsoft); }
 
-h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variation-settings: "MONO" 0; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.35em 0.4em; }
+h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variation-settings: "MONO" 0; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.35em min(0.75em, 4vw); }
 .pick label { display: grid; }
+.pick > span { align-self: flex-end; padding-bottom: 0.07em; }
 .pick small { font: 600 0.9375rem/1.4 var(--body); letter-spacing: 0; color: var(--soft); }
 .pick select { font: inherit; font-variation-settings: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-bottom: 0.07em solid; border-radius: 0; padding: 0 0.1em 0 0; cursor: pointer; field-sizing: content; max-width: 100%; }
 .pick select option { font: 1rem var(--body); color: var(--ink); background: var(--page); }
