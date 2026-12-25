@@ -88,10 +88,11 @@ section > .row:first-child { margin-top: 3rem; }
 .others li + li { margin: 0; }
 .others a { display: block; padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 0.5rem; text-decoration: none; }
 .others a:hover { border-color: var(--to); }
+article .table, .graph { max-width: 45rem; }
 .graph { position: relative; margin: 0; }
 .graph figcaption { margin-bottom: 0.75rem; }
 .plot { overflow-x: auto; }
-.plot svg { display: block; width: 100%; min-width: 33rem; max-width: 60rem; font: 12.5px var(--body); }
+.plot svg { display: block; width: 100%; min-width: 33rem; font: 12.5px var(--body); }
 .plot text { fill: var(--soft); font-variant-numeric: tabular-nums; }
 .plot .us { fill: var(--ink); font-weight: 700; }
 .plot path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -160,7 +161,7 @@ section > .row:first-child { margin-top: 3rem; }
 /* Side by side: the words, and what they are about */
 @media (min-width: 84rem) {
   .row, .result, .shelf, .part { max-width: none; }
-  .row > p, .row > ul, .row > ol { max-width: 45rem; }
+  .row :is(p, ul, ol) { max-width: 45rem; }
   .pair { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.75rem; align-items: start; }
   .row.pair > div + div { margin-top: 0; }
   .pair:has(h2) { border-top: 1px solid var(--line); padding-top: 2rem; }
