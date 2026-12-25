@@ -1,56 +1,10 @@
 title: SQLite
-description: Read from and write to SQLite files with Elver.
+description: Read from and write to SQLite files with Elver: locks, types, triggers and every setting.
 kind: docs
-lead: Reads from and writes to SQLite database files. SQLite itself is built in.
-about: database files
-needs: either=sqlite
+lead: Reads from and writes to SQLite database files. SQLite 3.55 is built in, so nothing else has to be installed.
+about: locks, types, triggers
 ---
-## This load
-
-@when to=sqlite
-The file is created if it does not exist.
-
-@choice yaml
-
-## Tables that come from a schema {when: from=postgres,duckdb to=sqlite}
-
-SQLite has no schemas. A table that comes from one needs a new name, with `as`.
-
-```yaml part
-streams:
-  - billing.invoices: { as: billing_invoices }
-```
-
-## Settings for reading {when: from=sqlite}
-
-@settings sqlite read
-
-## Settings for writing {when: to=sqlite}
-
-@settings sqlite write
-
-## Types when reading {when: from=sqlite}
-
-In SQLite each value has a type of its own. Elver goes by the declared type of the column and checks every value against it. One that does not fit is a rejected row.
-
-Dates kept as numbers are not guessed. Say what they are with `types`: `unix_seconds`, `unix_millis`, `unix_micros` or `julian_day`.
-
-## Types when writing {when: to=sqlite}
-
-Decimals become text, because SQLite would keep only about 15 digits of a number. Convert them to compare them as numbers.
-
-```sql title="In sqlite3"
-SELECT * FROM orders WHERE CAST(total AS REAL) > 10;
-```
-
-## Good to know when writing {when: to=sqlite}
-
-- **One writer at a time.** Loads into SQLite use one lane, and other programs cannot write until the load is over.
-- **A merge creates the primary key** of a new table. A replace does not.
-- **Your own tables keep** their indexes, constraints, defaults and extra columns. Triggers fire as usual.
-- **A replace deletes and inserts** all rows, so delete and insert triggers both fire.
-- **Values that SQLite cannot hold are refused:** NaN, and dates outside the years 0 to 9999.
-- **The file keeps its size** after a load. `VACUUM` gives unused space back.
+{{routes}}
 
 ## What it can do
 
@@ -60,3 +14,94 @@ SELECT * FROM orders WHERE CAST(total AS REAL) > 10;
 | `read: resume` | No: SQLite keeps no change log to continue from. Use a cursor |
 | `write: append`, `replace`, `merge` | Yes |
 | `together` | Yes, as a source and as a destination |
+
+## Locks and other programs
+
+| | With a write-ahead log | Without one |
+|---|---|---|
+| **While Elver reads** | Others can read and write | Others can read. Their commits wait |
+| **While Elver writes** | Others can read. Writing waits | Writing waits, and during a large load reading too |
+
+- **Elver never changes the journal mode** of your file.
+- **`busy_timeout`** is how long Elver waits while another program holds the file.
+- **Two loads into one file** take turns. The file `<file>-elver-lock` marks this, and is harmless when it is left behind.
+- **One file can be both** source and destination.
+
+## Types when reading
+
+In SQLite each value has a type of its own. Elver goes by the declared type of the column and checks every value against it. One that does not fit is a rejected row.
+
+| Declared as | Read as |
+|---|---|
+| `INTEGER`, `BIGINT` and other names with `INT` | 64-bit integer |
+| `SMALLINT`, `TINYINT` | 16-bit integer |
+| `BOOLEAN` | True or false, from 1 and 0 |
+| `REAL`, `DOUBLE`, `FLOAT` | 64-bit float |
+| `DECIMAL(p,s)`, `NUMERIC(p,s)` | Decimal |
+| `DECIMAL`, `NUMERIC` | Exact text |
+| `TEXT`, `VARCHAR`, `CHAR` | Text |
+| `DATE`, `TIME`, `DATETIME`, `TIMESTAMP`, `TIMESTAMPTZ` | The same, from ISO 8601 text |
+| `UUID`, `JSON`, `BLOB` | The same |
+| Nothing, or a name not listed | What all its values have in common. The column is scanned first |
+
+A decimal that SQLite itself has turned into a float may already have lost digits.
+
+## Dates kept as numbers
+
+They are not guessed. Say what they are with `types`: `unix_seconds`, `unix_millis`, `unix_micros` or `julian_day`.
+
+```yaml part
+from:
+  sqlite:
+    path: app.db
+    types: { "events.at": "unix_millis" }
+```
+
+## Types when writing
+
+| Type | Stored as |
+|---|---|
+| Decimals | Text, with all their digits |
+| Dates and times | ISO 8601 text. UTC ends in `+00:00` |
+| UUID, JSON | Text |
+| Whole numbers, true and false | Integer |
+| Floats | Real |
+
+SQLite has no decimal type and would keep only about 15 digits of a number. Convert decimals to compare them as numbers.
+
+```sql title="In sqlite3"
+SELECT * FROM orders WHERE CAST(total AS REAL) > 10;
+```
+
+`NaN`, and dates outside the years 0 to 9999, are refused.
+
+## Tables from a schema
+
+SQLite has no schemas. A table that comes from one needs a new name, with `as`.
+
+```yaml part
+streams:
+  - billing.invoices: { as: billing_invoices }
+```
+
+## Your own tables
+
+- **They keep** their indexes, constraints, defaults, triggers and extra columns, and views keep working.
+- **A replace deletes and inserts** all rows, so delete and insert triggers both fire.
+- **Foreign keys** are never cascaded. A load that would leave more rows pointing to nothing is refused.
+- **A column that would change a value** refuses it, such as a `DECIMAL` column and a number with more than 15 digits. Declare it `TEXT`.
+- **A merge creates the primary key** of a new table. A replace does not.
+
+## Size and speed
+
+- **Loads into SQLite use one lane,** because it allows one writer.
+- **Tables are read in several parts at once.** Views and `WITHOUT ROWID` tables are read by one lane.
+- **The file keeps its size** after a load. `VACUUM` gives unused space back.
+
+## Settings for reading
+
+@settings sqlite read
+
+## Settings for writing
+
+@settings sqlite write

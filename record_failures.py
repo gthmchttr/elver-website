@@ -45,14 +45,14 @@ def failures(psql):
 
     def no_key(place):
         psql("create table events(id bigint, note text)", place.dbs[0])
-        (place.dir / "orders.yaml").write_text(PG + TO + "streams: [events]\ndefaults: { read: resume, write: merge }\n")
+        (place.dir / "orders.yaml").write_text(PG + TO + "streams: [events]\nsettings: { read: resume, write: merge }\n")
         return place.show("elver plan orders.yaml", codes=(1, 2))
 
     def no_key_known(place):
         db = duckdb.connect(str(place.dir / "shop.duckdb"))
         db.execute("create table events(id bigint, note text)")
         db.close()
-        (place.dir / "orders.yaml").write_text(DUCK + TO + "streams: [events]\ndefaults: { read: full, write: merge }\n")
+        (place.dir / "orders.yaml").write_text(DUCK + TO + "streams: [events]\nsettings: { read: full, write: merge }\n")
         return place.show("elver plan orders.yaml", codes=(1, 2))
 
     def in_use(place):
@@ -89,13 +89,13 @@ def failures(psql):
         return place.show("elver plan orders.yaml", codes=(1, 2))
 
     def renamed(place):
-        text = LITE + TO + "streams: [orders]\ndefaults: { read: { cursor: id }, write: append }\n"
+        text = LITE + TO + "streams: [orders]\nsettings: { read: { cursor: id }, write: append }\n"
         (place.dir / "orders.yaml").write_text(text)
         place.show("elver run orders.yaml")
         os.rename(place.dir / "orders.yaml", place.dir / "sales.yaml")
         return place.show("elver run sales.yaml", codes=(1, 2))
 
-    following = PG + TO + "streams: [orders]\ndefaults: { read: resume, write: merge }\n"
+    following = PG + TO + "streams: [orders]\nsettings: { read: resume, write: merge }\n"
     refused = {"PG_URL": "postgres://postgres:secret@localhost:6432/shop"}
     return [
         simple("refused", "postgres", PG + TO + "streams: [orders]\n", "elver check orders.yaml", env=refused),
@@ -105,10 +105,10 @@ def failures(psql):
         ("connector", "sqlite", "duckdb", missing),
         simple("stream", "sqlite", LITE + TO + "streams: [ordres]\n"),
         ("key", "duckdb", "duckdb", no_key_known),
-        simple("resume", "sqlite", LITE + TO + "streams: [orders]\ndefaults: { read: resume, write: merge }\n"),
-        simple("merge", "sqlite", LITE + OUT + "streams: [orders]\ndefaults: { read: full, write: merge }\n", to="csv"),
+        simple("resume", "sqlite", LITE + TO + "streams: [orders]\nsettings: { read: resume, write: merge }\n"),
+        simple("merge", "sqlite", LITE + OUT + "streams: [orders]\nsettings: { read: full, write: merge }\n", to="csv"),
         ("changed-file", "csv", "duckdb",
-         twice(changed_file, CSV + TO + "streams: [orders]\ndefaults: { read: resume, write: append }\n")),
+         twice(changed_file, CSV + TO + "streams: [orders]\nsettings: { read: resume, write: append }\n")),
         ("no-key", "postgres", "duckdb", no_key),
         ("truncate", "postgres", "duckdb", twice(lambda p: psql("truncate orders", p.dbs[0]), following)),
         ("in-use", "csv", "duckdb", in_use),

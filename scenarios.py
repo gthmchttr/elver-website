@@ -4,6 +4,8 @@
 file that was not run.
 """
 
+import re
+
 NAMES = {
     "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files",
     "postgres": "Postgres", "sqlite": "SQLite",
@@ -31,6 +33,7 @@ LABELS = {
     "one": "many files into one table",
     "keep": "everything, keeping deleted rows",
     "whole": "the whole database",
+    "move": "move for good",
     "columns": "a few columns only",
     "large": "one very large table",
     "skip": "everything but bad rows",
@@ -50,6 +53,7 @@ def possible(name, source, to):
         "one": from_files,
         "keep": not to_files,
         "whole": not from_files,
+        "move": not from_files and not to_files,
         "columns": True,
         "large": not from_files and not to_files,
         "skip": from_files,
@@ -80,17 +84,17 @@ def pipeline(name, source, to):
         lines = [f'path: "sales/*.{source}"', "stream: sales"]
 
     if name == "changed":
-        rest = f"defaults: {{ read: {{ cursor: updated_at }}, write: merge{key} }}"
+        rest = f"settings: {{ read: {{ cursor: updated_at }}, write: merge{key} }}"
     elif name == "new":
-        rest = "defaults: { read: { cursor: id }, write: append }"
+        rest = "settings: { read: { cursor: id }, write: append }"
     elif name == "follow":
-        rest = "defaults: { read: resume, write: merge }\noptions:  { together: true }"
+        rest = "settings: { read: resume, write: merge, together: true }"
     elif name == "history" or name == "files":
-        rest = "defaults: { read: resume, write: append }"
+        rest = "settings: { read: resume, write: append }"
     elif name == "update":
-        rest = "defaults: { read: resume, write: merge }"
+        rest = "settings: { read: resume, write: merge }"
     elif name == "keep":
-        rest = f"defaults: {{ read: full, write: merge{key} }}"
+        rest = f"settings: {{ read: full, write: merge{key} }}"
     elif name == "whole":
         file, streams = "shop.yaml", "streams: all"
         if source == "postgres" and to == "sqlite":
@@ -99,19 +103,27 @@ def pipeline(name, source, to):
                 "  - billing.invoices: { as: billing_invoices }"
             )
         if to not in FILES:
-            rest = "options: { together: true }"
+            rest = "settings: { together: true }"
+    elif name == "move":
+        file, rest = "move.yaml", "settings: { together: true }"
+        if to == "sqlite":
+            rest = f"settings: {{ write: merge{key}, read: full, together: true }}"
     elif name == "columns":
         streams = (
             "streams:\n  - customers:\n      columns: [id, name]\n      as: customer_names"
         )
         file = "customers.yaml"
     elif name == "large":
-        streams, rest = "streams: [orders]", "options: { profile: large }"
+        streams, rest = "streams: [orders]", "settings: { profile: large }"
         if source == "duckdb":
             streams = "streams:\n  - orders: { key: id }"
     elif name == "skip":
-        rest = "defaults: { max_rejected: 10 }"
+        rest = "settings: { max_rejected: 10 }"
 
+    if rest.count(":") > 3:
+        # One setting on each line is easier to read than a long line.
+        inside = re.split(r", (?![^{]*\})", rest.removeprefix("settings: { ").removesuffix(" }"))
+        rest = "settings:\n  " + "\n  ".join(inside)
     target = TO[to]
     if source == to == "postgres":
         target = "{ url: ${TARGET_URL} }"
@@ -122,6 +134,20 @@ def pipeline(name, source, to):
         top = f"from:\n  {source}:\n    " + "\n    ".join(lines)
         bottom = f"to: {{ {to}: {target} }}"
     return file, "\n".join(filter(None, [top, bottom, streams, rest]))
+
+
+def finish(to):
+    """The SQL that gives moved tables what Elver does not copy."""
+    if to == "sqlite":
+        return "CREATE INDEX orders_customer ON orders (customer_id);"
+    keys = "ALTER TABLE customers ADD PRIMARY KEY (id);\nALTER TABLE orders ADD PRIMARY KEY (id);"
+    if to == "duckdb":
+        return keys
+    return (keys + "\nALTER TABLE orders ADD FOREIGN KEY (customer_id)\n  REFERENCES customers;"
+            "\nCREATE INDEX ON orders (customer_id);")
+
+
+COMPARE = "SELECT count(*), max(id), sum(total) FROM orders;"
 
 
 def pairs():

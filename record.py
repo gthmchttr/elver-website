@@ -192,6 +192,29 @@ class Place:
         db.close()
         return found
 
+    def sql(self, side, text):
+        """Runs SQL in the source or the destination, and returns the last row."""
+        kind = self.source if side == "from" else self.to
+        if kind == "postgres":
+            found = psql(text, self.dbs[0 if side == "from" else -1])
+            return found.split("|") if found else None
+        name = dict(sqlite="app.db", duckdb="shop.duckdb") if side == "from" else dict(sqlite="copy.db", duckdb="warehouse.duckdb")
+        db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
+        row = None
+        for part in filter(str.strip, text.split(";")):
+            row = db.execute(part).fetchone()
+        db.commit()
+        db.close()
+        return row
+
+    def finish(self):
+        """The last steps of a move: the SQL is accepted and both sides hold the same."""
+        self.sql("to", scenarios.finish(self.to))
+        both = [self.sql(side, scenarios.COMPARE) for side in ("from", "to")]
+        a, b = [(int(n), int(m), round(float(t), 2)) for n, m, t in both]
+        if a != b or a[0] != ORDERS:
+            raise RuntimeError(f"moved {a}, found {b}")
+
     def close(self):
         for name in self.dbs:
             psql("select pg_drop_replication_slot(slot_name) from pg_replication_slots "
@@ -225,7 +248,7 @@ def expected(name):
     """The table to look at, and its rows after the first and the second run."""
     return {
         "all": ("orders", ORDERS, ORDERS - 9), "whole": ("orders", ORDERS, ORDERS - 9),
-        "large": ("orders", ORDERS, ORDERS - 9), "keep": ("orders", ORDERS, ORDERS + 1),
+        "large": ("orders", ORDERS, ORDERS - 9), "move": ("orders", ORDERS, ORDERS), "keep": ("orders", ORDERS, ORDERS + 1),
         "changed": ("orders", ORDERS, ORDERS + 1), "new": ("orders", ORDERS, ORDERS + 1),
         "follow": ("orders", ORDERS, ORDERS - 9), "history": ("orders", ORDERS, ORDERS + 12),
         "files": ("orders", ORDERS, ORDERS + 2), "update": ("orders", ORDERS, ORDERS + 1),
@@ -258,6 +281,9 @@ def record(base, name, source, to):
         if source in scenarios.FILES and name in ("all", "large"):
             second = ORDERS + 2
         found = [place.count(table)]
+        if name == "move":
+            place.finish()
+            return out
         place.change()
         out["again"] = place.show(f"elver run {file}")
         found.append(place.count(table))
@@ -297,7 +323,7 @@ def record_setting(base, connector, side, s):
                         before += "".join("\n" + last.replace("1", str(i), 1) for i in range(2, 12001))
                         sample = before + "\n" + after
                     path.write_text(sample.strip("\n") + "\n")
-            (place.dir / "orders.yaml").write_text(text + "\nstreams: all\noptions: { parallelism: 1 }\n")
+            (place.dir / "orders.yaml").write_text(text + "\nstreams: all\nsettings: { parallelism: 1 }\n")
             if side == "read":
                 out[name] = place.show(f"elver {s.get('command', 'preview')} orders.yaml", codes=(0, 1))
             else:

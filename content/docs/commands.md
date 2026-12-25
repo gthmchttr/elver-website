@@ -16,6 +16,14 @@ about: options, output, exit codes
 | `elver run <file>` | Loads | `--state`, `--json` |
 | `elver status [file]` | Shows past runs, and how far each stream is loaded | `--state`, `--json` |
 
+## init
+
+Writes a file to start from, with every setting explained in it.
+
+```sh title="In your shell"
+elver init orders.yaml --from postgres --to duckdb
+```
+
 ## connectors
 
 Shows what each installed connector can read and write. Add a name to see its limits and settings.
@@ -28,29 +36,29 @@ A connector is a program called `elver-connector-<name>`. Elver looks for it nex
 
 Tells you whether the file is valid and both ends can be reached. No data moves.
 
-@choice check
+@example check
 
 What it says when the source cannot be reached:
 
-@choice bad
+@example bad
 
 ## preview
 
 Shows 10 rows of the first stream, or of the one you name. `--rows 3` shows three.
 
-@choice preview
+@example preview
 
 ## plan
 
 Shows where each stream goes, and every choice with its reason. No data moves.
 
-@choice plan
+@example plan
 
 ## run
 
 A stream that fails does not keep the others from loading.
 
-@choice run
+@example run
 
 Ctrl-C stops a run in good order, within about two seconds. The next run carries on from there.
 
@@ -58,7 +66,7 @@ Ctrl-C stops a run in good order, within about two seconds. The next run carries
 
 Without a file, it lists every pipeline that ran from this directory.
 
-@choice status
+@example status
 
 A run is `running`, `succeeded`, `failed`, `cancelled`, or `interrupted` if it was killed. The history is kept in `.elver/state.db` next to the pipeline file, or where `--state` says. It holds the last 200 runs of each pipeline.
 

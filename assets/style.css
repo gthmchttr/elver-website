@@ -94,7 +94,16 @@ tbody th { font-weight: 600; }
 .landing h2 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); font-weight: 700; margin-bottom: 1.5rem; }
 
 .landing .hero { background: var(--water); padding-top: clamp(1.5rem, 4vw, 3.5rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
-.intro h1 { font-size: clamp(2.6rem, 7.4vw, 5.6rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; max-width: 9.5em; }
+.intro h1 { font-size: max(min(10.6vw, 2.6rem), min(7.4vw, 5.6rem)); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; }
+.intro h1 > span { display: block; white-space: nowrap; }
+.roll { position: relative; display: inline-grid; cursor: pointer; border-bottom: 0.06em solid; margin-top: max(0.45em, 1.8rem); padding-bottom: 0.06em; line-height: 1.12; }
+.roll.from { color: var(--from); } .roll.to { color: var(--to); }
+.roll small { position: absolute; left: 0; bottom: calc(100% + 0.3rem); font: 600 0.9375rem/1 var(--body); letter-spacing: 0; color: var(--soft); }
+.roll select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.roll:has(:focus-visible) { outline: 3px solid var(--to); outline-offset: 6px; border-radius: 3px; }
+.slot { display: grid; overflow: hidden; overflow: clip; overflow-clip-margin: 0.02em; padding-right: 0.95em; min-width: 5.2em; }
+.slot span { grid-area: 1 / 1; }
+.slot::after { content: ""; position: absolute; right: 0.12em; top: 0.42em; width: 0.3em; height: 0.3em; border: solid; border-width: 0 0.075em 0.075em 0; transform: rotate(45deg); }
 .intro p { max-width: 31rem; margin-top: 1.4rem; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; }
 .hero .eel { display: block; width: 100vw; max-width: none; margin-left: calc(50% - 50vw); height: clamp(9rem, 24.3vw, 27rem); margin-top: 0.75rem; margin-bottom: 0.5rem; pointer-events: none; }
 .s1 { stop-color: var(--from); }
@@ -112,6 +121,16 @@ tbody th { font-weight: 600; }
 .file .code pre { padding: 0.4rem 0 0; font-size: clamp(0.72rem, 3.35vw, 2.1rem); line-height: 1.55; }
 .file .code button { top: -0.25rem; right: 0; background: var(--water); color: var(--ink); }
 .file > p { max-width: 38rem; margin-top: 1.2rem; }
+.file > p + p { margin-top: 0.6rem; }
+#pause { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.what .two { display: grid; gap: 2rem clamp(2.5rem, 6vw, 6rem); }
+.what p + p { margin-top: 1rem; }
+.what .big { font: 500 clamp(1.25rem, 2.2vw, 1.6rem)/1.4 var(--display); font-variation-settings: "MONO" 0; }
+.what h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.6rem; }
+.what ul { padding-left: 1.3rem; }
+.what ul + h3 { margin-top: 1.75rem; }
+.what li + li { margin-top: 0.35rem; }
+.what li::marker { color: var(--to); }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
 .status { margin-top: 2.5rem !important; }
 .status { font-size: 1rem; }
@@ -158,6 +177,7 @@ tbody th { font-weight: 600; }
 @media (min-width: 58rem) {
   .hero .eel { margin-top: -7.5vw; }
   .split { grid-template-columns: 7fr 5fr; }
+  .what .two { grid-template-columns: 1fr 1fr; }
   .rely dl > div { display: grid; grid-template-columns: 5fr 7fr; gap: 3rem; }
   .rely dd { margin: 0.15rem 0 0; }
   .mistakes { grid-template-columns: 5fr 7fr; }

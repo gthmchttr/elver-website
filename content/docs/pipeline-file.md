@@ -1,62 +1,54 @@
 title: The pipeline file
-description: Every option of an Elver pipeline file, with its default and an example.
+description: Every setting of an Elver pipeline file, with its default and an example.
 kind: docs
 lead: One YAML file says what to load, from where, to where. Elver decides everything you leave out.
-about: every option, with examples
+about: every setting, with examples
 ---
-## Your file
+## The whole file
 
-`from` and `to` take one connector each, with its settings. `streams` lists what to load: tables, views, or sets of files.
+Five parts, and only the first three are needed.
 
-@choice yaml
+```yaml title="orders.yaml"
+from: { postgres: { url: ${PG_URL} } }       # one connector, with its settings
+to:   { duckdb: { path: warehouse.duckdb } } # one connector, with its settings
+streams:                                     # what to load
+  - customers
+  - orders: { read: { cursor: updated_at } } # settings for this table alone
+settings:                                    # settings for all tables, and for the load
+  write: merge
+  parallelism: 4
+name: shop                                   # how the pipeline finds its saved place
+```
 
-`elver plan {{file}}` shows what Elver chose for everything else, and why.
+`elver plan orders.yaml` shows what Elver chose for everything else, and why.
+
+| Setting | Under `settings` | Under one table |
+|---|---|---|
+| `read`, `write`, `key`, `columns`, `max_rejected` | For every table that does not set its own | For that table |
+| `as` | no | For that table |
+| `together`, `profile`, `parallelism` | For the whole load | no |
 
 ## read
 
-What to read on each run: `full`, `{ cursor: column }` or `resume`.
+What to read on each run: `full`, `{ cursor: column }` or `resume`. [What each does](connectors.html).
 
 **If left out:** `full`. With `write: append` it is `resume`.
 
-@when scenario=all,keep,whole,columns,large,skip,one
 ```yaml part
-defaults: { read: full }
+settings: { read: { cursor: updated_at } }
 ```
-
-@when scenario=changed,new
-```yaml part
-defaults: { read: { cursor: updated_at } }
-```
-
-@when scenario=follow,history,files,update
-```yaml part
-defaults: { read: resume, write: append }
-```
-
-What each does is in [read and write modes](connectors.html).
 
 ## write
 
-How to write it: `append`, `replace` or `merge`.
+How to write it: `append`, `replace` or `merge`. [What each does](connectors.html).
 
 **If left out:** `replace` with `read: full`, and `merge` with the others.
 
-@when scenario=all,whole,columns,large,skip,one
 ```yaml part
-defaults: { write: replace }
+settings: { read: full, write: merge }
 ```
 
-@when scenario=changed,follow,update,keep
-```yaml part
-defaults: { read: full, write: merge }
-```
-
-@when scenario=new,history,files
-```yaml part
-defaults: { read: resume, write: append }
-```
-
-## key {when: scenario=changed,follow,update,keep}
+## key
 
 The column or columns that identify a row. `merge` finds rows by it.
 
@@ -71,7 +63,7 @@ streams:
       key: [order_id, line]
 ```
 
-## as {when: scenario=whole,columns}
+## as
 
 The whole name of the table in the destination. The first dot separates the schema from the table.
 
@@ -82,7 +74,7 @@ streams:
   - customers: { as: crm.people }
 ```
 
-## columns {when: scenario=columns}
+## columns
 
 Load only these. The others are not even read.
 
@@ -93,34 +85,34 @@ streams:
   - customers: { columns: [id, name] }
 ```
 
-## max_rejected {when: scenario=skip}
+## max_rejected
 
 How many bad rows to leave out of each table before the load fails. Each one is listed.
 
 **If left out:** `0`, so one bad row stops the load.
 
 ```yaml part
-defaults: { max_rejected: 100 }
+settings: { max_rejected: 100 }
 ```
 
-## together {when: to=databases scenario=whole,follow}
+## together
 
-Reads all streams from one moment and commits them at once.
+Reads all tables from one moment and commits them at once. Files cannot be written this way.
 
 **If left out:** `false`. Each table is read and committed on its own.
 
 ```yaml part
-options: { together: true }
+settings: { together: true }
 ```
 
-## profile {when: scenario=large}
+## profile
 
-`small` makes one commit for each stream. `large` makes several, so that a failed load continues after the last one.
+`small` makes one commit for each table. `large` makes several, so that a failed load continues after the last one.
 
 **If left out:** `auto`, by size.
 
 ```yaml part
-options: { profile: large }
+settings: { profile: large }
 ```
 
 ## parallelism
@@ -130,7 +122,7 @@ How many lanes move data at a time. Set `1` to keep the order of rows, or to go 
 **If left out:** one for each processor core.
 
 ```yaml part
-options: { parallelism: 2 }
+settings: { parallelism: 2 }
 ```
 
 ## name
@@ -143,20 +135,9 @@ A pipeline finds its saved place by its name. If you rename the file, set the ol
 name: orders
 ```
 
-## defaults
+## Names of tables
 
-Options for every stream that does not set its own. All options of a stream work here, except `as`.
-
-```yaml part
-defaults: { read: { cursor: updated_at }, write: merge }
-streams:
-  - orders
-  - customers: { read: full, write: replace }
-```
-
-## Names of streams
-
-`orders` finds `public.orders`, if only one table has that name. Put a part that contains a dot itself in double quotes.
+`orders` finds `public.orders`, if only one table has that name. It arrives in the default schema of the destination. Put a part that contains a dot itself in double quotes.
 
 ```yaml part
 streams:
@@ -164,12 +145,12 @@ streams:
   - 'public."odd.name"'
 ```
 
-## Many streams
+## Many tables
 
-`streams: all` takes every stream of the source. A pattern takes those of one schema. If the destination has no schemas, list the streams instead.
+`streams: all` takes every table of the source. A pattern takes those of one schema. If the destination has no schemas, list the tables instead.
 
 ```yaml part
-streams: [public.*]
+streams: ["public.*"]
 ```
 
 ## Variables
@@ -184,6 +165,12 @@ from:
 ```
 
 A variable that is not set and has no fallback is an error. Its content is always a single value: it cannot add settings.
+
+## Mistakes in the file
+
+All of them are reported at once, with their line and column.
+
+@output bad-file
 
 ## YAML in short
 

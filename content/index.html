@@ -1,11 +1,11 @@
-title: Elver, loads data from A to B
+title: Elver, loads data between files and databases
 description: Elver is a command-line tool that loads data between files and databases. Each load lands in one atomic step.
 kind: landing
 ---
 <main id="main" tabindex="-1">
 <section class="hero">
 <div class="intro">
-<h1>Elver loads data from A to B.</h1>
+<h1><span>Elver loads data</span> <span>from {{source}}</span> <span>to {{destination}}</span></h1>
 <p>A command-line tool for files and databases. New data appears in one atomic step, so your destination is never left half-written.</p>
 </div>
 <svg class="eel" viewBox="0 100 1440 350" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -22,15 +22,38 @@ kind: landing
 <circle class="eye" {{eye}} r="5.5"/>
 </svg>
 <div class="file">
-```yaml title="orders.yaml"
-from: { postgres: { url: ${PG_URL} } }
-to:   { duckdb: { path: warehouse.db } }
-streams: [public.orders, public.customers]
-```
+{{example}}
 <p>This is a whole pipeline. Everything you leave out, Elver decides, and it tells you what it chose and why.</p>
+<p><a id="guide" href="{{route}}">{{routename}}: settings, speed and guide</a></p>
 </div>
-<p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/first-pipeline.html">Write your first pipeline</a></p>
+<p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/install.html">Install</a> <button id="pause" type="button" hidden>Pause animation</button></p>
 <div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all five connectors work. Elver runs on Linux and is <a href="docs/install.html">built from source</a>.</p></div>
+{{routes}}
+<script src="assets/landing.js" defer></script>
+</section>
+
+<section class="what">
+<h2 id="what">What Elver is</h2>
+<div class="two">
+<div>
+<p class="big">Elver copies tables and files from one place to another. You describe the load in one small file, and run one command.</p>
+<p>It loads everything, or only what is new since the last run. There is no server to keep running, no account and no web interface: it starts, loads and stops.</p>
+</div>
+<div>
+<h3>Who it is for</h3>
+<ul>
+<li><b>Developers</b> who move a database, or keep a copy of one</li>
+<li><b>Data engineers</b> who load tables and files on a schedule</li>
+<li><b>Analysts</b> who want production data in DuckDB or SQLite</li>
+</ul>
+<h3>When something else fits better</h3>
+<ul>
+<li>You load from web services such as Salesforce or Stripe</li>
+<li>You need changes within a second</li>
+<li>You want to transform data on the way, or manage loads in a browser</li>
+</ul>
+</div>
+</div>
 </section>
 
 <section class="how">
@@ -56,9 +79,9 @@ streams: [public.orders, public.customers]
 <path class="tip" d="M537 352h26l-13 18z"/>
 <text class="label end" x="530" y="312">one atomic commit</text>
 <path class="store" d="M22 390c0-20 136-20 136 0v56c0 20-136 20-136 0zM22 390c0 20 136 20 136 0"/>
-<text x="90" y="440">A</text>
+<text x="90" y="440">From</text>
 <path class="store" d="M482 390c0-20 136-20 136 0v56c0 20-136 20-136 0zM482 390c0 20 136 20 136 0"/>
-<text x="550" y="440">B</text>
+<text x="550" y="440">To</text>
 </svg>
 <ol>
 <li>The runner locks the target, then reads where the last load ended.</li>
@@ -86,20 +109,20 @@ streams:
   - public.orders:
       write: apend
       colums: [id, total]
-options: { profil: small }
+settings: { profil: small }
 ```
 ```text title="What Elver says"
 orders.yaml:1:26: environment variable PG_URL is not set (set it, or write ${PG_URL:-default})
 orders.yaml:5:14: write must be one of: append, replace, merge; did you mean "append"?
-orders.yaml:6:7: unknown stream option "colums", did you mean "columns"?
-orders.yaml:7:12: unknown option "profil", did you mean "profile"?
+orders.yaml:6:7: unknown stream setting "colums", did you mean "columns"?
+orders.yaml:7:13: unknown setting "profil", did you mean "profile"?
 ```
 </div>
 </section>
 
 <section class="ends">
 <h2 id="connects">What it connects to</h2>
-<p>Each connector works in both directions, so any of the five can be A or B.</p>
+<p>Each connector works in both directions, so any of the five can be the source or the destination.</p>
 <div class="table" tabindex="0" role="region" aria-label="Connectors">
 <table>
 <thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th></tr></thead>

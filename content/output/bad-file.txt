@@ -1,4 +1,4 @@
 $ elver check bad.yaml
-bad.yaml:4:15: unknown stream option "wirte", did you mean "write"?
-bad.yaml:5:1: unknown option "defualts", did you mean "defaults"?
+bad.yaml:4:15: unknown stream setting "wirte", did you mean "write"?
+bad.yaml:5:1: unknown setting "setings", did you mean "settings"?
 2 problems in the pipeline file. Nothing was done.

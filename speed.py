@@ -92,6 +92,24 @@ def show(source, to):
     )
 
 
+def overview(address):
+    """The time of the largest table on every route, next to the fastest other tool."""
+    last, rows = max(DATA["sizes"]), ""
+    short_names = {**scenarios.NAMES, "csv": "CSV", "json": "JSON"}
+    for source, to in scenarios.pairs():
+        runs = {tool: r["wall"] for tool, found in DATA["routes"][f"{source}-{to}"].items() for r in found if r["rows"] == last}
+        ours = runs.pop("Elver")
+        time, tool = min((t, name) for name, t in runs.items())
+        cells = [seconds(ours), f"{seconds(time)}, {tool}"]
+        best = 0 if ours <= time else 1
+        cells[best] = f"<b>{cells[best]}</b>"
+        rows += (f'<tr><th scope="row"><a href="{address(source, to)}#speed">{short_names[source]} to {short_names[to]}</a></th>'
+                 f"<td>{cells[0]}</td><td>{cells[1]}</td></tr>")
+    return ('<div class="table numbers" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
+            '<th scope="col">6 million rows</th><th scope="col">Elver</th><th scope="col">Fastest other tool</th>'
+            f"</tr></thead><tbody>{rows}</tbody></table></div>")
+
+
 def tools():
     return ["| Tool | Version | How it was used |", "|---|---|---|"] + [
         f"| {name} | {version} | {how} |" for name, version, how in DATA["tools"]]

@@ -8,17 +8,17 @@ about: errors, and how to fix them
 
 Correct the cause and run the pipeline again. It continues where it stopped, and no row is loaded twice.
 
-- `elver check {{file}}` tries the file and both connections. Nothing is loaded.
-- `elver status {{file}}` shows past runs and what went wrong in the last one.
+- `elver check orders.yaml` tries the file and both connections. Nothing is loaded.
+- `elver status orders.yaml` shows past runs and what went wrong in the last one.
 - If a server is briefly out of reach, Elver tries again by itself before it gives up.
 
-## Postgres cannot be reached {when: either=postgres}
+## Postgres cannot be reached
 
 Check the host and the port, and that a firewall lets you through. In a container, `localhost` is the container itself, so use the name of the other machine.
 
 @failure refused
 
-## The password is wrong {when: either=postgres}
+## The password is wrong
 
 Check the variable that holds the address. Characters such as `@`, `/` or `#` in a password have to be encoded in a URL. It is easier to give `password` as a setting of its own.
 
@@ -42,7 +42,7 @@ Elver suggests the closest name. For a table outside the default schema, write t
 
 @failure stream
 
-## merge needs a key {when: to=databases}
+## merge needs a key
 
 `merge` has to know which rows are the same, and the source does not say. Name the column with `key`, or use another way to write.
 
@@ -53,25 +53,25 @@ streams:
   - orders: { read: full, write: merge, key: id }
 ```
 
-## merge into files {when: to=files}
+## merge into files
 
 Files have no keys, so a row cannot be found and changed. Use `replace`, or `append` to add files.
 
 @failure merge
 
-## resume without a change log {when: from=duckdb,sqlite}
+## resume without a change log
 
-SQLite and DuckDB keep no record of what changed. [Use a cursor](load-only-new.html) instead.
+SQLite and DuckDB keep no record of what changed. [Use a cursor](connectors.html#read-cursor) instead.
 
 @failure resume
 
-## A value does not fit its type {when: from=files}
+## A value does not fit its type
 
 The file, the line and the column are named, and nothing was loaded. Correct the value, set another type, or leave out a few bad rows with `max_rejected`.
 
 @failure bad-value
 
-## Everything is in one column {when: from=csv}
+## Everything is in one column
 
 The fields are separated by something other than a comma. Set `delimiter`.
 
@@ -84,19 +84,19 @@ from:
     delimiter: ";"
 ```
 
-## A file changed after it was loaded {when: from=files scenario=files,update}
+## A file changed after it was loaded
 
 Loading it again would repeat its old rows. Put new rows in a new file. If the change was a correction, load the table once with `read: full` and `write: replace`.
 
 @failure changed-file
 
-## A table has no primary key {when: from=postgres scenario=follow,history}
+## A table has no primary key
 
 Postgres then cannot say which row was changed or deleted. Add a primary key, or use `read: full`.
 
 @failure no-key
 
-## The first run waits {when: from=postgres scenario=follow,history}
+## The first run waits
 
 Before Postgres starts to track changes, it waits until every transaction that is open at that moment has ended, on the whole server. This finds the ones that are open longest:
 
@@ -105,25 +105,25 @@ SELECT pid, now() - xact_start AS open_for, state, left(query, 60)
 FROM pg_stat_activity WHERE xact_start IS NOT NULL ORDER BY xact_start;
 ```
 
-## A table was emptied with TRUNCATE {when: from=postgres scenario=follow,history}
+## A table was emptied with TRUNCATE
 
 The table has to be copied again from the beginning. Do what the message says.
 
 @failure truncate
 
-## The DuckDB file is in use {when: either=duckdb}
+## The DuckDB file is in use
 
 DuckDB lets one program at a time change a file. Close the other one, often a notebook or the `duckdb` command.
 
 @failure in-use
 
-## A foreign key points to the table {when: to=postgres}
+## A foreign key points to the table
 
 Replacing the table would touch rows of other tables. Use `merge`, which updates it in place.
 
 @failure referenced
 
-## The file was renamed {when: scenario=new,history,files}
+## The file was renamed
 
 The name of the file is the name of the pipeline, and with it Elver finds its saved place. Give the file its old name back, or set it with `name`.
 
@@ -139,4 +139,4 @@ See [what makes a load fast](speed.html#make-it-faster).
 
 ## Report a problem
 
-Open an [issue on GitHub](https://github.com/gthmchttr/elver/issues) with the output of `elver run {{file}} --json` and `elver connectors`. Passwords are never in the output. Table and column names are.
+Open an [issue on GitHub](https://github.com/gthmchttr/elver/issues) with the output of `elver run orders.yaml --json` and `elver connectors`. Passwords are never in the output. Table and column names are.

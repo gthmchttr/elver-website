@@ -1,37 +1,9 @@
 title: Read and write modes
 description: What each Elver connector can read and write, and what every mode does.
 kind: docs
-lead: Every load answers two questions: what to read, and how to write it. Choose both for each stream.
-about: what each connector supports
+lead: Every load answers two questions: what to read, and how to write it.
+about: full, cursor, resume, append, replace, merge
 ---
-## This load
-
-@choice yaml
-
-@when scenario=all,whole,columns,large,skip,one
-It reads everything (`full`) and swaps the old contents for the new (`replace`).
-
-@when scenario=changed
-It reads the rows above the last value (`cursor`), and updates or adds them (`merge`).
-
-@when scenario=new
-It reads the rows above the last value (`cursor`), and adds them (`append`).
-
-@when scenario=follow
-It continues in the log of Postgres (`resume`), and updates, adds and deletes rows (`merge`).
-
-@when scenario=history
-It continues in the log of Postgres (`resume`), and adds a row for each change (`append`).
-
-@when scenario=files
-It continues with the files that are new (`resume`), and adds their rows (`append`).
-
-@when scenario=update
-It continues with the files that are new (`resume`), and updates or adds their rows (`merge`).
-
-@when scenario=keep
-It reads everything (`full`), and updates or adds rows (`merge`).
-
 ## What each connector supports
 
 | | [CSV](csv.html) | [DuckDB](duckdb.html) | [JSON](json.html) | [Postgres](postgres.html) | [SQLite](sqlite.html) |
@@ -47,61 +19,84 @@ It reads everything (`full`), and updates or adds rows (`merge`).
 
 `elver connectors` shows this for the versions you have installed, and `elver connectors sqlite` says why something is not possible.
 
-## read: full {when: scenario=all,keep,whole,columns,large,skip,one}
+## Which to use
+
+| Your data | Read and write |
+|---|---|
+| Small tables | `full` and `replace` |
+| Large Postgres tables | `resume` and `merge`, with `together: true` |
+| Large tables in SQLite or DuckDB | `cursor` and `merge` |
+| Events that never change | `cursor` and `append` |
+| New files in a folder | `resume` and `append` |
+
+## read: full
 
 Reads the whole table on every run. It is the simplest choice and always complete.
 
 ```yaml part
-read: full
+settings: { read: full }
 ```
 
-## read: cursor {when: scenario=changed,new}
+## read: cursor
 
-Reads the rows whose cursor is above the highest value so far. It needs a column that grows with every change. Deleted rows are not noticed. See [load only what is new](load-only-new.html).
+Reads the rows whose cursor is above the highest value so far. A good cursor grows whenever a row is added or changed: a time of update, or a rising number for rows that never change. Integers, decimals, dates, timestamps and text work. Floats do not.
 
 ```yaml part
-read: { cursor: updated_at }
+settings: { read: { cursor: updated_at }, write: merge }
 ```
 
-## read: resume {when: from=postgres,csv,json scenario=follow,history,files,update}
+What a cursor cannot see:
 
-Continues from where the source itself says the last run ended. SQLite and DuckDB keep no such record.
+- **Deleted rows.** They stay in the destination.
+- **Rows saved late.** With `merge`, a time cursor looks back five minutes. `append` does not look back.
+- **Changes that leave the cursor alone.** If a program updates a row but not its `updated_at`, the change is missed.
 
-@when from=postgres
-In Postgres, that is a place in its change log, which covers updates and deletes.
+A full read now and then closes these gaps.
 
-@when from=files
-For files, it is the list of files already loaded.
+With `append`, rows that share the newest value wait for a later run, because more of them may still arrive. A cursor whose values are unique, such as a primary key, avoids the wait.
+
+@output append-1
+
+## read: resume
+
+Continues from where the source itself says the last run ended.
+
+- **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#follow-changes) first.
+- **CSV and JSON:** the list of files already loaded.
+- **SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part
-read: resume
+settings: { read: resume, write: merge }
 ```
 
-## write: replace {when: scenario=all,whole,columns,large,skip,one}
+## write: replace
 
 Swaps the old contents for the new. The new rows appear all at once, at the end, however large the load is.
 
 ```yaml part
-write: replace
+settings: { write: replace }
 ```
 
-## write: append {when: scenario=new,history,files}
+## write: append
 
-Adds rows and leaves existing ones alone. It suits events, logs and anything that is written once.
-
-@when to=files
-With files, it adds a new file to a folder.
+Adds rows and leaves existing ones alone. It suits events, logs and anything that is written once. With files, it adds a new file to a folder.
 
 ```yaml part
-write: append
+settings: { read: { cursor: id }, write: append }
 ```
 
-## write: merge {when: to=databases scenario=changed,follow,update,keep}
+## write: merge
 
-Finds rows by their key. A row whose key exists is updated, and any other row is added. If a key arrives more than once in a load, the newest row wins. Files have no keys, so nothing can be merged into them.
+Finds rows by their key. A row whose key exists is updated, and any other row is added. If a key arrives more than once in a load, the newest row wins.
+
+The key is the primary key of the source. If it has none, name the columns:
 
 ```yaml part
-write: merge
+streams:
+  - order_items:
+      read: { cursor: updated_at }
+      write: merge
+      key: [order_id, line]
 ```
 
 ## Which pairs work
