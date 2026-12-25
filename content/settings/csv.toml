@@ -115,7 +115,7 @@ meaning = "The types of columns. Set `decimal` for money, and `text` for codes t
 accepts = [
   '''For every table: `types: { total: numeric }`''',
   '''For one table: `types: { orders: { total: numeric } }`''',
-  '''The types are:''',
+  '''One of these types:''',
   '''`text`: anything, kept exactly as written, such as `007`''',
   '''`smallint`, `int`, `bigint`: whole numbers of 2, 4 and 8 bytes''',
   '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point. The most is 38 digits''',

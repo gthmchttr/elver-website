@@ -77,6 +77,7 @@ h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variatio
 .options .left { color: var(--soft); font-size: 0.9375rem; }
 .options code { overflow-wrap: anywhere; }
 .accepts li + li { margin-top: 0.3rem; }
+.accepts ul { margin: 0.3rem 0 0; }
 .matrix :is(th, td) { white-space: nowrap; }
 .routes { display: grid; gap: 0.5rem 1rem; }
 .routes p { font-weight: 600; }

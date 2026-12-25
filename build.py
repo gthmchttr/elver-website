@@ -282,8 +282,14 @@ def of_route(name, source, to):
 
 
 def bullets(lines):
-    ended = (line if line[-1] in ".:`" else line + "." for line in lines)
-    return '<ul class="accepts">' + "".join(f"<li>{inline(line)}</li>" for line in ended) + "</ul>"
+    ended = [line if line[-1] in ".:`" else line + "." for line in lines]
+    # A line that ends in a colon introduces the ones after it.
+    lead = next((i for i, line in enumerate(ended) if line.endswith(":")), len(ended))
+    items = [f"<li>{inline(line)}</li>" for line in ended[:lead]]
+    if lead < len(ended):
+        under = "".join(f"<li>{inline(line)}</li>" for line in ended[lead + 1:])
+        items.append(f"<li>{inline(ended[lead])}<ul>{under}</ul></li>")
+    return '<ul class="accepts">' + "".join(items) + "</ul>"
 
 
 def options(which, source, to):
