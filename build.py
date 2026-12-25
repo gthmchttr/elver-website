@@ -650,7 +650,7 @@ def hero(source, to):
     """The first words of the landing page, with the example that follows them."""
     def word(side, name, value):
         items = "".join(f'<option value="{n}"{" selected" if n == value else ""}>{t}</option>' for n, t in SHORT.items())
-        return (f'<label class="roll {side}"><small>{name}</small><span class="slot"><span>{SHORT[value]}</span></span>'
+        return (f'<label class="roll {side}"><span class="slot"><span>{SHORT[value]}</span></span>'
                 f'<select id="{side}" aria-label="{name}" autocomplete="off">{items}</select></label>')
 
     files = {s: {t: highlight(scenarios.pipeline("all", s, t)[1], "yaml") for t in scenarios.NAMES} for s in scenarios.NAMES}
