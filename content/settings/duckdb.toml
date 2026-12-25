@@ -1,16 +1,26 @@
 [[both]]
 name = "path"
 meaning = "The database file. As a destination, it is created if it does not exist."
+accepts = [
+  '''The path of a file. `:memory:` is refused, because nothing would be left after the load''',
+]
 example = "path: warehouse.duckdb"
 
 [[both]]
 name = "memory_limit"
 default = "80% of the machine's memory"
 meaning = "The most memory DuckDB may use. Larger work goes to disk next to the file. Set it when other programs share the machine."
+accepts = [
+  '''A size: `512MB`, `4GB` or `1GiB`''',
+  '''A share of the memory: `"50%"`''',
+]
 example = "memory_limit: 4GB"
 
 [[both]]
 name = "threads"
 default = "one for each processor core"
 meaning = "How many threads DuckDB uses."
+accepts = [
+  '''`1` or more''',
+]
 example = "threads: 2"

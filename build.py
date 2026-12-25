@@ -14,6 +14,7 @@ import re
 import shutil
 from pathlib import Path
 
+import accepts
 import scenarios
 import settings
 import speed
@@ -280,50 +281,54 @@ def of_route(name, source, to):
     return terminal(recorded(source, to)["all"][name])
 
 
+def bullets(lines):
+    ended = (line if line[-1] in ".:`" else line + "." for line in lines)
+    return '<ul class="accepts">' + "".join(f"<li>{inline(line)}</li>" for line in ended) + "</ul>"
+
+
 def options(which, source, to):
-    """Every setting that this source and destination take, as a table."""
+    """Every setting that this source and destination take, with what each accepts."""
     merges, both = to not in scenarios.FILES, to not in scenarios.FILES and source not in scenarios.FILES
-    resume = {"postgres": "`resume` reads every change", "csv": "`resume` reads new files",
-              "json": "`resume` reads new files"}.get(source)
     rows = []
 
-    def add(name, meaning, default, example, link):
-        shown = "<br>".join(f"`{line}`" for line in example.replace("|", "\\|").split("\n"))
-        left = f"<br><span>If left out: {default}</span>" if default else "<br><span>Required</span>"
-        rows.append(f"| [`{name}`]({link}) | {meaning.replace('|', chr(92) + '|')}{left.replace('|', chr(92) + '|')} | {shown} |")
+    def add(name, meaning, default, example, link, lines=None):
+        left = f"If left out: {default}" if default else "Required"
+        shown = " ".join(f"<code>{html.escape(line)}</code>" for line in example.split("\n"))
+        lines = lines or accepts.of(name, source, to)
+        given = "" if any(f"`{example}`" in line for line in lines) else f'<p class="left">Example: {shown}</p>'
+        rows.append(f'<tr><th scope="row"><a href="{link}"><code>{name}</code></a></th>'
+                    f"<td><p>{inline(meaning)}</p>{bullets(lines)}"
+                    f'<p class="left">{inline(left)}</p>{given}</td></tr>')
 
+    page = "pipeline-file.html#"
     if which == "stream":
-        page = "pipeline-file.html#"
-        reads = "`full` reads everything, `{ cursor: column }` what is above the last value" + (f", {resume}" if resume else "")
-        add("read", f"What to read. {reads}.", "`full`", "read: { cursor: updated_at }", page + "read")
-        writes = "`replace` swaps the old contents for the new, `append` adds rows" + (
-            ", `merge` updates and adds by key" if merges else "")
-        add("write", f"How to write. {writes}.", "`replace` after a full read" + (", or else `merge`" if merges else ""),
+        add("read", "What to read on each run.", "`full`", "read: { cursor: updated_at }", page + "read")
+        add("write", "How to write it.", "`replace` after a full read" + (", or else `merge`" if merges else ""),
             "write: merge" if merges else "write: append", page + "write")
         if merges:
             add("key", "The columns that identify a row, for `merge`.",
-                "the primary key of the source" if source not in scenarios.FILES else f"`key` under `{source}`", "key: [order_id, line]", page + "key")
+                "the primary key of the source" if source not in scenarios.FILES else f"`key` under `{source}`",
+                "key: [order_id, line]", page + "key")
         add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
         add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`",
             "max_rejected: 100", page + "max-rejected")
         add("as", "Another name in the destination. Only under a table.", "the same name", "as: old_orders", page + "as")
     elif which == "load":
-        page = "pipeline-file.html#"
         if merges:
-            add("together", "Reads all tables from one moment, and commits them at once.", "`false`", "together: true", page + "together")
+            add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
         if both:
-            add("profile", "`small` makes one commit for each table. `large` makes several, and continues after a failure.",
-                "`auto`, by size", "profile: large", page + "profile")
-        add("parallelism", "How many lanes move data at a time. `1` keeps the order of rows."
-            + (" SQLite is always written by one." if to == "sqlite" else ""),
-            "one for each processor core", "parallelism: 2", page + "parallelism")
-        add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders", page + "name")
+            add("profile", "How often to commit.", "`auto`", "profile: large", page + "profile")
+        add("parallelism", "How many lanes move data at a time.", "one for each processor core", "parallelism: 2",
+            page + "parallelism")
+        add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
+            page + "name")
     else:
         connector, side = (source, "read") if which == "from" else (to, "write")
         for c, its, s in settings.load():
             if c == connector and its in (side, "both"):
-                add(s["name"], s["meaning"], s.get("default"), s["example"], f"{c}.html#{its}-{slug(s['name'])}")
-    return re.sub(r'<div class="table"', '<div class="table options"', table(["| Setting | What it does | Example |", "|---|---|---|", *rows]))
+                add(s["name"], s["meaning"], s.get("default"), s["example"], f"{c}.html#{its}-{slug(s['name'])}", s["accepts"])
+    return ('<div class="table options"><table><thead><tr><th scope="col">Setting</th>'
+            f'<th scope="col">What it does and accepts</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def guide(source, to):
@@ -393,7 +398,7 @@ def example(connector, side, s):
     default = "Required." if "default" not in s else f"**If left out:** {s['default']}."
     out = [
         ("h3", f'<h3 id="{side}-{slug(s["name"])}"><code>{s["name"]}</code></h3>'),
-        ("text", f"<p>{inline(s['meaning'])}</p><p>{inline(default)}</p>"),
+        ("text", f"<p>{inline(s['meaning'])}</p>{bullets(s['accepts'])}<p>{inline(default)}</p>"),
     ]
     body = code("yaml part", settings.block(connector, side, s["with"]))
     if runs:
@@ -439,6 +444,8 @@ def render(text, pair=None):
         elif part := re.fullmatch(r"@pair (\w+)", block):
             kind = "wide" if part[1] in ("types", "speed") else "code"
             out.append((kind, of_route(part[1], *pair)))
+        elif part := re.fullmatch(r"@accepts (\w+)", block):
+            out.append(("text", bullets(accepts.of(part[1]))))
         elif part := re.fullmatch(r"@options (\w+)", block):
             out.append(("wide", options(part[1], *pair)))
         elif block == "@guide":

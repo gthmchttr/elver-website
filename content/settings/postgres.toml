@@ -2,88 +2,146 @@
 name = "url"
 default = "the separate settings below"
 meaning = "Everything in one address. A separate setting wins over the same part of it."
+accepts = [
+  '''`postgres://user:password@host:5432/database`. Every part can be left out''',
+  '''`?` and more settings at the end: `sslmode`, `sslrootcert`, `sslcert`, `sslkey`, `connect_timeout`, `channel_binding`, `target_session_attrs` and `application_name`''',
+  '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
+]
 example = "url: postgres://loader:${PGPASSWORD}@db.example.com:5432/shop?sslmode=verify-full"
 
 [[both]]
 name = "host"
 default = "`localhost`"
-meaning = "A name, an address, or the directory of a Unix socket."
+meaning = "Where the server is."
+accepts = [
+  '''A name: `db.example.com`''',
+  '''An address: `10.0.0.5`''',
+  '''The directory of a Unix socket: `/run/postgresql`''',
+  '''Several, with commas between them: Elver tries them in turn''',
+]
 example = "host: db.example.com"
 
 [[both]]
 name = "port"
 default = "`5432`"
 meaning = "The port of the server."
+accepts = [
+  '''A whole number from `1` to `65535`''',
+]
 example = "port: 6432"
 
 [[both]]
 name = "database"
 default = "the name of the user"
 meaning = "The database to connect to."
+accepts = [
+  '''The name of a database that exists''',
+]
 example = "database: shop"
 
 [[both]]
 name = "user"
 default = "`postgres`"
 meaning = "Who to log in as. A user of its own with few rights is safest."
+accepts = [
+  '''The name of a Postgres role that may log in''',
+]
 example = "user: loader"
 
 [[both]]
 name = "password"
 default = "none"
 meaning = "Keep it in an environment variable. It is never shown in errors or logs."
+accepts = [
+  '''Any text. Put it in quotes if you write it into the file and it is only digits''',
+  '''`${PGPASSWORD}`: taken from the environment variable''',
+]
 example = "password: ${PGPASSWORD}"
 
 [[both]]
 name = "sslmode"
 default = "`prefer`: encrypted if the server offers it"
-meaning = "`disable`, `prefer`, `require`, `verify-ca` or `verify-full`. Only `verify-full` is safe on a network you do not trust."
+meaning = "Whether the connection is encrypted, and how the server is checked."
+accepts = [
+  '''`disable`: never encrypted''',
+  '''`prefer`: encrypted if the server offers it, and otherwise not''',
+  '''`require`: always encrypted, but does not check who the server is''',
+  '''`verify-ca`: also checks that an authority you trust signed the certificate''',
+  '''`verify-full`: also checks that the certificate is for this host. The only safe choice on a network you do not trust''',
+]
 example = "sslmode: verify-full"
 
 [[both]]
 name = "sslrootcert"
 default = "the authorities the system trusts"
 meaning = "A PEM file with the authority to trust, for servers with a certificate of their own or of a cloud provider."
+accepts = [
+  '''The path of a PEM file. With `sslmode: require`, the certificate is then checked as with `verify-ca`''',
+  '''`system`: the authorities the system trusts, with `verify-full`''',
+]
 example = "sslmode: verify-full\nsslrootcert: /etc/ssl/rds-ca.pem"
 
 [[both]]
 name = "sslcert"
 default = "none"
 meaning = "A PEM file with a client certificate, for servers that ask for one. Needs `sslkey`."
+accepts = [
+  '''The path of a PEM file''',
+]
 example = "sslcert: client.pem\nsslkey: client.key"
 
 [[both]]
 name = "sslkey"
 default = "none"
 meaning = "A PEM file with the key of the client certificate."
+accepts = [
+  '''The path of a PEM file''',
+]
 example = "sslcert: client.pem\nsslkey: client.key"
 
 [[both]]
 name = "connect_timeout"
 default = "`10`"
 meaning = "How many seconds to wait for one server."
+accepts = [
+  '''A whole number of seconds, from `1` to `3600`''',
+]
 example = "connect_timeout: 30"
 
 [[read]]
 name = "publication"
 default = "Elver makes one"
 meaning = "For `read: resume`: a publication you made yourself, for example because the user of Elver does not own the tables."
+accepts = [
+  '''The name of a publication that exists and holds the tables you load''',
+]
 example = "publication: for_elver"
 
 [[read]]
 name = "keep_dropped_partitions"
 default = "`false`: a dropped partition stops the run"
-meaning = "For `read: resume`: the rows of a partition that was dropped or detached stay in the destination."
+meaning = "For `read: resume`: what happens to the rows of a partition that was dropped or detached."
+accepts = [
+  '''`true`: the rows stay in the destination, and the load continues''',
+  '''`false`: the load stops with an error, so that you can decide''',
+]
 example = "keep_dropped_partitions: true"
 
 [[write]]
 name = "json_type"
 default = "`json`: keeps every byte"
-meaning = "The type of new JSON columns. `jsonb` is faster to search, but drops spaces and repeated keys."
+meaning = "The type of new JSON columns."
+accepts = [
+  '''`json`: keeps the text exactly as it was''',
+  '''`jsonb`: faster to search and can be indexed, but drops spaces and repeated keys''',
+]
 example = "json_type: jsonb"
 
 [[write]]
 name = "lock_timeout"
 default = "`300`"
 meaning = "How many seconds a statement may wait until others release the table."
+accepts = [
+  '''A whole number of seconds, from `1` to `86400`, which is a day''',
+]
 example = "lock_timeout: 60"

@@ -8,7 +8,7 @@ python3 build.py    # writes dist/, open dist/index.html
 
 Generic pages and one page for each connector are in `content/docs/`. The page of a source and a destination, such as `postgres-to-duckdb.html`, is `content/pair.md`, filled in for each of the 25 pairs. Its guide is `content/scenarios.md`, and its pipelines are in `scenarios.py`. In both files, a line `@when from=postgres to=files` before a paragraph, list or code block keeps it to those pairs.
 
-The settings of the connectors, with their examples, are in `content/settings/`. `record.py` runs all pipelines and examples and records what Elver prints, what each type becomes (`record_types.py`) and what common failures look like (`record_failures.py`). `content/speed.json` holds the measurements.
+The settings of the connectors, with what they accept and their examples, are in `content/settings/`. Those of the pipeline are in `accepts.py`. `record.py` runs all pipelines and examples and records what Elver prints, what each type becomes (`record_types.py`) and what common failures look like (`record_failures.py`). `content/speed.json` holds the measurements.
 
 A push to `main` builds the site and puts it on the `gh-pages` branch, which GitHub Pages serves.
 

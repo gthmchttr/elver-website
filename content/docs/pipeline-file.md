@@ -30,7 +30,9 @@ name: shop                                   # how the pipeline finds its saved 
 
 ## read
 
-What to read on each run: `full`, `{ cursor: column }` or `resume`. [What each does](connectors.html).
+What to read on each run. [When to use which](connectors.html).
+
+@accepts read
 
 **If left out:** `full`. With `write: append` it is `resume`.
 
@@ -40,7 +42,9 @@ settings: { read: { cursor: updated_at } }
 
 ## write
 
-How to write it: `append`, `replace` or `merge`. [What each does](connectors.html).
+How to write it. [When to use which](connectors.html).
+
+@accepts write
 
 **If left out:** `replace` with `read: full`, and `merge` with the others.
 
@@ -51,6 +55,8 @@ settings: { read: full, write: merge }
 ## key
 
 The column or columns that identify a row. `merge` finds rows by it.
+
+@accepts key
 
 **If left out:** the primary key of the source.
 
@@ -65,7 +71,9 @@ streams:
 
 ## as
 
-The whole name of the table in the destination. The first dot separates the schema from the table.
+Another name in the destination.
+
+@accepts as
 
 **If left out:** the same name.
 
@@ -78,6 +86,8 @@ streams:
 
 Load only these. The others are not even read.
 
+@accepts columns
+
 **If left out:** all columns.
 
 ```yaml part
@@ -87,7 +97,9 @@ streams:
 
 ## max_rejected
 
-How many bad rows to leave out of each table before the load fails. Each one is listed.
+How many bad rows to leave out of each table before the load fails.
+
+@accepts max_rejected
 
 **If left out:** `0`, so one bad row stops the load.
 
@@ -97,7 +109,9 @@ settings: { max_rejected: 100 }
 
 ## together
 
-Reads all tables from one moment and commits them at once. Files cannot be written this way.
+Whether the tables are loaded as one. Files cannot be written this way.
+
+@accepts together
 
 **If left out:** `false`. Each table is read and committed on its own.
 
@@ -107,9 +121,11 @@ settings: { together: true }
 
 ## profile
 
-`small` makes one commit for each table. `large` makes several, so that a failed load continues after the last one.
+How often to commit.
 
-**If left out:** `auto`, by size.
+@accepts profile
+
+**If left out:** `auto`.
 
 ```yaml part
 settings: { profile: large }
@@ -117,7 +133,9 @@ settings: { profile: large }
 
 ## parallelism
 
-How many lanes move data at a time. Set `1` to keep the order of rows, or to go easy on the source.
+How many lanes move data at a time.
+
+@accepts parallelism
 
 **If left out:** one for each processor core.
 
@@ -127,7 +145,9 @@ settings: { parallelism: 2 }
 
 ## name
 
-A pipeline finds its saved place by its name. If you rename the file, set the old name to continue where it stopped.
+The name under which the pipeline finds its saved place.
+
+@accepts name
 
 **If left out:** the file name without `.yaml`.
 

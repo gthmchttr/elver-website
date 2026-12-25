@@ -1,18 +1,38 @@
 [[read]]
 name = "path"
 meaning = "The database file."
+accepts = [
+  '''The path of a file that exists''',
+]
 example = "path: app.db"
 
 [[read]]
 name = "busy_timeout"
 default = "`10`"
 meaning = "How many seconds to wait while another program holds the file."
+accepts = [
+  '''`0`: does not wait, and fails at once if the file is in use''',
+  '''A higher number: waits up to that many seconds''',
+]
 example = "busy_timeout: 60"
 
 [[read]]
 name = "types"
 default = "from the declared type of each column"
 meaning = "Types for columns whose declaration does not say what they hold, such as dates kept as numbers. Each name is `table.column`."
+accepts = [
+  '''`unix_seconds`, `unix_millis`, `unix_micros`: numbers that count from 1970, read as moments in time''',
+  '''`julian_day`: numbers that count days, as SQLite's `julianday()` returns''',
+  '''`text`: anything, kept exactly as written, such as `007`''',
+  '''`int16`, `int32`, `int64`: whole numbers of 2, 4 and 8 bytes''',
+  '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point''',
+  '''`numeric`: an exact number of any size''',
+  '''`float32`, `float64`: floating-point numbers''',
+  '''`bool`: true or false''',
+  '''`date`, `time`, `timestamp`: without a time zone''',
+  '''`timestamptz`: a moment in time, with a time zone''',
+  '''`uuid`, `json`, `binary`''',
+]
 example = 'types: { "events.at": "unix_seconds" }'
 file = "app.db"
 sample = "create table events(id integer primary key, at integer);\ninsert into events values (1, 1767225600), (2, 1767312000);"
@@ -20,10 +40,17 @@ sample = "create table events(id integer primary key, at integer);\ninsert into 
 [[write]]
 name = "path"
 meaning = "The database file. It is created if it does not exist."
+accepts = [
+  '''The path of a file. It is created if it does not exist, but its folder must''',
+]
 example = "path: copy.db"
 
 [[write]]
 name = "busy_timeout"
 default = "`10`"
 meaning = "How many seconds to wait while another program holds the file."
+accepts = [
+  '''`0`: does not wait, and fails at once if the file is in use''',
+  '''A higher number: waits up to that many seconds''',
+]
 example = "busy_timeout: 60"

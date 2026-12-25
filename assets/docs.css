@@ -72,10 +72,10 @@ h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variatio
 .menu details[open] summary { font-weight: 600; }
 .menu details > ul { padding-left: 1.1rem; margin-bottom: 0.4rem; }
 .options tbody th { white-space: nowrap; font-weight: 400; }
-.options td:nth-child(2) { min-width: 15rem; }
-.options td span { color: var(--soft); font-size: 0.9375rem; }
-.options td:last-child { min-width: 13rem; }
-.options td:last-child code { overflow-wrap: anywhere; }
+.options td > * + * { margin-top: 0.45rem; }
+.options .left { color: var(--soft); font-size: 0.9375rem; }
+.options code { overflow-wrap: anywhere; }
+.accepts li + li { margin-top: 0.3rem; }
 .matrix :is(th, td) { white-space: nowrap; }
 .routes { display: grid; gap: 0.5rem 1rem; }
 .routes p { font-weight: 600; }

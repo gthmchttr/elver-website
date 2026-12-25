@@ -1,7 +1,13 @@
 # Each setting with an example. record.py runs it with and without the setting.
 [[read]]
 name = "path"
-meaning = "A file, a folder or a pattern. `*` stands for any name, `**` for any folders."
+meaning = "Which files to read."
+accepts = [
+  '''A file: `data/orders.csv`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.csv`, `.tsv` or `.txt`''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+  '''Files that end in `.gz` or `.zst` after that are decompressed''',
+]
 example = "path: data"
 base = "path: data/2026-01.csv"
 label = "One file"
@@ -13,6 +19,9 @@ also = { "data/2026-02.csv" = "id,total\n2,4.00\n" }
 name = "stream"
 default = "each file, and each subfolder, is a table of its own"
 meaning = "Loads everything that `path` finds as one table with this name."
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
 example = 'stream: orders'
 base = 'path: "data/*.csv"'
 file = "data/2026-01.csv"
@@ -22,14 +31,22 @@ also = { "data/2026-02.csv" = "id,total\n2,4.00\n" }
 [[read]]
 name = "delimiter"
 default = '`,` and a tab for `.tsv` files'
-meaning = "The character between two fields. Write a tab as `\\t`."
+meaning = "The character between two fields."
+accepts = [
+  '''Any single character, such as `","`, `";"` or `"|"`''',
+  '''`tab` or `"\t"`: a tab''',
+]
 example = 'delimiter: ";"'
 sample = "id;name;total\n1;Ann;2.50\n2;Bob;4.00\n"
 
 [[read]]
 name = "quote"
 default = '`"`'
-meaning = "The character around a field that contains a delimiter. Empty if quotes are ordinary characters."
+meaning = "The character around a field that contains a delimiter."
+accepts = [
+  '''Any single character, such as `'"'` or `"'"`''',
+  '''`""`: quotes have no meaning and stay part of the text''',
+]
 example = '''quote: "'"'''
 sample = "id,name\n1,'Smith, Ann'\n2,Bob\n"
 command = "run"
@@ -37,7 +54,11 @@ command = "run"
 [[read]]
 name = "header"
 default = "`true`"
-meaning = "The first row holds the names of the columns."
+meaning = "Whether the first row holds the names of the columns."
+accepts = [
+  '''`true`: the first row holds the names of the columns''',
+  '''`false`: the first row is data. Name the columns with `columns`''',
+]
 example = "header: false"
 sample = "1,Ann,2.50\n2,Bob,4.00\n"
 
@@ -45,6 +66,9 @@ sample = "1,Ann,2.50\n2,Bob,4.00\n"
 name = "columns"
 default = "`column1`, `column2` and so on"
 meaning = "Names for the columns of a file without a header."
+accepts = [
+  '''A list with a name for each column, in their order in the file. Needs `header: false`''',
+]
 example = "columns: [id, name, total]"
 base = "path: data/orders.csv\nheader: false"
 sample = "1,Ann,2.50\n2,Bob,4.00\n"
@@ -53,6 +77,10 @@ sample = "1,Ann,2.50\n2,Bob,4.00\n"
 name = "skip_rows"
 default = "`0`"
 meaning = "How many lines to leave out at the top of each file."
+accepts = [
+  '''`0`: starts at the first line''',
+  '''A higher number: leaves out that many lines at the top of each file, before the header''',
+]
 example = "skip_rows: 2"
 sample = "Export of 2026-01-31\nAll amounts in EUR\nid,total\n1,2.50\n2,4.00\n"
 command = "run"
@@ -60,14 +88,22 @@ command = "run"
 [[read]]
 name = "null"
 default = "an empty field"
-meaning = "What stands for no value: one text, or a list of them."
+meaning = "What stands for no value."
+accepts = [
+  '''One text: `null: NULL`''',
+  '''A list: `null: ["", "NULL", "n/a"]`. Keep `""` in it if empty fields should still count''',
+]
 example = 'null: ["", "NULL", "n/a"]'
 sample = "id,name,total\n1,Ann,n/a\n2,NULL,4.00\n"
 
 [[read]]
 name = "quoted_null"
 default = "`false`: an empty field in quotes is empty text"
-meaning = "Treats the text for no value as no value inside quotes too."
+meaning = "Whether the text for no value counts inside quotes too."
+accepts = [
+  '''`true`: `""` is no value too, like an empty field''',
+  '''`false`: `""` is empty text, and only an empty field without quotes is no value''',
+]
 example = "quoted_null: true"
 base = "path: data/orders.csv\nnull: 'NULL'"
 sample = "id,name\n1,\"NULL\"\n2,NULL\n"
@@ -75,21 +111,43 @@ sample = "id,name\n1,\"NULL\"\n2,NULL\n"
 [[read]]
 name = "types"
 default = "worked out from the values"
-meaning = "The types of columns, for all tables or for each one. Set `decimal` for money, and `text` for codes that look like numbers."
+meaning = "The types of columns. Set `decimal` for money, and `text` for codes that look like numbers."
+accepts = [
+  '''For every table: `types: { total: numeric }`''',
+  '''For one table: `types: { orders: { total: numeric } }`''',
+  '''The types are:''',
+  '''`text`: anything, kept exactly as written, such as `007`''',
+  '''`smallint`, `int`, `bigint`: whole numbers of 2, 4 and 8 bytes''',
+  '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point. The most is 38 digits''',
+  '''`numeric`: an exact number of any size''',
+  '''`real`, `double`: floating-point numbers, which can be off by a little''',
+  '''`bool`: true or false''',
+  '''`date`, `time`, `timestamp`: without a time zone''',
+  '''`timestamptz`: a moment in time, with a time zone''',
+  '''`uuid`, `json`, `binary`''',
+]
 example = 'types: { total: "decimal(12,2)", code: text }'
 sample = "id,code,total\n1,10,2.50\n2,20,4.00\n"
 
 [[read]]
 name = "infer_types"
 default = "`true`"
-meaning = "Works out the types you did not set. If `false`, those columns are text."
+meaning = "Whether to work out the types you did not set."
+accepts = [
+  '''`true`: works out the type of each column from its values''',
+  '''`false`: every column you did not set is text''',
+]
 example = "infer_types: false"
 sample = "id,day,total\n1,2026-01-03,2.50\n2,2026-01-09,4.00\n"
 
 [[read]]
 name = "sample_rows"
 default = "`10000`"
-meaning = "How many rows of each table to look at to work out the types. `0` looks at all of them, which reads the file twice."
+meaning = "How many rows of each table to look at to work out the types."
+accepts = [
+  '''`0`: all rows. The surest choice, but every file is read twice''',
+  '''A higher number: that many rows of each table. A later value that does not fit is a bad row''',
+]
 example = "sample_rows: 0"
 sample = "id,code\n1,100\n...\n12001,A17\n"
 command = "run"
@@ -97,13 +155,24 @@ command = "run"
 [[read]]
 name = "key"
 default = "none"
-meaning = "The column or columns that identify a row, for all tables or for each one. `write: merge` needs it."
+meaning = "The column or columns that identify a row. `write: merge` needs it."
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
 example = "key: id"
 sample = "id,total\n1,2.50\n2,4.00\n"
 
 [[write]]
 name = "path"
-meaning = "A folder, where each table gets a folder of its own, or one file for each table with `{stream}`."
+meaning = "Where to write."
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''One file for each table: `out/{stream}.csv`, where `{stream}` stands for the name of the table''',
+  '''One file: `out/orders.csv`, if you load a single table''',
+  '''The name of a file ends in `.csv`, `.tsv` or `.txt`, or in `.gz` or `.zst` after that''',
+]
 example = 'path: "out/{stream}.csv"'
 base = "path: out"
 label = "A folder"
@@ -113,29 +182,50 @@ command = "files"
 name = "delimiter"
 default = '`,` and a tab for `.tsv` files'
 meaning = "The character between two fields."
+accepts = [
+  '''Any single character, such as `","`, `";"` or `"|"`''',
+  '''`tab` or `"\t"`: a tab''',
+]
 example = 'delimiter: ";"'
 
 [[write]]
 name = "quote"
 default = '`"`'
 meaning = "The character around fields that need it."
+accepts = [
+  '''Any single character, such as `'"'` or `"'"`. It cannot be empty''',
+]
 example = '''quote: "'"'''
 
 [[write]]
 name = "header"
 default = "`true`"
-meaning = "Writes the names of the columns first."
+meaning = "Whether to write the names of the columns first."
+accepts = [
+  '''`true`: the first row holds the names of the columns''',
+  '''`false`: the file starts with the data''',
+]
 example = "header: false"
 
 [[write]]
 name = "null"
 default = "nothing"
 meaning = "What to write for no value."
+accepts = [
+  '''`""`: writes nothing. Empty text is written as `""`, so the two stay apart''',
+  '''Any other text, such as `NULL`. It cannot contain the delimiter, a quote or a line break''',
+]
 example = 'null: "NULL"'
 
 [[write]]
 name = "compression"
 default = "from the file name, so none for a folder"
-meaning = "`none`, `gzip` or `zstd`."
+meaning = "How to compress the files."
+accepts = [
+  '''`none`: files as they are''',
+  '''`gzip`: files end in `.gz`. Nearly every program can read them''',
+  '''`zstd`: files end in `.zst`. Smaller and faster than gzip''',
+  '''If `path` names a file, its ending decides, and this must agree with it''',
+]
 example = "compression: gzip"
 command = "files"

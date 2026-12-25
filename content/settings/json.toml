@@ -1,6 +1,12 @@
 [[read]]
 name = "path"
-meaning = "A file, a folder or a pattern. `*` stands for any name, `**` for any folders."
+meaning = "Which files to read."
+accepts = [
+  '''A file: `data/orders.json`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.json`, `.jsonl` or `.ndjson`''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+  '''Files that end in `.gz` or `.zst` after that are decompressed''',
+]
 example = "path: data"
 base = "path: data/2026-01.json"
 label = "One file"
@@ -12,6 +18,9 @@ also = { "data/2026-02.json" = '{"id": 2, "total": 4.00}' }
 name = "stream"
 default = "each file, and each subfolder, is a table of its own"
 meaning = "Loads everything that `path` finds as one table with this name."
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
 example = 'stream: orders'
 base = 'path: "data/*.json"'
 file = "data/2026-01.json"
@@ -22,20 +31,42 @@ also = { "data/2026-02.json" = '{"id": 2, "total": 4.00}' }
 name = "records"
 default = "the file is a list, or has one object on each line"
 meaning = "The keys that lead to the list of records, as in the answers of many APIs."
+accepts = [
+  '''One key: `records: items`''',
+  '''Keys inside each other, with dots between them: `records: data.items`''',
+]
 example = "records: data.items"
 sample = '{"data": {"items": [{"id": 1, "total": 2.50}, {"id": 2, "total": 4.00}]}}'
 
 [[read]]
 name = "types"
 default = "worked out from the values"
-meaning = "The types of columns, for all tables or for each one. Set `decimal` for money."
+meaning = "The types of columns. Set `decimal` for money."
+accepts = [
+  '''For every table: `types: { total: numeric }`''',
+  '''For one table: `types: { orders: { total: numeric } }`''',
+  '''The types are:''',
+  '''`text`: anything, kept exactly as written, such as `007`''',
+  '''`smallint`, `int`, `bigint`: whole numbers of 2, 4 and 8 bytes''',
+  '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point. The most is 38 digits''',
+  '''`numeric`: an exact number of any size''',
+  '''`real`, `double`: floating-point numbers, which can be off by a little''',
+  '''`bool`: true or false''',
+  '''`date`, `time`, `timestamp`: without a time zone''',
+  '''`timestamptz`: a moment in time, with a time zone''',
+  '''`uuid`, `json`, `binary`''',
+]
 example = 'types: { total: "decimal(12,2)" }'
 sample = '{"id": 1, "total": 2.50}'
 
 [[read]]
 name = "sample_rows"
 default = "`10000`"
-meaning = "How many rows of each table to look at to work out the types. `0` looks at all of them, which reads the file twice."
+meaning = "How many rows of each table to look at to work out the types."
+accepts = [
+  '''`0`: all rows. The surest choice, but every file is read twice''',
+  '''A higher number: that many rows of each table. A later value that does not fit is a bad row''',
+]
 example = "sample_rows: 0"
 sample = '''
 {"id": 1, "code": 100}
@@ -47,13 +78,24 @@ command = "run"
 [[read]]
 name = "key"
 default = "none"
-meaning = "The column or columns that identify a row, for all tables or for each one. `write: merge` needs it."
+meaning = "The column or columns that identify a row. `write: merge` needs it."
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
 example = "key: id"
 sample = '{"id": 1, "total": 2.50}'
 
 [[write]]
 name = "path"
-meaning = "A folder, where each table gets a folder of its own, or one file for each table with `{stream}`."
+meaning = "Where to write."
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''One file for each table: `out/{stream}.json`, where `{stream}` stands for the name of the table''',
+  '''One file: `out/orders.json`, if you load a single table''',
+  '''The name of a file ends in `.json`, `.jsonl` or `.ndjson`, or in `.gz` or `.zst` after that''',
+]
 example = 'path: "out/{stream}.json"'
 base = "path: out"
 label = "A folder"
@@ -62,12 +104,22 @@ command = "files"
 [[write]]
 name = "format"
 default = "`lines`"
-meaning = "`lines` writes one object on each line, `array` one array of objects."
+meaning = "How the objects are arranged in the file."
+accepts = [
+  '''`lines`: one object on each line, so programs can read them one at a time''',
+  '''`array`: one list of objects, as many programs expect''',
+]
 example = "format: array"
 
 [[write]]
 name = "compression"
 default = "from the file name, so none for a folder"
-meaning = "`none`, `gzip` or `zstd`."
+meaning = "How to compress the files."
+accepts = [
+  '''`none`: files as they are''',
+  '''`gzip`: files end in `.gz`. Nearly every program can read them''',
+  '''`zstd`: files end in `.zst`. Smaller and faster than gzip''',
+  '''If `path` names a file, its ending decides, and this must agree with it''',
+]
 example = "compression: zstd"
 command = "files"
