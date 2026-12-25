@@ -20,13 +20,15 @@ cd elver
 (cd core && cargo build --release --locked)
 ```
 
-Then build the connectors you want. This builds all five:
+Then build the connectors you want. For {{from}} to {{to}}:
 
 ```sh title="In your shell"
-for c in csv json duckdb postgres sqlite; do
+for c in {{source}} {{target}}; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```
+
+
 
 ## Put it in one place
 
@@ -35,11 +37,23 @@ Copy the programs to a directory in your `PATH`, such as `~/.local/bin`:
 ```sh title="In your shell"
 mkdir -p ~/.local/bin
 cp core/target/release/elver ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{csv,json,duckdb,postgres,sqlite} ~/.local/bin/
+cp connectors/{{source}}/target/release/elver-connector-{{source}} ~/.local/bin/
+cp connectors/{{target}}/target/release/elver-connector-{{target}} ~/.local/bin/
 elver --version
 ```
 
 Elver looks for connectors next to itself, then in the directory that `ELVER_CONNECTORS` names, then in your `PATH`.
+
+## All five connectors
+
+This builds every connector and puts them in the same place.
+
+```sh title="In your shell"
+for c in csv json duckdb postgres sqlite; do
+  (cd connectors/$c && cargo build --release --locked)
+  cp connectors/$c/target/release/elver-connector-$c ~/.local/bin/
+done
+```
 
 ## Next
 

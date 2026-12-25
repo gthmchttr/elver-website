@@ -16,6 +16,10 @@ Either all three happen or none do. The destination refuses to commit if the num
 
 A source never pretends to be finished. Every part ends with its row count, so a source that crashes is not mistaken for one that ran out of rows.
 
+## Your load, run
+
+@choice run
+
 ## Many lanes
 
 A table is split into parts that do not overlap, and several parts move at the same time. Each has its own lane: a reader, a direct connection between the two programs, and a writer. There is one lane for each processor core, unless `parallelism` says otherwise.
@@ -39,15 +43,19 @@ Run the pipeline again. The next run finds out what happened and carries on.
 | During the commit | All of it or none of it | Looks for the receipt, then continues or loads again |
 | After the commit | The new data | Starts from the saved position |
 
-The receipts live in a small table called `_etl_commits`, or in a manifest next to your files. Keep it: it is how Elver knows what is already there.
+@when to=databases
+The receipts live in a small table in {{to}} called `_etl_commits`. Keep it: it is how Elver knows what is already there.
+
+@when to=files
+The receipts live in a manifest in the folder `.elver`, next to your files. Keep it: it is how Elver knows what is already there.
 
 A rerun neither duplicates nor loses rows in the range being loaded.
 
-## Changes in a log
+## Changes in a log {when: from=postgres scenario=follow,history}
 
 With `read: resume` on a database, Elver tells the source after each commit which part of its log it may let go. If the source has already dropped changes that were never loaded, the run stops and says so. It never skips over them.
 
-## Large loads
+## Large loads {when: scenario=large}
 
 With `profile: small`, each stream is one commit, and a failure starts it again. With `profile: large`, a stream is split into several atomic commits, and a failure continues after the last one. Replace still shows the new contents only at the end.
 
@@ -55,7 +63,7 @@ With `profile: small`, each stream is one commit, and a failure starts it again.
 
 The default, `auto`, picks for you by size.
 
-## Several tables at one moment
+## Several tables at one moment {when: to=databases scenario=whole,follow}
 
 Tables that belong together, such as orders and their lines, can be loaded as one. With `together: true`, Elver reads all streams from the same moment and commits them in one step.
 
@@ -63,7 +71,7 @@ Tables that belong together, such as orders and their lines, can be loaded as on
 options: { together: true }
 ```
 
-## Rows that do not fit
+## Rows that do not fit {when: from=files}
 
 A row that cannot be read stops the run, and the commit it belongs to does not happen.
 
@@ -75,6 +83,6 @@ If a few bad rows are fine, allow a number of them with `max_rejected`. Elver th
 
 Values are never rounded or cut without your permission. A Postgres `numeric` without a fixed precision arrives as exact text, for example.
 
-## When a table changes shape
+## When a table changes shape {when: to=databases}
 
 Elver makes the changes that lose nothing: it adds a column, widens a type or allows empty values. It refuses the rest and says why. A column that disappears from the source stays in the destination, empty for new rows. Columns you add to the destination yourself keep their values when rows are merged.

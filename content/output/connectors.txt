@@ -2,11 +2,11 @@ $ elver connectors
 ╭───────────┬─────────┬──────┬────────┬────────┬────────┬─────────┬───────╮
 │ connector │ version │ full │ cursor │ resume │ append │ replace │ merge │
 ├───────────┼─────────┼──────┼────────┼────────┼────────┼─────────┼───────┤
-│ csv       │ 0.0.1   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
-│ duckdb    │ 0.0.1   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
-│ json      │ 0.0.1   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
-│ postgres  │ 0.0.1   │ yes  │ yes    │ yes    │ yes    │ yes     │ yes   │
-│ sqlite    │ 0.0.1   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
+│ csv       │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
+│ duckdb    │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
+│ json      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
+│ postgres  │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ yes   │
+│ sqlite    │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 ╰───────────┴─────────┴──────┴────────┴────────┴────────┴─────────┴───────╯
 
 Ways to read: full, cursor, resume. Ways to write: append, replace, merge.

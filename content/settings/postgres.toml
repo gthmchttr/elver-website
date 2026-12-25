@@ -1,0 +1,89 @@
+[[both]]
+name = "url"
+default = "the separate settings below"
+meaning = "Everything in one address. A separate setting wins over the same part of it."
+example = "url: postgres://loader:${PGPASSWORD}@db.example.com:5432/shop?sslmode=verify-full"
+
+[[both]]
+name = "host"
+default = "`localhost`"
+meaning = "A name, an address, or the directory of a Unix socket."
+example = "host: db.example.com"
+
+[[both]]
+name = "port"
+default = "`5432`"
+meaning = "The port of the server."
+example = "port: 6432"
+
+[[both]]
+name = "database"
+default = "the name of the user"
+meaning = "The database to connect to."
+example = "database: shop"
+
+[[both]]
+name = "user"
+default = "`postgres`"
+meaning = "Who to log in as. A user of its own with few rights is safest."
+example = "user: loader"
+
+[[both]]
+name = "password"
+default = "none"
+meaning = "Keep it in an environment variable. It is never shown in errors or logs."
+example = "password: ${PGPASSWORD}"
+
+[[both]]
+name = "sslmode"
+default = "`prefer`: encrypted if the server offers it"
+meaning = "`disable`, `prefer`, `require`, `verify-ca` or `verify-full`. Only `verify-full` is safe on a network you do not trust."
+example = "sslmode: verify-full"
+
+[[both]]
+name = "sslrootcert"
+default = "the authorities the system trusts"
+meaning = "A PEM file with the authority to trust, for servers with a certificate of their own or of a cloud provider."
+example = "sslmode: verify-full\nsslrootcert: /etc/ssl/rds-ca.pem"
+
+[[both]]
+name = "sslcert"
+default = "none"
+meaning = "A PEM file with a client certificate, for servers that ask for one. Needs `sslkey`."
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "sslkey"
+default = "none"
+meaning = "A PEM file with the key of the client certificate."
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "connect_timeout"
+default = "`10`"
+meaning = "How many seconds to wait for one server."
+example = "connect_timeout: 30"
+
+[[read]]
+name = "publication"
+default = "Elver makes one"
+meaning = "For `read: resume`: a publication you made yourself, for example because the user of Elver does not own the tables."
+example = "publication: for_elver"
+
+[[read]]
+name = "keep_dropped_partitions"
+default = "`false`: a dropped partition stops the run"
+meaning = "For `read: resume`: the rows of a partition that was dropped or detached stay in the destination."
+example = "keep_dropped_partitions: true"
+
+[[write]]
+name = "json_type"
+default = "`json`: keeps every byte"
+meaning = "The type of new JSON columns. `jsonb` is faster to search, but drops spaces and repeated keys."
+example = "json_type: jsonb"
+
+[[write]]
+name = "lock_timeout"
+default = "`300`"
+meaning = "How many seconds a statement may wait until others release the table."
+example = "lock_timeout: 60"

@@ -28,25 +28,29 @@ A connector is a program called `elver-connector-<name>`. Elver looks for it nex
 
 Tells you whether the file is valid and both ends can be reached. No data moves.
 
-@output copy-check
+@choice check
+
+What it says when the source cannot be reached:
+
+@choice bad
 
 ## preview
 
 Shows 10 rows of the first stream, or of the one you name. `--rows 3` shows three.
 
-@output first-preview
+@choice preview
 
 ## plan
 
 Shows where each stream goes, and every choice with its reason. No data moves.
 
-@output first-plan
+@choice plan
 
 ## run
 
 A stream that fails does not keep the others from loading.
 
-@output first-run
+@choice run
 
 Ctrl-C stops a run in good order, within about two seconds. The next run carries on from there.
 
@@ -54,7 +58,7 @@ Ctrl-C stops a run in good order, within about two seconds. The next run carries
 
 Without a file, it lists every pipeline that ran from this directory.
 
-@output first-status
+@choice status
 
 A run is `running`, `succeeded`, `failed`, `cancelled`, or `interrupted` if it was killed. The history is kept in `.elver/state.db` next to the pipeline file, or where `--state` says. It holds the last 200 runs of each pipeline.
 
@@ -66,6 +70,8 @@ A run is `running`, `succeeded`, `failed`, `cancelled`, or `interrupted` if it w
 | `1` | Something failed: a load, or reaching a system |
 | `2` | Wrong command line, pipeline file or setting, or a missing connector. Nothing was loaded |
 | `130` | Cancelled |
+
+[Common failures and how to fix them](troubleshooting.html).
 
 ## Use it in scripts
 

@@ -1,0 +1,141 @@
+# Each setting with an example. record.py runs it with and without the setting.
+[[read]]
+name = "path"
+meaning = "A file, a folder or a pattern. `*` stands for any name, `**` for any folders."
+example = "path: data"
+base = "path: data/2026-01.csv"
+label = "One file"
+file = "data/2026-01.csv"
+sample = "id,total\n1,2.50\n"
+also = { "data/2026-02.csv" = "id,total\n2,4.00\n" }
+
+[[read]]
+name = "stream"
+default = "each file, and each subfolder, is a table of its own"
+meaning = "Loads everything that `path` finds as one table with this name."
+example = 'stream: orders'
+base = 'path: "data/*.csv"'
+file = "data/2026-01.csv"
+sample = "id,total\n1,2.50\n"
+also = { "data/2026-02.csv" = "id,total\n2,4.00\n" }
+
+[[read]]
+name = "delimiter"
+default = '`,` and a tab for `.tsv` files'
+meaning = "The character between two fields. Write a tab as `\\t`."
+example = 'delimiter: ";"'
+sample = "id;name;total\n1;Ann;2.50\n2;Bob;4.00\n"
+
+[[read]]
+name = "quote"
+default = '`"`'
+meaning = "The character around a field that contains a delimiter. Empty if quotes are ordinary characters."
+example = '''quote: "'"'''
+sample = "id,name\n1,'Smith, Ann'\n2,Bob\n"
+command = "run"
+
+[[read]]
+name = "header"
+default = "`true`"
+meaning = "The first row holds the names of the columns."
+example = "header: false"
+sample = "1,Ann,2.50\n2,Bob,4.00\n"
+
+[[read]]
+name = "columns"
+default = "`column1`, `column2` and so on"
+meaning = "Names for the columns of a file without a header."
+example = "columns: [id, name, total]"
+base = "path: data/orders.csv\nheader: false"
+sample = "1,Ann,2.50\n2,Bob,4.00\n"
+
+[[read]]
+name = "skip_rows"
+default = "`0`"
+meaning = "How many lines to leave out at the top of each file."
+example = "skip_rows: 2"
+sample = "Export of 2026-01-31\nAll amounts in EUR\nid,total\n1,2.50\n2,4.00\n"
+command = "run"
+
+[[read]]
+name = "null"
+default = "an empty field"
+meaning = "What stands for no value: one text, or a list of them."
+example = 'null: ["", "NULL", "n/a"]'
+sample = "id,name,total\n1,Ann,n/a\n2,NULL,4.00\n"
+
+[[read]]
+name = "quoted_null"
+default = "`false`: an empty field in quotes is empty text"
+meaning = "Treats the text for no value as no value inside quotes too."
+example = "quoted_null: true"
+base = "path: data/orders.csv\nnull: 'NULL'"
+sample = "id,name\n1,\"NULL\"\n2,NULL\n"
+
+[[read]]
+name = "types"
+default = "worked out from the values"
+meaning = "The types of columns, for all tables or for each one. Set `decimal` for money, and `text` for codes that look like numbers."
+example = 'types: { total: "decimal(12,2)", code: text }'
+sample = "id,code,total\n1,10,2.50\n2,20,4.00\n"
+
+[[read]]
+name = "infer_types"
+default = "`true`"
+meaning = "Works out the types you did not set. If `false`, those columns are text."
+example = "infer_types: false"
+sample = "id,day,total\n1,2026-01-03,2.50\n2,2026-01-09,4.00\n"
+
+[[read]]
+name = "sample_rows"
+default = "`10000`"
+meaning = "How many rows of each table to look at to work out the types. `0` looks at all of them, which reads the file twice."
+example = "sample_rows: 0"
+sample = "id,code\n1,100\n...\n12001,A17\n"
+command = "run"
+
+[[read]]
+name = "key"
+default = "none"
+meaning = "The column or columns that identify a row, for all tables or for each one. `write: merge` needs it."
+example = "key: id"
+sample = "id,total\n1,2.50\n2,4.00\n"
+
+[[write]]
+name = "path"
+meaning = "A folder, where each table gets a folder of its own, or one file for each table with `{stream}`."
+example = 'path: "out/{stream}.csv"'
+base = "path: out"
+label = "A folder"
+command = "files"
+
+[[write]]
+name = "delimiter"
+default = '`,` and a tab for `.tsv` files'
+meaning = "The character between two fields."
+example = 'delimiter: ";"'
+
+[[write]]
+name = "quote"
+default = '`"`'
+meaning = "The character around fields that need it."
+example = '''quote: "'"'''
+
+[[write]]
+name = "header"
+default = "`true`"
+meaning = "Writes the names of the columns first."
+example = "header: false"
+
+[[write]]
+name = "null"
+default = "nothing"
+meaning = "What to write for no value."
+example = 'null: "NULL"'
+
+[[write]]
+name = "compression"
+default = "from the file name, so none for a folder"
+meaning = "`none`, `gzip` or `zstd`."
+example = "compression: gzip"
+command = "files"

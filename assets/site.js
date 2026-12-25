@@ -1,5 +1,6 @@
-if (navigator.clipboard) {
-  document.querySelectorAll(".code:has(figcaption)").forEach((figure) => {
+function copyButtons(root) {
+  if (!navigator.clipboard) return;
+  root.querySelectorAll(".code:has(figcaption)").forEach((figure) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Copy";
@@ -16,6 +17,7 @@ if (navigator.clipboard) {
     figure.append(button);
   });
 }
+copyButtons(document);
 
 // The menu shows the page you are on, however long it is.
 const here = document.querySelector(".menu.wide [aria-current]");

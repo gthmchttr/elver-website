@@ -1,14 +1,22 @@
 <div class="shell">
+<button class="find small" type="button" data-find>Search</button>
 <details class="menu small">
 <summary>All pages</summary>
 <nav aria-label="Documentation">{{menu}}</nav>
 </details>
-<nav class="menu wide" aria-label="Documentation">{{menu}}</nav>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button>{{menu}}</nav>
 <main id="main" tabindex="-1">
-<article>
+<article data-needs="{{needs}}">
 {{content}}
 </article>
 <nav class="around" aria-label="Previous and next page">{{around}}</nav>
 </main>
 {{toc}}
 </div>
+{{script}}
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>

@@ -1,0 +1,118 @@
+{
+ "csv.read.path": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.\nOther streams to preview: 2026-02"
+ },
+ "csv.read.stream": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.\nOther streams to preview: 2026-02",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.delimiter": {
+  "without": "$ elver preview orders.yaml\nfailed: source csv: orders.csv: there seems to be one column, but its name contains ';'; set delimiter: ';', or\ndelimiter: \",\" if this is right\n  next: make sure that the source is running and can be reached, then try again",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│    id │ name │   total │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     1 │ Ann  │     2.5 │\n│     2 │ Bob  │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.quote": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source csv: orders.csv, line 2: 3 fields, but the other rows have 2\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 2 rows in 0.1 s, 20 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    2 │ 0.0 s │     45 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "csv.read.header": {
+  "without": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│     1 │ Ann  │    2.50 │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     2 │ Bob  │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 1 row in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭─────────┬─────────┬─────────╮\n│ column1 │ column2 │ column3 │\n│   int64 │ text    │ float64 │\n├─────────┼─────────┼─────────┤\n│       1 │ Ann     │     2.5 │\n│       2 │ Bob     │     4.0 │\n╰─────────┴─────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.columns": {
+  "without": "$ elver preview orders.yaml\n╭─────────┬─────────┬─────────╮\n│ column1 │ column2 │ column3 │\n│   int64 │ text    │ float64 │\n├─────────┼─────────┼─────────┤\n│       1 │ Ann     │     2.5 │\n│       2 │ Bob     │     4.0 │\n╰─────────┴─────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│    id │ name │   total │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     1 │ Ann  │     2.5 │\n│     2 │ Bob  │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.skip_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source csv: orders.csv, line 3: 2 fields, but the other rows have 1\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 2 rows in 0.1 s, 20 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    2 │ 0.0 s │     44 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "csv.read.null": {
+  "without": "$ elver preview orders.yaml\n╭───────┬──────┬───────╮\n│    id │ name │ total │\n│ int64 │ text │ text  │\n├───────┼──────┼───────┤\n│     1 │ Ann  │ n/a   │\n│     2 │ NULL │ 4.00  │\n╰───────┴──────┴───────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│    id │ name │   total │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     1 │ Ann  │    null │\n│     2 │ null │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.quoted_null": {
+  "without": "$ elver preview orders.yaml\n╭───────┬──────╮\n│    id │ name │\n│ int64 │ text │\n├───────┼──────┤\n│     1 │ NULL │\n│     2 │ null │\n╰───────┴──────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────╮\n│    id │ name │\n│ int64 │ text │\n├───────┼──────┤\n│     1 │ null │\n│     2 │ null │\n╰───────┴──────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.types": {
+  "without": "$ elver preview orders.yaml\n╭───────┬───────┬─────────╮\n│    id │  code │   total │\n│ int64 │ int64 │ float64 │\n├───────┼───────┼─────────┤\n│     1 │    10 │     2.5 │\n│     2 │    20 │     4.0 │\n╰───────┴───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────┬───────────────╮\n│    id │ code │         total │\n│ int64 │ text │ decimal(12,2) │\n├───────┼──────┼───────────────┤\n│     1 │ 10   │          2.50 │\n│     2 │ 20   │          4.00 │\n╰───────┴──────┴───────────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.infer_types": {
+  "without": "$ elver preview orders.yaml\n╭───────┬────────────┬─────────╮\n│    id │ day        │   total │\n│ int64 │ date       │ float64 │\n├───────┼────────────┼─────────┤\n│     1 │ 2026-01-03 │     2.5 │\n│     2 │ 2026-01-09 │     4.0 │\n╰───────┴────────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭──────┬────────────┬───────╮\n│ id   │ day        │ total │\n│ text │ text       │ text  │\n├──────┼────────────┼───────┤\n│ 1    │ 2026-01-03 │ 2.50  │\n│ 2    │ 2026-01-09 │ 4.00  │\n╰──────┴────────────┴───────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.read.sample_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source csv: orders.csv, line 12002, column \"code\": not a whole number; its type was worked out\nfrom the first rows, use types to set another\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 12,001 rows in 0.1 s, 118k rows/s\n\n╭────────┬────────┬────────┬───────┬────────┬──────────╮\n│ stream │ result │   rows │  time │ rows/s │ rejected │\n├────────┼────────┼────────┼───────┼────────┼──────────┤\n│ orders │ loaded │ 12,001 │ 0.0 s │   278k │        - │\n╰────────┴────────┴────────┴───────┴────────┴──────────╯"
+ },
+ "csv.read.key": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭────────────┬─────────╮\n│         id │   total │\n│ int64, key │ float64 │\n├────────────┼─────────┤\n│          1 │     2.5 │\n│          2 │     4.0 │\n╰────────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "csv.write.path": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.csv",
+  "with": "$ ls -R out\nout:\norders.csv"
+ },
+ "csv.write.delimiter": {
+  "without": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,\"Smith, Bob\",",
+  "with": "$ cat out/orders/orders-000001.csv\nid;name;total\n1;Ann;2.50\n2;Smith, Bob;"
+ },
+ "csv.write.quote": {
+  "without": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,\"Smith, Bob\",",
+  "with": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,'Smith, Bob',"
+ },
+ "csv.write.header": {
+  "without": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,\"Smith, Bob\",",
+  "with": "$ cat out/orders/orders-000001.csv\n1,Ann,2.50\n2,\"Smith, Bob\","
+ },
+ "csv.write.null": {
+  "without": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,\"Smith, Bob\",",
+  "with": "$ cat out/orders/orders-000001.csv\nid,name,total\n1,Ann,2.50\n2,\"Smith, Bob\",NULL"
+ },
+ "csv.write.compression": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.csv",
+  "with": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.csv.gz"
+ },
+ "json.read.path": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.\nOther streams to preview: 2026-02"
+ },
+ "json.read.stream": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.\nOther streams to preview: 2026-02",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "json.read.records": {
+  "without": "$ elver preview orders.yaml\n╭──────────────────────────────────────────╮\n│ data                                     │\n│ json                                     │\n├──────────────────────────────────────────┤\n│ {\"items\": [{\"id\": 1, \"total\": 2.50}, {\"… │\n╰──────────────────────────────────────────╯\n\nAll 1 row in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "json.read.types": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬───────────────╮\n│    id │         total │\n│ int64 │ decimal(12,2) │\n├───────┼───────────────┤\n│     1 │          2.50 │\n╰───────┴───────────────╯\n\nAll 1 row in orders. Nothing was written."
+ },
+ "json.read.sample_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source json: orders.json, line 12001, column \"code\": text, unlike the first rows; its type was\nworked out from the first rows, use types to set another\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 12,001 rows in 0.1 s, 123k rows/s\n\n╭────────┬────────┬────────┬───────┬────────┬──────────╮\n│ stream │ result │   rows │  time │ rows/s │ rejected │\n├────────┼────────┼────────┼───────┼────────┼──────────┤\n│ orders │ loaded │ 12,001 │ 0.0 s │   268k │        - │\n╰────────┴────────┴────────┴───────┴────────┴──────────╯"
+ },
+ "json.read.key": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭────────────┬─────────╮\n│         id │   total │\n│ int64, key │ float64 │\n├────────────┼─────────┤\n│          1 │     2.5 │\n╰────────────┴─────────╯\n\nAll 1 row in orders. Nothing was written."
+ },
+ "json.write.path": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.ndjson",
+  "with": "$ ls -R out\nout:\norders.json"
+ },
+ "json.write.format": {
+  "without": "$ cat out/orders/orders-000001.ndjson\n{\"id\":1,\"name\":\"Ann\",\"total\":2.50}\n{\"id\":2,\"name\":\"Smith, Bob\",\"total\":null}",
+  "with": "$ cat out/orders/orders-000001.json\n[\n{\"id\":1,\"name\":\"Ann\",\"total\":2.50},\n{\"id\":2,\"name\":\"Smith, Bob\",\"total\":null}\n]"
+ },
+ "json.write.compression": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.ndjson",
+  "with": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.ndjson.zst"
+ },
+ "sqlite.read.types": {
+  "without": "$ elver preview orders.yaml\n╭────────────┬────────────╮\n│         id │         at │\n│ int64, key │      int64 │\n├────────────┼────────────┤\n│          1 │ 1767225600 │\n│          2 │ 1767312000 │\n╰────────────┴────────────╯\n\nAll 2 rows in events. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭────────────┬─────────────────────╮\n│         id │ at                  │\n│ int64, key │ timestamp, UTC      │\n├────────────┼─────────────────────┤\n│          1 │ 2026-01-01 00:00:00 │\n│          2 │ 2026-01-02 00:00:00 │\n╰────────────┴─────────────────────╯\n\nAll 2 rows in events. Nothing was written."
+ }
+}

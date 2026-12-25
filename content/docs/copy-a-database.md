@@ -1,30 +1,36 @@
 title: Copy a whole database
-description: Move every table of a Postgres database into one SQLite file, once or regularly.
+description: Move every table of a database into another database or into files, once or regularly.
 kind: docs
-lead: Move every table of a Postgres database into one SQLite file, once or as often as you like.
+lead: Move every table at once, one time or as often as you like.
 about: every table, once or regularly
+needs: from=databases scenario=whole,keep,follow
 ---
 ## Write the file
 
-List the tables under `streams`.
-
+@when from=postgres to=sqlite scenario=whole
 - `customers` finds `public.customers`, because `public` is the default schema of Postgres.
 - A table in another schema, such as `billing.invoices`, needs a new name with `as`. SQLite has no schemas.
-- `write: merge` gives the new tables their primary keys.
-- `together: true` copies all tables as of the same moment.
 
-```yaml title="shop.yaml"
-from: { postgres: { url: ${PG_URL} } }
-to:   { sqlite: { path: shop.db } }
-streams:
-  - customers
-  - orders
-  - billing.invoices: { as: billing_invoices }
-defaults: { read: full, write: merge }
-options:  { together: true }
-```
+@when from=duckdb,sqlite scenario=whole
+- `streams: all` takes every table of the source.
 
-With many tables, let Postgres write the list. Rename any two that would get the same name.
+@when from=postgres to=duckdb,postgres,csv,json scenario=whole
+- `streams: all` takes every table of every schema, except those of Postgres itself. `streams: ["public.*"]` takes one schema.
+
+@when to=databases scenario=whole,follow
+- `together: true` copies all tables as of the same moment and commits them at once.
+
+@when scenario=follow
+- `read: resume` copies everything on the first run, and only what changed on every later one. Postgres has to be [set up for it](follow-postgres.html).
+
+@when scenario=keep
+- `write: merge` updates and adds rows. Rows deleted in {{from}} stay in {{to}}.
+
+@choice yaml
+
+## Let Postgres write the list {when: from=postgres to=sqlite}
+
+With many tables, let Postgres write them down. Rename any two that would get the same name.
 
 ```sh title="In your shell"
 psql "$PG_URL" -At -c "
@@ -40,20 +46,49 @@ psql "$PG_URL" -At -c "
 
 `plan` says what a run will do, and why. No data moves.
 
-@output copy-plan
+@choice plan
 
 ## Load
 
-All tables appear in SQLite at once. If the run fails, the file holds what it held before.
+@when to=databases scenario=whole,follow
+All tables appear in {{to}} at once. If the run fails, {{to}} holds what it held before.
 
-@output copy-run
+@when to=files
+Each table appears when it is complete.
 
-## Keep it in sync
+@when to=databases scenario=keep
+Each table appears when it is complete.
 
-Change `read` to `resume`. The first run copies everything, and every later run loads only what changed, including deleted rows. Postgres has to be [set up for it](follow-postgres.html).
+@choice run
+
+## Load again
+
+@when scenario=whole
+Every run copies everything again and replaces the old copy.
+
+@when scenario=follow
+Only the 12 rows that were added, changed or deleted are loaded.
+
+@when scenario=keep
+Everything is read again. Changed rows are updated.
+
+@choice again
+
+## Keep the copy exact with less work {when: from=postgres to=databases scenario=whole,keep}
+
+Change `read` to `resume`. Later runs then load only what changed, deleted rows included. Postgres has to be [set up for it](follow-postgres.html).
 
 ```yaml part
 defaults: { read: resume, write: merge }
+options:  { together: true }
+```
+
+## Primary keys {when: to=databases}
+
+`write: merge` gives the tables it creates in SQLite their primary keys. Tables that Elver creates in Postgres and DuckDB have none.
+
+```yaml part
+defaults: { read: full, write: merge }
 ```
 
 ## What is copied
@@ -62,9 +97,9 @@ Elver moves your data, not the rules around it.
 
 | Copied | Not copied |
 |---|---|
-| Tables, rows and `NOT NULL` | Foreign keys, unique rules and other indexes |
-| Primary keys, with `merge` | Default values, triggers and functions |
-| Decimals, as exact text | View definitions: a view you list becomes a table |
-| Arrays and JSON, as JSON text | Users and permissions |
+| Tables and rows | Foreign keys, unique rules and other indexes |
+| `NOT NULL`, into databases | Default values, triggers and functions |
+| Arrays and JSON, as JSON | View definitions: a view you list becomes a table |
+| Decimals, exactly | Users and permissions |
 
 If a program will work on the copy, create its tables and rules there first. Elver fills them and keeps the rules.

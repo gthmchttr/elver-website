@@ -1,0 +1,73 @@
+[[read]]
+name = "path"
+meaning = "A file, a folder or a pattern. `*` stands for any name, `**` for any folders."
+example = "path: data"
+base = "path: data/2026-01.json"
+label = "One file"
+file = "data/2026-01.json"
+sample = '{"id": 1, "total": 2.50}'
+also = { "data/2026-02.json" = '{"id": 2, "total": 4.00}' }
+
+[[read]]
+name = "stream"
+default = "each file, and each subfolder, is a table of its own"
+meaning = "Loads everything that `path` finds as one table with this name."
+example = 'stream: orders'
+base = 'path: "data/*.json"'
+file = "data/2026-01.json"
+sample = '{"id": 1, "total": 2.50}'
+also = { "data/2026-02.json" = '{"id": 2, "total": 4.00}' }
+
+[[read]]
+name = "records"
+default = "the file is a list, or has one object on each line"
+meaning = "The keys that lead to the list of records, as in the answers of many APIs."
+example = "records: data.items"
+sample = '{"data": {"items": [{"id": 1, "total": 2.50}, {"id": 2, "total": 4.00}]}}'
+
+[[read]]
+name = "types"
+default = "worked out from the values"
+meaning = "The types of columns, for all tables or for each one. Set `decimal` for money."
+example = 'types: { total: "decimal(12,2)" }'
+sample = '{"id": 1, "total": 2.50}'
+
+[[read]]
+name = "sample_rows"
+default = "`10000`"
+meaning = "How many rows of each table to look at to work out the types. `0` looks at all of them, which reads the file twice."
+example = "sample_rows: 0"
+sample = '''
+{"id": 1, "code": 100}
+...
+{"id": 12001, "code": "A17"}
+'''
+command = "run"
+
+[[read]]
+name = "key"
+default = "none"
+meaning = "The column or columns that identify a row, for all tables or for each one. `write: merge` needs it."
+example = "key: id"
+sample = '{"id": 1, "total": 2.50}'
+
+[[write]]
+name = "path"
+meaning = "A folder, where each table gets a folder of its own, or one file for each table with `{stream}`."
+example = 'path: "out/{stream}.json"'
+base = "path: out"
+label = "A folder"
+command = "files"
+
+[[write]]
+name = "format"
+default = "`lines`"
+meaning = "`lines` writes one object on each line, `array` one array of objects."
+example = "format: array"
+
+[[write]]
+name = "compression"
+default = "from the file name, so none for a folder"
+meaning = "`none`, `gzip` or `zstd`."
+example = "compression: zstd"
+command = "files"

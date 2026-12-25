@@ -1,0 +1,29 @@
+[[read]]
+name = "path"
+meaning = "The database file."
+example = "path: app.db"
+
+[[read]]
+name = "busy_timeout"
+default = "`10`"
+meaning = "How many seconds to wait while another program holds the file."
+example = "busy_timeout: 60"
+
+[[read]]
+name = "types"
+default = "from the declared type of each column"
+meaning = "Types for columns whose declaration does not say what they hold, such as dates kept as numbers. Each name is `table.column`."
+example = 'types: { "events.at": "unix_seconds" }'
+file = "app.db"
+sample = "create table events(id integer primary key, at integer);\ninsert into events values (1, 1767225600), (2, 1767312000);"
+
+[[write]]
+name = "path"
+meaning = "The database file. It is created if it does not exist."
+example = "path: copy.db"
+
+[[write]]
+name = "busy_timeout"
+default = "`10`"
+meaning = "How many seconds to wait while another program holds the file."
+example = "busy_timeout: 60"

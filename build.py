@@ -8,10 +8,15 @@
 
 import argparse
 import html
+import json
 import math
 import re
 import shutil
 from pathlib import Path
+
+import scenarios
+import settings
+import speed
 
 HERE = Path(__file__).resolve().parent
 DIST = HERE / "dist"
@@ -26,8 +31,9 @@ GROUPS = {
         "load-files",
         "schedule",
         "before-you-go-live",
+        "troubleshooting",
     ],
-    "Reference": ["commands", "pipeline-file", "connectors"],
+    "Reference": ["commands", "pipeline-file", "connectors", "types", "speed"],
     "Connectors": ["csv", "duckdb", "json", "postgres", "sqlite"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
 }
@@ -182,7 +188,8 @@ def terminal(text):
             part = lines[at]
             for before, line in zip(lines[at:end], lines[at + 1 : end + 1]):
                 # A long line that the terminal broke is one line again.
-                part += (" " if len(before) > 85 and line[0] != " " else "\n") + line
+                joined = len(before) > 85 and not re.match(r"\d+ problem", line) and (line[0] != " " or before[0] == " ")
+                part += " " + line.strip() if joined else "\n" + line
             part = html.escape(part, quote=False)
             part = re.sub(r"^(Loaded)", r'<span class="ok">\1</span>', part)
             part = re.sub(r"^([Ff]ailed:)", r'<span class="bad">\1</span>', part)
@@ -198,6 +205,145 @@ def terminal(text):
     )
 
 
+# What depends on the choice of source, destination and scenario
+
+DEFAULT = {"from": "postgres", "to": "duckdb", "scenario": "all"}
+SETS = {
+    "files": ["csv", "json"],
+    "databases": ["duckdb", "postgres", "sqlite"],
+}
+FILLED = {
+    "from": "Postgres", "to": "DuckDB", "source": "postgres", "target": "duckdb",
+    "file": "orders.yaml", "scenario": scenarios.LABELS["all"],
+}
+
+
+def condition(text):
+    """`from=files scenario=all,new` as a dictionary of lists."""
+    out = {}
+    for part in text.split():
+        name, values = part.split("=")
+        values = [v for value in values.split(",") for v in (SETS.get(value, [value]) if name != "scenario" else [value])]
+        known = scenarios.LABELS if name == "scenario" else scenarios.NAMES
+        if name not in ("from", "to", "either", "scenario") or set(values) - set(known):
+            raise ValueError(f"unknown condition: {text}")
+        out[name] = values
+    return out
+
+
+def fits(when, choice):
+    return all(
+        choice[name] in values if name != "either"
+        else choice["from"] in values or choice["to"] in values
+        for name, values in when.items()
+    )
+
+
+def attribute(when):
+    value = html.escape(json.dumps(when, separators=(",", ":")), quote=True)
+    hidden = "" if fits(when, DEFAULT) else " hidden"
+    return f' data-when="{value}"', hidden
+
+
+def label(when):
+    """For whom a part is, as its note under More."""
+    def some(values):
+        for name, members in SETS.items():
+            if sorted(values) == members:
+                return name
+        return " or ".join(scenarios.NAMES[v] for v in values)
+
+    out = []
+    if "from" in when:
+        out.append(f"from {some(when['from'])}")
+    if "to" in when:
+        out.append(f"to {some(when['to'])}")
+    if "either" in when:
+        out.append(f"with {some(when['either'])}")
+    if "scenario" in when and len(when["scenario"]) < 4:
+        out.append(" or ".join(scenarios.LABELS[v] for v in when["scenario"]))
+    return ", ".join(out)
+
+
+def recorded(source, to):
+    return json.loads((HERE / f"content/recorded/{source}-{to}.json").read_text())
+
+
+def shown(source, to, scenario, runs):
+    """Everything that a page can show of one choice, as HTML."""
+    file, text = scenarios.pipeline(scenario, source, to)
+    out = {name: terminal(run) for name, run in runs.items()}
+    return {"file": file, "yaml": code(f'yaml title="{file}"', text), **out}
+
+
+def types_table(source, to):
+    """What each type of the source becomes, as recorded."""
+    rows = json.loads((HERE / "content/recorded/types.json").read_text())[f"{source}-{to}"]
+    from_file, to_file = source in scenarios.FILES, to in scenarios.FILES
+    names = {**scenarios.NAMES, "csv": "CSV", "json": "JSON"}
+    head = ["Value in " + names[source], "Type set"] if from_file else ["Type in " + names[source], "Value"]
+    head.append(("Written to " if to_file else "Type in ") + names[to])
+    tick = lambda t: f"`{t}`".replace("|", "\\|") if t else ""
+    lines = ["| " + " | ".join(head) + " |", "|---|---|---|"]
+    lines += ["| " + " | ".join(map(tick, row)) + " |" for row in rows]
+    return table(lines)
+
+
+def of_pair(source, to):
+    """What depends on the source and the destination alone."""
+    return {"types": types_table(source, to), "speed": speed.show(source, to)}
+
+
+def failure(name):
+    return terminal(json.loads((HERE / "content/recorded/failures.json").read_text())[name])
+
+
+def chosen(name):
+    """The place of a part of the choice, with what it is before anybody chose."""
+    runs = recorded(DEFAULT["from"], DEFAULT["to"])["all"]
+    default = shown(DEFAULT["from"], DEFAULT["to"], "all", runs)
+    default |= of_pair(DEFAULT["from"], DEFAULT["to"])
+    return f'<div data-show="{name}">{default[name]}</div>'
+
+
+def named(text):
+    """`{{to}}` and the like, which follow the choice."""
+    return re.sub(
+        r"\{\{(\w+)\}\}",
+        lambda m: f'<span data-name="{m[1]}">{FILLED[m[1]]}</span>' if m[1] in FILLED else m[0],
+        text,
+    )
+
+
+def example(connector, side, s):
+    """One setting: its name and meaning, then an example and what it changes."""
+    runs = json.loads((HERE / "content/recorded/settings.json").read_text()).get(s["key"])
+    default = "Required." if "default" not in s else f"**If left out:** {s['default']}."
+    out = [
+        ("h3", f'<h3 id="{side}-{slug(s["name"])}"><code>{s["name"]}</code></h3>'),
+        ("text", f"<p>{inline(s['meaning'])}</p><p>{inline(default)}</p>"),
+    ]
+    body = code("yaml part", settings.block(connector, side, s["with"]))
+    if runs:
+        before = "" if "file" not in s else code(
+            f'text title="{s["file"]}"' if connector != "sqlite" else 'sql title="In app.db"', s["sample"])
+        body += (
+            f'<details class="try"><summary>See what it changes</summary>{before}'
+            f'<p>{s.get("label", "Without it")}</p>{terminal(runs["without"])}'
+            f"<p>With it</p>{terminal(runs['with'])}</details>"
+        )
+    return out + [("code", body)]
+
+
+def examples(connector, side):
+    out, names = [], []
+    for c, its, s in settings.load():
+        if (c, its) == (connector, side):
+            names.append(f'<a href="#{side}-{slug(s["name"])}">{s["name"]}</a>')
+            out += example(connector, side, s)
+    return [("wide", f'<p class="names">{" ".join(names)}</p>')] + out
+
+
 def render(text):
     """Returns the content as (kind, HTML), and the second-level headings as (id, text)."""
     kept = []
@@ -209,12 +355,30 @@ def render(text):
     text = re.sub(r"^```([^\n]*)\n(.*?)\n```$", keep, text, flags=re.M | re.S)
     out, headings = [], []
     for block in re.split(r"\n{2,}", text.strip()):
+        when = re.match(r"@when (.+)\n", block)
+        block = block[when.end():] if when else block
         lines = block.split("\n")
+        before = len(out)
         if heading := re.fullmatch(r"(##+) (.+)", block):
-            level, title = len(heading[1]), inline(heading[2])
+            level, title = len(heading[1]), heading[2]
+            asked = re.search(r" \{when: (.+)\}$", title)
+            title = inline(title[: asked.start()] if asked else title)
             if level == 2:
                 headings.append((slug(title), title))
+                out.append(("section", condition(asked[1]) if asked else {}))
+                before += 1
             out.append((f"h{level}", f'<h{level} id="{slug(title)}">{title}</h{level}>'))
+        elif choice := re.fullmatch(r"@choice (\w+)", block):
+            kind = "wide" if choice[1] in ("types", "speed") else "code"
+            out.append((kind, chosen(choice[1])))
+        elif failed := re.fullmatch(r"@failure ([\w-]+)", block):
+            out.append(("code", failure(failed[1])))
+        elif block == "@tools":
+            out.append(("wide", table(speed.tools())))
+        elif wanted := re.fullmatch(r"@settings (\w+) (\w+)", block):
+            out += examples(wanted[1], wanted[2])
+        elif block.startswith("<"):
+            out.append(("wide", re.sub(r"\{\{choice (\w+)\}\}", lambda m: chosen(m[1]), block)))
         elif stash := re.fullmatch(r"\0(\d+)\0", block):
             out.append(("code", kept[int(stash[1])]))
         elif output := re.fullmatch(r"@output ([\w-]+)", block):
@@ -232,7 +396,28 @@ def render(text):
             out.append(("text", f"<{tag}>{items}</{tag}>"))
         else:
             out.append(("text", f"<p>{inline(' '.join(lines))}</p>"))
-    return out, headings
+        if when:
+            data, hidden = attribute(condition(when[1]))
+            out[before:] = [(kind, f"<div{data}{hidden}>{part}</div>") for kind, part in out[before:]]
+    return [(kind, part if kind == "section" else named(part)) for kind, part in out], headings
+
+
+def sections(blocks):
+    """The parts of a page, each with its rows, and for whom each is."""
+    out = ""
+    groups = [[None, []]]
+    for kind, block in blocks:
+        if kind == "section":
+            groups.append([block, []])
+        else:
+            groups[-1][1].append((kind, block))
+    for when, group in groups:
+        if when is None:
+            out += arrange(group)
+            continue
+        data = f'{attribute(when)[0]} data-for="{label(when)}"' if when else ""
+        out += f"\n<section{data}>{arrange(group)}</section>"
+    return out
 
 
 def arrange(blocks):
@@ -372,6 +557,68 @@ def fill(template, values):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
 
 
+def picker(needs):
+    """The sentence that says what to load, with the choice already made."""
+    def options(names, value):
+        return "".join(
+            f'<option value="{n}"{" selected" if n == value else ""}>{t}</option>'
+            for n, t in names.items()
+        )
+
+    source, to, scenario = DEFAULT.values()
+    names = {n: scenarios.LABELS[n] for n in scenarios.scenarios(source, to)}
+    return (
+        f'<label class="f">Load from <select id="from">{options(scenarios.NAMES, source)}</select></label> '
+        f'<label class="t">to <select id="to">{options(scenarios.NAMES, to)}</select></label>, '
+        f'<label><select id="scenario" aria-label="What to load">{options(names, scenario)}</select></label>'
+    )
+
+
+# Which scenario is the closest when a source or destination does not have the one chosen.
+NEAR = {
+    "changed": ["update", "follow", "files", "new"],
+    "new": ["files", "history", "changed"],
+    "follow": ["changed", "update", "files", "new"],
+    "history": ["new", "files"],
+    "files": ["new", "changed"],
+    "update": ["changed", "files", "new"],
+    "one": ["whole", "all"],
+    "whole": ["one", "all"],
+}
+
+
+def plain(markup):
+    markup = re.sub(r"<(pre|table|figure)\b.*?</\1>|<p class=\"cmd\">.*?</p>", " ", markup, flags=re.S)
+    markup = re.sub(r"</?(?:a|code|em|strong|b|span)\b[^>]*>", "", markup)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", markup)).split())
+
+
+def write_search(found):
+    """Every part of every page: address, page, title, and its words."""
+    text = json.dumps(found, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    (DIST / "assets/search-index.js").write_text(f"found({text});\n")
+
+
+def write_choices():
+    """One file for each source and destination, loaded when somebody chooses them."""
+    (DIST / "assets/choices").mkdir()
+    for source, to in scenarios.pairs():
+        runs = recorded(source, to)
+        data = {n: shown(source, to, n, runs[n]) for n in scenarios.scenarios(source, to)}
+        data["pair"] = of_pair(source, to)
+        text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        (DIST / f"assets/choices/{source}-{to}.js").write_text(f'elver("{source}-{to}",{text});\n')
+    tables = {
+        "names": scenarios.NAMES,
+        "labels": scenarios.LABELS,
+        "possible": {s: {t: scenarios.scenarios(s, t) for t in scenarios.NAMES} for s in scenarios.NAMES},
+        "near": NEAR,
+        "common": DEFAULT,
+    }
+    path = DIST / "assets/choice.js"
+    path.write_text(path.read_text().replace("{{tables}}", json.dumps(tables, separators=(",", ":"))))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the website into dist.")
     parser.add_argument("--root", default="./", help="where the site lives on its server")
@@ -401,33 +648,47 @@ def main():
     sheets = "".join(
         f'<link rel="stylesheet" href="../assets/{name}.css">\n' for name in ("style", "docs")
     )
+    write_choices()
+    index = []
     for i, name in enumerate(DOCS):
         meta, text = pages[name]
+        blocks, headings = render(text.replace("{{shelf}}", shelf(pages)))
+        content = sections(blocks)
+        if name != "index":
+            index.append([f"{name}.html", meta["title"], "", plain(inline(meta["lead"]))])
+            for part in re.split(r"(?=<h[23] id=)", content)[1:]:
+                at, title = re.match(r'<h[23] id="([^"]*)">(.*?)</h', part).groups()
+                index.append([f"{name}.html#{at}", meta["title"], plain(title), plain(re.sub(r"^<h.*?</h\d>", "", part))])
+        needs = condition(meta["needs"]) if "needs" in meta else {}
+        picks = any(f"data-{x}" in content for x in ("show", "when", "name"))
+        lead = f'<p class="lead">{inline(meta["lead"])}</p>' if "lead" in meta else ""
         if name == "index":
-            text = re.sub(r"^```([^\n]*)\n(.*?)\n```$", lambda m: code(m[1], m[2]), text,
-                          flags=re.M | re.S)
-            content, headings = fill(text, {"shelf": shelf(pages)}), []
+            content = f'<h1 class="pick">{picker(needs)}</h1>{content}'
         else:
-            blocks, headings = render(text)
-            lead = f'<p class="lead">{inline(meta["lead"])}</p>'
-            content = f'<h1>{meta["title"]}</h1>\n{lead}\n{arrange(blocks)}'
+            bar = (f'<div class="bar"><p class="pick">{picker(needs)}</p>'
+                   '<p id="adapted" hidden></p></div>') if picks else ""
+            content = f'<h1>{meta["title"]}</h1>\n{lead}\n{bar}{content}'
         around = ""
         for at, rel, word in [(i - 1, "prev", "Previous"), (i + 1, "next", "Next")]:
             if 0 <= at < len(DOCS):
                 around += (f'<a rel="{rel}" href="{DOCS[at]}.html"><span>{word}</span> '
                            f'{pages[DOCS[at]][0]["title"]}</a>')
         toc = ""
-        if len(headings) > 1:
+        if len(headings) > 1 and name != "index":
             toc = (f'<nav class="toc" aria-label="On this page"><p>On this page</p>'
                    f"<ul>{parts(headings)}</ul></nav>")
         main = fill(template, {
-            "menu": menu(name, headings, pages),
+            "menu": menu(name, headings if name != "index" else [], pages),
+            "needs": html.escape(json.dumps(needs, separators=(",", ":"))),
             "content": content,
             "toc": toc,
             "around": around,
+            "script": '<script id="choice-js" src="../assets/choice.js" defer></script>' if picks else "",
         })
         page = {**meta, "title": f'{meta["title"]} | Elver docs'}
         write(f"docs/{name}.html", "../", page, main, sheets)
+
+    write_search(index)
 
     # Shown at any address, so its styles travel with it.
     meta, body = read(HERE / "content/404.html")
