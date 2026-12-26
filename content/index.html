@@ -27,7 +27,7 @@ kind: landing
 <p><a id="guide" href="{{route}}">{{routename}}: focused guide</a></p>
 </div>
 <p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/install.html">Install</a> <button id="pause" type="button" hidden>Pause animation</button></p>
-<div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all five connectors work. Elver runs on Linux and is <a href="docs/install.html">built from source</a>.</p></div>
+<div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all six connectors work. Elver runs on Linux and is <a href="docs/install.html">built from source</a>.</p></div>
 {{routes}}
 <script src="assets/landing.js" defer></script>
 </section>
@@ -97,7 +97,7 @@ kind: landing
 <h2 id="rely">What you can rely on</h2>
 <dl>
 <div><dt>A crash never leaves half a commit.</dt><dd>A commit happens completely or not at all. After a crash, the receipt in the destination says which, and the next run continues from there.</dd></div>
-<div><dt>Bad rows are never skipped silently.</dt><dd>A row that cannot be loaded stops the run. You can allow a number of them, and then Elver reports how many it left out and shows the first reasons.</dd></div>
+<div><dt>Bad rows are never skipped silently.</dt><dd>A row that cannot be loaded stops the run. You can allow a number of them, and save them as they were to <a href="docs/bad-rows.html">correct and load them later</a>.</dd></div>
 <div><dt>Secrets stay out of messages.</dt><dd>Passwords come from environment variables. Error messages point to a line and column and never repeat a value from your file.</dd></div>
 <div><dt>You see every mistake at once.</dt><dd>The whole file is checked before anything runs, with a suggestion for each likely typo.</dd></div>
 </dl>
@@ -122,13 +122,14 @@ orders.yaml:7:13: unknown setting "profil", did you mean "profile"?
 
 <section class="ends">
 <h2 id="connects">What it connects to</h2>
-<p>Each connector works in both directions, so any of the five can be the source or the destination.</p>
+<p>Each connector works in both directions, so any of the six can be the source or the destination.</p>
 <div class="table" tabindex="0" role="region" aria-label="Connectors">
 <table>
 <thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th></tr></thead>
 <tbody>
 <tr><th scope="row">CSV</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
 <tr><th scope="row">JSON</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
+<tr><th scope="row">Parquet</th><td>Many files at once, with their own types</td><td>Append, replace</td></tr>
 <tr><th scope="row">Postgres</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td></tr>
 <tr><th scope="row">SQLite</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>
 <tr><th scope="row">DuckDB</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>

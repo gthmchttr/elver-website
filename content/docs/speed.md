@@ -1,5 +1,5 @@
 title: Speed
-description: How fast Elver loads 6 million rows between CSV, JSON, Postgres, SQLite and DuckDB, compared with other tools.
+description: How fast Elver loads 6 million rows between CSV, JSON, Parquet, Postgres, SQLite and DuckDB, compared with other tools.
 kind: docs
 lead: The time to load 6 million rows with Elver, next to the fastest other tool on the same route.
 about: every route, and how it was measured
@@ -14,6 +14,9 @@ Each route has a graph with all tools and table sizes on its own page.
 
 - **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns, from 100 thousand to 6 million rows. As CSV, 6 million rows are 766 MB.
 - **Machine:** 4 processor cores and 16 GB of memory, with source, destination and tool on the same one. Postgres 18 runs in a container.
+- **Settings of Elver:** all defaults. The pipeline names a source, a destination and a table, and nothing else, so the types of CSV and JSON are worked out as part of the time.
+- **Settings of the others:** the faster ones where there is a choice. `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections.
+- **Parquet:** files are written with zstd by every tool.
 - **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped.
 - **CPU:** the processor time of the tool and of Postgres together.
 - **Memory:** the most that the tool used at one time, without Postgres.

@@ -3,7 +3,7 @@
 import scenarios
 
 FILES = scenarios.FILES
-NAMES = {"csv": "CSV", "json": "JSON", "postgres": "Postgres", "sqlite": "SQLite", "duckdb": "DuckDB"}
+NAMES = {"csv": "CSV", "json": "JSON", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite", "duckdb": "DuckDB"}
 
 
 def of(name, source=None, to=None):
@@ -24,7 +24,7 @@ def of(name, source=None, to=None):
              "rising `id`. It does not see deleted rows.")
         if every:
             line("`resume` from Postgres: reads every change since the last run from its change log, updates and deletes included.")
-            line("`resume` from CSV and JSON: reads only files that were not loaded before.")
+            line("`resume` from CSV, JSON and Parquet: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
                  "included. [Prepare Postgres](postgres.html#follow-changes) first.")
@@ -37,7 +37,7 @@ def of(name, source=None, to=None):
             line("`append`: adds a new file and leaves the existing ones alone. `path` must be a folder.")
         if merges:
             line("`merge`: updates the rows whose key exists, and adds the others."
-                 + (" After `resume` from Postgres, it also removes rows that were deleted. Not for CSV and JSON." if every
+                 + (" After `resume` from Postgres, it also removes rows that were deleted. Not for files." if every
                     else " With `read: resume`, it also removes rows that were deleted." if source == "postgres" else ""))
     elif name == "key":
         line("One column: `key: id`")
@@ -47,7 +47,13 @@ def of(name, source=None, to=None):
         line("A list: `columns: [id, name]`. Include the columns that `key` and the cursor use.")
     elif name == "max_rejected":
         line("`0`: the first bad row stops the load of that table.")
-        line("A higher number: up to that many bad rows are left out of each table and listed. One more stops its load.")
+        line("A higher number: up to that many bad rows are left out of each table and reported. One more stops its load.")
+        line("A share: `2%` of the rows of each table.")
+        line("`all`: any number, even if no good row is left. With a number or a share, a full read in which every row is bad still fails.")
+    elif name == "errors":
+        line("`true`: saves the bad rows of `orders` in `orders_errors`, next to it.")
+        line("A name with `{stream}` in it: `errors: \"bad_{stream}\"` saves them in `bad_orders`.")
+        line("`false`: does not save them.")
     elif name == "as":
         line("A name: `as: people`")
         line("A schema and a name, with a dot between them: `as: crm.people`", to in ("postgres", "duckdb"))

@@ -1,10 +1,10 @@
 $ elver run sales.yaml
-Loaded 1 stream. 1 row in 0.1 s, 7 rows/s
+Loaded 1 stream. 1 row in 0.1 s, 9 rows/s
 
 ╭────────┬────────┬──────┬───────┬────────┬──────────╮
 │ stream │ result │ rows │  time │ rows/s │ rejected │
 ├────────┼────────┼──────┼───────┼────────┼──────────┤
-│ sales  │ loaded │    1 │ 0.1 s │     16 │        1 │
+│ sales  │ loaded │    1 │ 0.0 s │     25 │        1 │
 ╰────────┴────────┴──────┴───────┴────────┴──────────╯
 
 sales: 1 row rejected

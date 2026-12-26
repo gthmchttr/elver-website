@@ -53,7 +53,7 @@ With `append`, rows that share the newest value wait for a later run, because mo
 Continues from where the source itself says the last run ended.
 
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#follow-changes) first.
-- **CSV and JSON:** the list of files already loaded.
+- **CSV, JSON and Parquet:** the list of files already loaded.
 - **SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part

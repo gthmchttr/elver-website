@@ -2,8 +2,8 @@
 
 import html
 
-NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "postgres": "Postgres", "sqlite": "SQLite"}
-FILES, TABLES = ("csv", "json"), ("duckdb", "postgres", "sqlite")
+NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite"}
+FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "postgres", "sqlite")
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
 
@@ -32,6 +32,7 @@ READ = [
     ("Read one table in parallel", "parallelism", FILE + "parallelism", {
         "csv": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
         "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
+        "parquet": ("yes", "", "Row groups are read at the same time"),
         **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
     }),
 ]
@@ -61,6 +62,10 @@ WRITE = [
     ("Take in new columns", "", "", {
         **each(FILES, "yes", "in new files", "In new files. Older ones stay as they are"),
         **each(TABLES, "yes", "", "Adds them to the table"),
+    }),
+    ("Save bad rows", "errors", "bad-rows.html#", {
+        **each(FILES, "yes", "", "Written just before the good rows"),
+        **each(TABLES, "yes", "", "In the same commit as the good rows"),
     }),
     ("Continue a large load after a failure", "profile: large", FILE + "profile",
      each(NAMES, "yes", "", "Goes on after the last part that was saved")),

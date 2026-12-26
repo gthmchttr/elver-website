@@ -43,7 +43,7 @@ from:
 
 Without a type, Elver looks at the first 10,000 rows. It finds true and false, whole numbers, floats, dates such as `2026-01-31`, and timestamps, and only if nothing is lost. Everything else stays text: `007`, `1.10`, `01/02/2026`.
 
-Set `decimal` for money, and `text` for codes that look like numbers. [All types you can set](types.html#types-you-can-set-for-files).
+Set `decimal` for money, and `text` for codes that look like numbers. [All types you can set](types.html#types-you-can-set-for-csv-and-json).
 
 ```yaml part
 from:
@@ -58,7 +58,9 @@ It is never rounded, cut or turned into nothing. The load stops and names the fi
 
 @output files-bad
 
-Correct the file and run again, or allow some bad rows with `max_rejected: 10`. Elver then loads the others and lists what it left out.
+Correct the file and run again, allow some bad rows with `max_rejected: 10`, or save them with `errors: true`. [Bad rows](bad-rows.html) shows how.
+
+A row with fewer fields than the others is a bad row too, unless [`short_rows`](#read-short-rows) says otherwise.
 
 ## Only new files
 

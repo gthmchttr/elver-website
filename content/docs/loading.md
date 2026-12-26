@@ -26,6 +26,7 @@ A table is split into parts that do not overlap, and several parts move at the s
 | DuckDB | Ranges of row numbers | Lanes fill one staging table together |
 | SQLite | Ranges of row numbers | One lane, because SQLite allows one writer |
 | CSV, JSON | Parts of a large plain file, or several files | Lanes fill one file together |
+| Parquet | Row groups | Lanes fill one file together |
 
 All lanes read the same moment, so changes made during a load cause no missing or repeated rows. The order of rows is not kept. Set `parallelism: 1` if it matters.
 
@@ -72,6 +73,8 @@ A row that cannot be read stops the run, and the commit it belongs to does not h
 If a few bad rows are fine, allow a number of them with `max_rejected`. Elver then loads the rest and says what it left out.
 
 @output files-rejected
+
+With `errors: true`, it also saves them, so that you can [correct and load them](bad-rows.html).
 
 Values are never rounded or cut without your permission. A Postgres `numeric` without a fixed precision arrives as exact text, for example.
 

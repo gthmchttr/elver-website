@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 import sqlite3
 
 import duckdb
@@ -27,6 +28,17 @@ DB = {
         ("TIMESTAMPTZ", "'2026-01-31 10:30:00+00'"), ("UUID", "'3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b'"),
         ("JSON", "'{\"a\": 1}'"), ("INTEGER[]", "[1, 2]"), ("STRUCT(a INTEGER)", "{'a': 1}"),
         ("INTERVAL", "'1 day 2 hours'"),
+    ],
+    "parquet": [
+        ("boolean", "true"), ("int8", "7::tinyint"), ("int32", "42::integer"), ("int64", "9007199254740993"),
+        ("uint64", "42::ubigint"), ("float", "1.5::float"), ("double", "0.1::double"),
+        ("decimal(12,2)", "2.50::decimal(12,2)"), ("string", "'Ann'"), ("binary", r"'\x00\xFF'::blob"),
+        ("date", "'2026-01-31'::date"), ("time", "'10:30:00'::time"),
+        ("timestamp", "'2026-01-31 10:30:00'::timestamp"),
+        ("timestamp (UTC)", "'2026-01-31 10:30:00+00'::timestamptz"),
+        ("uuid", "'3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b'::uuid"), ("json", "'{\"a\": 1}'::json"),
+        ("list", "[1, 2]"), ("struct", "{'a': 1}"), ("map", "map {'a': 1}"),
+        ("interval", "'1 day 2 hours'::interval"),
     ],
     "sqlite": [
         ("BOOLEAN", "1"), ("SMALLINT", "7"), ("INTEGER", "9007199254740993"), ("REAL", "0.1"),
@@ -60,6 +72,30 @@ def text(value):
     return json.dumps(value)
 
 
+def parquet_types(path):
+    """The type of each column, in the words of the table above."""
+    rows = duckdb.connect().execute(
+        f"select type, converted_type, logical_type from parquet_schema('{path}') where num_children is null").fetchall()
+    out = []
+    for physical, converted, logical in rows:
+        known, logical = converted or "", logical or ""
+        if size := re.search(r"scale=(\d+), precision=(\d+)", logical):
+            out.append(f"decimal({size[2]},{size[1]})")
+        elif number := re.fullmatch(r"(U?)INT_(\d+)", known):
+            out.append(f"{number[1].lower()}int{number[2]}")
+        elif known == "UTF8" or logical.startswith("String"):
+            out.append("string")
+        elif logical.startswith(("Uuid", "UUID", "Json", "Date", "Time(")) or known in ("JSON", "DATE", "INTERVAL"):
+            out.append((known or logical.split("Type")[0]).lower())
+        elif logical.startswith("TimestampType"):
+            out.append("timestamp (UTC)" if "isAdjustedToUTC=1" in logical else "timestamp")
+        elif logical.startswith("TimeType"):
+            out.append("time")
+        else:
+            out.append({"BYTE_ARRAY": "binary"}.get(physical, physical.lower()))
+    return out
+
+
 def record(place, psql):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
@@ -67,7 +103,10 @@ def record(place, psql):
         types = DB[source]
         made = "create table types(" + ",".join(f"c{i} {t}" for i, (t, _) in enumerate(types)) + ");"
         made += "insert into types values(" + ",".join(v for _, v in types) + ")"
-        if source == "postgres":
+        if source == "parquet":
+            made = ", ".join(f"{v} as c{i}" for i, (_, v) in enumerate(types))
+            duckdb.connect().execute(f"copy (select {made}) to '{place.dir}/types.parquet' (format parquet)")
+        elif source == "postgres":
             psql("create type mood as enum ('happy', 'sad');" + made, place.dbs[0])
         else:
             name = {"sqlite": "app.db", "duckdb": "shop.duckdb"}[source]
@@ -80,6 +119,9 @@ def record(place, psql):
         shown = [("enum" if t == "mood" else t, v.removeprefix("x").strip("'") if v[0] in "'x" else v)
                  for t, v in types]
         settings = scenarios.FROM[source]
+        if source == "parquet":
+            settings = "{ path: types.parquet }"
+            shown = [(t, re.sub(r"::[^:]*$", "", v).strip("'")) for t, v in types]
     else:
         path = place.dir / f"types.{source}"
         if source == "csv":
@@ -105,6 +147,8 @@ def record(place, psql):
     elif to == "json":
         row = json.loads((place.dir / "types-out.json").read_text(), parse_float=Number)
         result = [text(row[f"c{i}"]) for i in range(len(shown))]
+    elif to == "parquet":
+        result = parquet_types(place.dir / "types-out.parquet")
     elif to == "postgres":
         result = psql("select format_type(atttypid, atttypmod) from pg_attribute where attrelid = "
                       "'types'::regclass and attnum > 0 order by attnum", place.dbs[-1]).split("\n")

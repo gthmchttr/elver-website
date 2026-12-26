@@ -24,7 +24,7 @@ name: shop                                   # how the pipeline finds its saved 
 
 | Setting | Under `settings` | Under one table |
 |---|---|---|
-| `read`, `write`, `key`, `columns`, `max_rejected` | For every table that does not set its own | For that table |
+| `read`, `write`, `key`, `columns`, `max_rejected`, `errors` | For every table that does not set its own | For that table |
 | `as` | no | For that table |
 | `together`, `profile`, `parallelism` | For the whole load | no |
 
@@ -101,10 +101,22 @@ How many bad rows to leave out of each table before the load fails.
 
 @accepts max_rejected
 
-**If left out:** `0`, so one bad row stops the load.
+**If left out:** `0`, so one bad row stops the load. With `errors`, it is `1000`.
 
 ```yaml part
 settings: { max_rejected: 100 }
+```
+
+## errors
+
+Whether to save the bad rows, and where. [Bad rows](bad-rows.html) shows what is saved and how to correct it.
+
+@accepts errors
+
+**If left out:** `false`.
+
+```yaml part
+settings: { errors: true }
 ```
 
 ## together

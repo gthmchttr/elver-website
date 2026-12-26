@@ -49,7 +49,7 @@ from:
 | Text | `date`, `timestamp` or `timestamptz` if all values are, or else `text` |
 | Objects, lists and mixed kinds | `json` |
 
-Set `decimal` for money. [All types you can set](types.html#types-you-can-set-for-files).
+Set `decimal` for money. [All types you can set](types.html#types-you-can-set-for-csv-and-json).
 
 ```yaml part
 from:
@@ -58,7 +58,7 @@ from:
     types: { orders: { total: "decimal(12,2)" } }
 ```
 
-A value that does not fit is never changed. Its row is rejected, with the file, the line and the column.
+A value that does not fit is never changed. Its row is a [bad row](bad-rows.html), reported with the file, the line and the column.
 
 ## Only new files
 

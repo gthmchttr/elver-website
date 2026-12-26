@@ -26,8 +26,8 @@ DIST = HERE / "dist"
 # In reading order. The menu and the previous and next links follow it.
 GROUPS = {
     "Start": ["index", "install", "upgrade"],
-    "Connectors": ["csv", "duckdb", "json", "postgres", "sqlite"],
-    "Reference": ["commands", "pipeline-file", "connectors", "types", "speed"],
+    "Connectors": ["csv", "duckdb", "json", "parquet", "postgres", "sqlite"],
+    "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
     "Running it": ["schedule", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
 }
@@ -42,7 +42,7 @@ def route_title(source, to):
     return f"{SHORT[source]} to {SHORT[to]}"
 
 
-SHORT = {**scenarios.NAMES, "csv": "CSV", "json": "JSON"}
+SHORT = {**scenarios.NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
 
 
 # Code highlighting
@@ -213,7 +213,8 @@ def terminal(text):
 # What depends on the source and the destination
 
 SETS = {
-    "files": ["csv", "json"],
+    "files": ["csv", "json", "parquet"],
+    "text": ["csv", "json"],
     "databases": ["duckdb", "postgres", "sqlite"],
 }
 
@@ -256,7 +257,7 @@ def recorded(source, to):
 def types_table(source, to):
     """What each type of the source becomes, as recorded."""
     rows = json.loads((HERE / "content/recorded/types.json").read_text())[f"{source}-{to}"]
-    from_file, to_file = source in scenarios.FILES, to in scenarios.FILES
+    from_file, to_file = source in scenarios.TEXT, to in scenarios.TEXT
     names = SHORT
     head = ["Value in " + names[source], "Type set"] if from_file else ["Type in " + names[source], "Value"]
     head.append(("Written to " if to_file else "Type in ") + names[to])
@@ -317,8 +318,9 @@ def options(which, source, to):
                 "the primary key of the source" if source not in scenarios.FILES else f"`key` under `{source}`",
                 "key: [order_id, line]", page + "key")
         add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
-        add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`",
+        add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`, or `1000` with `errors`",
             "max_rejected: 100", page + "max-rejected")
+        add("errors", "Whether to save the bad rows, and where.", "`false`", "errors: true", page + "errors")
         add("as", "Another name in the destination. Only under a table.", "the same name", "as: old_orders", page + "as")
     elif which == "load":
         if merges:
@@ -360,6 +362,8 @@ def guide(source, to):
         parts = f"<p>The first run</p>{terminal(run['run'])}"
         if "again" in run:
             parts += f"<p>{NEXT[n]}</p>{terminal(run['again'])}"
+        if "errors" in run:
+            parts += f"<p>The rows that were saved, as they were</p>{terminal(run['errors'])}"
         both = "See both runs" if "again" in run else "See the run"
         out.append(("code", f'{shown}<details class="try"><summary>{both}</summary>{parts}</details>'))
     return out
@@ -374,6 +378,7 @@ NEXT = {
     "update": "The next run, after one file with two rows was added",
     "one": "The next run, after one file was added",
     "skip": "The next run lists the bad row again",
+    "save": "The next run saves the bad row again, once",
 }
 
 
@@ -410,7 +415,8 @@ def example(connector, side, s):
     body = code("yaml part", settings.block(connector, side, s["with"]))
     if runs:
         before = "" if "file" not in s else code(
-            f'text title="{s["file"]}"' if connector != "sqlite" else 'sql title="In app.db"', s["sample"])
+            {"sqlite": 'sql title="In app.db"', "parquet": f'sql title="The rows of {s["file"]}"'}.get(
+                connector, f'text title="{s["file"]}"'), s["sample"])
         body += (
             f'<details class="try"><summary>See what it changes</summary>{before}'
             f'<p>{s.get("label", "Without it")}</p>{terminal(runs["without"])}'

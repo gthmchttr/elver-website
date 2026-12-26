@@ -67,7 +67,7 @@ SQLite and DuckDB keep no record of what changed. [Use a cursor](connectors.html
 
 ## A value does not fit its type
 
-The file, the line and the column are named, and nothing was loaded. Correct the value, set another type, or leave out a few bad rows with `max_rejected`.
+The file, the line and the column are named, and nothing was loaded. Correct the value, set another type, leave out a few bad rows with `max_rejected`, or [save them](bad-rows.html) with `errors`.
 
 @failure bad-value
 

@@ -7,17 +7,18 @@ file that was not run.
 import re
 
 NAMES = {
-    "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files",
+    "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files", "parquet": "Parquet files",
     "postgres": "Postgres", "sqlite": "SQLite",
 }
-FILES = {"csv", "json"}
+FILES = {"csv", "json", "parquet"}
+TEXT = {"csv", "json"}  # They do not say which types they hold.
 
 FROM = {
-    "csv": "{ path: data }", "json": "{ path: data }", "postgres": "{ url: ${PG_URL} }",
+    "csv": "{ path: data }", "json": "{ path: data }", "parquet": "{ path: data }", "postgres": "{ url: ${PG_URL} }",
     "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
-    "csv": "{ path: out }", "json": "{ path: out }", "postgres": "{ url: ${PG_URL} }",
+    "csv": "{ path: out }", "json": "{ path: out }", "parquet": "{ path: out }", "postgres": "{ url: ${PG_URL} }",
     "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
 
@@ -37,6 +38,7 @@ LABELS = {
     "columns": "a few columns only",
     "large": "one very large table",
     "skip": "everything but bad rows",
+    "save": "everything, with bad rows apart",
 }
 
 
@@ -56,7 +58,8 @@ def possible(name, source, to):
         "move": not from_files and not to_files,
         "columns": True,
         "large": not from_files and not to_files,
-        "skip": from_files,
+        "skip": source in TEXT,
+        "save": True,
     }[name]
 
 
@@ -71,10 +74,10 @@ def pipeline(name, source, to):
     key = ", key: id" if keyless else ""
     file, streams, rest = "orders.yaml", "streams: [orders, customers]", ""
 
-    if name in ("update", "keep", "skip") and source in FILES:
+    if name in ("update", "keep", "skip", "save") and source in FILES:
         settings = None
         lines = ["path: data"]
-        if name == "skip":
+        if name in ("skip", "save") and source in TEXT:
             lines.append('types: { orders: { total: "decimal(12,2)" } }')
         else:
             lines.append("key: id")
@@ -119,6 +122,8 @@ def pipeline(name, source, to):
             streams = "streams:\n  - orders: { key: id }"
     elif name == "skip":
         rest = "settings: { max_rejected: 10 }"
+    elif name == "save":
+        rest = "settings: { errors: true }"
 
     if rest.count(":") > 3:
         # One setting on each line is easier to read than a long line.

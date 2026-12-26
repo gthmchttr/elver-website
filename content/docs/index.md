@@ -1,6 +1,6 @@
 title: Documentation
 menu: Overview
-description: Load data between CSV, JSON, Postgres, SQLite and DuckDB with Elver. Pick a source and a destination.
+description: Load data between CSV, JSON, Parquet, Postgres, SQLite and DuckDB with Elver. Pick a source and a destination.
 kind: docs
 lead: Pick a source and a destination. Each page has an example, every setting, the speed, the limits and a guide.
 about: every page of the docs

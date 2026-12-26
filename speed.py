@@ -27,7 +27,7 @@ def ticks(top):
 
 def show(source, to):
     runs = DATA["routes"][f"{source}-{to}"]
-    names = {"csv": "CSV", "json": "JSON"}
+    names = {"csv": "CSV", "json": "JSON", "parquet": "Parquet"}
     title = f"{names.get(source, scenarios.NAMES[source])} to {names.get(to, scenarios.NAMES[to])}"
     lines = {tool: [(r["rows"], r["wall"]) for r in found] for tool, found in runs.items()}
     last = max(DATA["sizes"])
@@ -107,7 +107,7 @@ def show(source, to):
 def overview(address):
     """The time of the largest table on every route, next to the fastest other tool."""
     last, rows = max(DATA["sizes"]), ""
-    short_names = {**scenarios.NAMES, "csv": "CSV", "json": "JSON"}
+    short_names = {**scenarios.NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
     for source, to in scenarios.pairs():
         runs = {tool: r["wall"] for tool, found in DATA["routes"][f"{source}-{to}"].items() for r in found if r["rows"] == last}
         ours = runs.pop("Elver")

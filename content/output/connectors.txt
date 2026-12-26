@@ -5,6 +5,7 @@ $ elver connectors
 │ csv       │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ duckdb    │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 │ json      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
+│ parquet   │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ postgres  │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ yes   │
 │ sqlite    │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 ╰───────────┴─────────┴──────┴────────┴────────┴────────┴─────────┴───────╯

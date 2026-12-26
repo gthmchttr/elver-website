@@ -24,7 +24,7 @@ about: locks, types, triggers
 
 ## Types when reading
 
-In SQLite each value has a type of its own. Elver goes by the declared type of the column and checks every value against it. One that does not fit is a rejected row.
+In SQLite each value has a type of its own. Elver goes by the declared type of the column and checks every value against it. One that does not fit makes a [bad row](bad-rows.html).
 
 | Declared as | Read as |
 |---|---|

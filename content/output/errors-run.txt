@@ -1,0 +1,13 @@
+$ elver run orders.yaml
+Loaded 1 stream. 2 rows in 0.1 s, 16 rows/s
+
+╭────────┬────────┬──────┬───────┬────────┬──────────╮
+│ stream │ result │ rows │  time │ rows/s │ rejected │
+├────────┼────────┼──────┼───────┼────────┼──────────┤
+│ orders │ loaded │    2 │ 0.1 s │     32 │        2 │
+╰────────┴────────┴──────┴───────┴────────┴──────────╯
+
+orders: 2 rows rejected
+  orders/2026-01.csv, line 3, column "total": not a number
+  orders/2026-01.csv, line 5: 2 fields, but the other rows have 3
+  All of them are saved in orders_errors.

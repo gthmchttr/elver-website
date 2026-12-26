@@ -72,7 +72,7 @@ def psql(sql, database="postgres"):
 
 
 def values(rows):
-    text = lambda v: str(v) if isinstance(v, int) else "'" + v + "'"
+    text = lambda v: "null" if v is None else str(v) if isinstance(v, int) else "'" + v + "'"
     return ",".join("(" + ",".join(map(text, row)) + ")" for row in rows)
 
 
@@ -83,8 +83,17 @@ CHANGE = [
 ]
 
 
+PARQUET = {"id": "bigint", "customer_id": "bigint", "total": "decimal(12,2)", "amount": "decimal(12,2)",
+           "updated_at": "timestamptz", "day": "date"}
+
+
 def write_file(path, names, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".parquet":
+        made = ", ".join(f"cast({n} as {PARQUET.get(n, 'varchar')}) as {n}" for n in names)
+        duckdb.connect().execute(
+            f"copy (select {made} from (values {values(rows)}) t({', '.join(names)})) to '{path}' (format parquet)")
+        return
     with open(path, "w", newline="") as f:
         if path.suffix == ".csv":
             out = csv.writer(f, lineterminator="\n")
@@ -136,8 +145,9 @@ class Place:
                        [(4, "2026-02-02", "12.00"), (5, "2026-02-17", "8.80")])
         elif kind in scenarios.FILES:
             rows = orders(1, ORDERS)
-            if self.name == "skip":
-                rows[3999] = (*rows[3999][:2], "n/a", rows[3999][3])
+            if self.name in ("skip", "save"):
+                bad = rows[3999]
+                rows[3999] = (None, *bad[1:]) if kind == "parquet" else (*bad[:2], "n/a", bad[3])
             write_file(d / f"data/orders/2026-01.{kind}", ORDER, rows)
             write_file(d / f"data/customers/2026-01.{kind}", CUSTOMER, customers())
         elif kind == "sqlite":
@@ -153,6 +163,9 @@ class Place:
             db.execute("insert into orders values " + values(orders(1, ORDERS)))
             db.execute("insert into customers values " + values(customers()))
             db.close()
+        if self.name == "save" and kind not in scenarios.FILES:
+            wrong = "total = 'n/a'" if kind == "sqlite" else "updated_at = 'infinity'"
+            self.sql("from", f"update orders set {wrong} where id = 4000")
 
     def change(self):
         kind, d = self.source, self.dir
@@ -176,10 +189,13 @@ class Place:
 
     def count(self, table):
         if self.to in scenarios.FILES:
+            if self.to == "parquet":
+                return duckdb.connect().execute(
+                    f"select count(*) from read_parquet('{self.dir}/out/{table}/*.parquet')").fetchone()[0]
             total = 0
             for path in (self.dir / "out" / table).glob("*.*"):
-                with open(path) as f:
-                    total += sum(1 for _ in f) - (self.to == "csv")
+                with open(path, newline="") as f:
+                    total += sum(1 for _ in csv.reader(f)) - 1 if self.to == "csv" else sum(1 for _ in f)
             return total
         sql = f"select count(*) from {table}"
         if self.to == "postgres":
@@ -202,7 +218,8 @@ class Place:
         db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
         row = None
         for part in filter(str.strip, text.split(";")):
-            row = db.execute(part).fetchone()
+            done = db.execute(part)
+            row = done.fetchone() if part.strip().lower().startswith("select") else None
         db.commit()
         db.close()
         return row
@@ -253,7 +270,7 @@ def expected(name):
         "follow": ("orders", ORDERS, ORDERS - 9), "history": ("orders", ORDERS, ORDERS + 12),
         "files": ("orders", ORDERS, ORDERS + 2), "update": ("orders", ORDERS, ORDERS + 1),
         "one": ("sales", 5, 6), "columns": ("customer_names", CUSTOMERS, CUSTOMERS),
-        "skip": ("orders", ORDERS - 1, ORDERS + 1),
+        "skip": ("orders", ORDERS - 1, ORDERS + 1), "save": ("orders", ORDERS - 1, ORDERS - 10),
     }[name]
 
 
@@ -280,7 +297,13 @@ def record(base, name, source, to):
             table = ("" if to == "sqlite" else schema) + table
         if source in scenarios.FILES and name in ("all", "large"):
             second = ORDERS + 2
+        if source in scenarios.FILES and name == "save":
+            second = ORDERS + 1
         found = [place.count(table)]
+        if name == "save":
+            out["errors"] = place.show(f"elver errors {file} orders")
+            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source != "parquet":
+                raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
         if name == "move":
             place.finish()
             return out
@@ -316,6 +339,9 @@ def record_setting(base, connector, side, s):
                         db = sqlite3.connect(path)
                         db.executescript(sample)
                         db.close()
+                        continue
+                    if connector == "parquet":
+                        duckdb.connect().execute(f"copy ({sample}) to '{path}' (format parquet)")
                         continue
                     before, dots, after = sample.partition("\n...\n")
                     if dots:
@@ -376,7 +402,7 @@ def main():
     if "settings" in wanted:
         check_settings()
         shown = [(c, side, s) for c, side, s in settings.load()
-                 if "sample" in s or side == "write" and c in scenarios.FILES]
+                 if "sample" in s or side == "write" and c in scenarios.TEXT]
         with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
             runs = [(s["key"], pool.submit(record_setting, base, c, side, s)) for c, side, s in shown]
             found = {key: run.result() for key, run in runs}

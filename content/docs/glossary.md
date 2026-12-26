@@ -6,6 +6,7 @@ about: every term in one line
 ---
 | Word | Meaning |
 |---|---|
+| Bad row | A row that cannot be loaded without changing it. It stops the load, or is left out or saved if you allow it. |
 | Commit | The one step that makes new data visible. It happens completely or not at all. |
 | Connector | The program that knows how to read from and write to one system |
 | Cursor | A column that grows as rows are added or changed. Elver uses it to find what is new. |

@@ -1,0 +1,86 @@
+[[read]]
+name = "path"
+meaning = "Which files to read."
+accepts = [
+  '''A file: `data/orders.parquet`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.parquet`, `.parq` or `.pq`''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+]
+example = "path: data"
+base = "path: data/2026-01.parquet"
+label = "One file"
+file = "data/2026-01.parquet"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.parquet" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "stream"
+default = "each file, and each subfolder, is a table of its own"
+meaning = "Loads everything that `path` finds as one table with this name."
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
+example = 'stream: orders'
+base = 'path: "data/*.parquet"'
+file = "data/2026-01.parquet"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.parquet" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "key"
+default = "none"
+meaning = "The column or columns that identify a row. `write: merge` needs it."
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
+example = "key: id"
+sample = "SELECT 1 AS id, 2.50 AS total"
+
+[[read]]
+name = "nanoseconds"
+default = "`error`"
+meaning = "What to do with times that are finer than a microsecond, the finest that Elver holds."
+accepts = [
+  '''`error`: such a row is a bad row''',
+  '''`cut`: drops the digits after the microsecond''',
+  '''`text`: loads every time of such a column as text, with all its digits''',
+]
+example = "nanoseconds: text"
+base = "path: data/orders.parquet\nnanoseconds: cut"
+label = "With `cut`"
+sample = "SELECT 1 AS id, TIMESTAMP_NS '2026-01-31 10:30:00.123456789' AS at"
+
+[[write]]
+name = "path"
+meaning = "Where to write."
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''One file for each table: `out/{stream}.parquet`, where `{stream}` stands for the name of the table''',
+  '''One file: `out/orders.parquet`, if you load a single table''',
+]
+example = 'path: "out/{stream}.parquet"'
+
+[[write]]
+name = "compression"
+default = "`zstd`"
+meaning = "How to compress the columns inside the file."
+accepts = [
+  '''`zstd`: small, and fast to read''',
+  '''`snappy`: larger, and readable by the oldest programs''',
+  '''`gzip`: small, but slow to write''',
+  '''`lz4`: larger, and the fastest to read''',
+  '''`none`: columns as they are''',
+]
+example = "compression: snappy"
+
+[[write]]
+name = "row_group_rows"
+default = "`500000`"
+meaning = "The most rows in one row group, the part of a file that programs read at once."
+accepts = [
+  '''A lower number: each lane needs less memory while it writes''',
+  '''A higher number: fewer, larger groups. One always ends at 128 MB''',
+]
+example = "row_group_rows: 100000"

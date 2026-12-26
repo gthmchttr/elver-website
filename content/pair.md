@@ -17,18 +17,18 @@ export PG_URL=postgres://user:password@localhost:5432/shop
 export TARGET_URL=postgres://user:password@localhost:5432/copy
 ```
 
-@when from=postgres to=csv,json,duckdb,sqlite
+@when from=postgres to=files,duckdb,sqlite
 The address, with its password, comes from the environment:
 
-@when from=postgres to=csv,json,duckdb,sqlite
+@when from=postgres to=files,duckdb,sqlite
 ```sh title="In your shell"
 export PG_URL=postgres://user:password@localhost:5432/shop
 ```
 
-@when from=csv,json,duckdb,sqlite to=postgres
+@when from=files,duckdb,sqlite to=postgres
 The address, with its password, comes from the environment:
 
-@when from=csv,json,duckdb,sqlite to=postgres
+@when from=files,duckdb,sqlite to=postgres
 ```sh title="In your shell"
 export PG_URL=postgres://user:password@localhost:5432/shop
 ```
@@ -117,6 +117,14 @@ They go under `to`, next to the name of the connector.
 - **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
 - **No keys:** name them with `key` if you want to merge.
 
+@when from=parquet
+- **Encrypted files** cannot be read.
+- **Values that are only in folder names,** such as `year=2026/`, are not loaded.
+- **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
+- **`NaN` and infinity** inside a list, struct or map make a bad row.
+- **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
+- **No keys:** name them with `key` if you want to merge.
+
 ### Writing to {{to}}
 
 @when to=postgres
@@ -143,8 +151,14 @@ They go under `to`, next to the name of the connector.
 - **No `merge`:** files have no keys, so a row cannot be found and changed.
 - **Tables are not committed together.** Each appears when it is complete.
 - **`append` needs a folder.** It adds a file for each load.
-- **Files do not hold types.** Set them again when you read the files.
 - **Keep the folder `.elver`** next to the files. It says what is already there.
+
+@when to=text
+- **Files do not hold types.** Set them again when you read the files.
+
+@when to=parquet
+- **`numeric` without a precision** is written as text, because Parquet decimals have a fixed one.
+- **A new column** is only in new files. Some programs need to be told to read files with different columns together.
 
 ## Guide
 
@@ -162,12 +176,13 @@ What each type becomes on this route. Values are never rounded or cut.
 
 - [{{from}}](from.html) as a source, in detail
 
-@when from=postgres to=csv,json,duckdb,sqlite
+@when from=postgres to=files,duckdb,sqlite
 - [{{to}}](to.html) as a destination, in detail
 
-@when from=csv,json,duckdb,sqlite
+@when from=files,duckdb,sqlite
 - [{{to}}](to.html) as a destination, in detail
 
+- [Bad rows](bad-rows.html): allow, save and correct them
 - [Run it on a schedule](schedule.html)
 - [Before you go live](before-you-go-live.html)
 - [When something fails](troubleshooting.html)

@@ -89,7 +89,7 @@ SQLite has no schemas, so each table outside `public` needs a name of its own. L
 @when from=duckdb,sqlite
 `streams: all` takes every table.
 
-@when from=postgres to=csv,json,duckdb,postgres
+@when from=postgres to=files,duckdb,postgres
 `streams: all` takes every table of every schema. `streams: ["public.*"]` takes one schema.
 
 @when to=databases
@@ -98,13 +98,13 @@ SQLite has no schemas, so each table outside `public` needs a name of its own. L
 @when to=files
 - **Each table** appears when it is complete.
 
-@when from=postgres to=csv,json,duckdb,postgres
+@when from=postgres to=files,duckdb,postgres
 - **Names keep their schema,** so `public.orders` stays `public.orders`. List a table by itself to rename it with `as`.
 
 @when from=duckdb to=postgres
 - **Tables arrive in a schema called `main`,** the default of DuckDB. List them instead, and they arrive in `public`.
 
-@when from=duckdb to=csv,json,duckdb
+@when from=duckdb to=files,duckdb
 - **Names keep their schema,** such as `main.orders`. List a table by itself to rename it with `as`.
 
 # move
@@ -148,3 +148,36 @@ Leaves out up to 10 rows of each table that cannot be read, lists them, and load
 
 - **`types`** says what a column has to be. A value that does not fit makes its row a bad one.
 - **The bad rows are listed** on every run until they are corrected.
+
+# save
+title: Everything, with bad rows apart
+Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders_errors`. Up to 1,000 bad rows of each table are allowed, unless `max_rejected` says otherwise.
+
+@when from=text
+- **Bad here:** an order whose `total` is not a number.
+
+@when from=parquet
+- **Bad here:** an order without the `id` that `key` asks for.
+
+@when from=sqlite
+- **Bad here:** an order whose `total` is text, which SQLite allows in any column.
+
+@when from=postgres,duckdb
+- **Bad here:** an order whose `updated_at` is `infinity`, which other systems cannot hold.
+
+@when from=text
+- **Each bad row is kept** exactly as it stands in the file, with the file, the line and the reason.
+
+@when from=parquet
+- **Each bad row is kept** as a JSON object, with the file, the row and the reason.
+
+@when from=databases
+- **Each bad row is kept** as a JSON object, with the table and the reason.
+
+@when to=databases
+- **Both tables change** in the same commit.
+
+@when to=files
+- **`orders_errors`** is written just before `orders`.
+
+- **To get them back,** run `elver errors orders.yaml orders`. [More about bad rows](bad-rows.html).

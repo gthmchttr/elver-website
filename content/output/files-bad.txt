@@ -9,4 +9,5 @@ Failed: 0 of 1 stream loaded. 0 rows in 0.1 s
 
 failed: sales: source csv: 2026-04.csv, line 3, column "amount": not a number
   destination changed: no, nothing was committed
-  next: correct the data in the source, or raise `max_rejected` to skip rows like this one
+  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With
+  `errors: true`, skipped rows are saved

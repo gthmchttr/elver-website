@@ -109,6 +109,19 @@ base = "path: data/orders.csv\nnull: 'NULL'"
 sample = "id,name\n1,\"NULL\"\n2,NULL\n"
 
 [[read]]
+name = "short_rows"
+default = "`reject`"
+meaning = "What to do with a row that has fewer fields than the others."
+accepts = [
+  '''`reject`: such a row is a bad row''',
+  '''`"null"`: the missing columns at its end have no value. Keep the quotes''',
+]
+example = 'short_rows: "null"'
+base = "path: data/orders.csv"
+sample = "id,name,total\n1,Ann,2.50\n2,Bob\n"
+command = "run"
+
+[[read]]
 name = "types"
 default = "worked out from the values"
 meaning = "The types of columns. Set `decimal` for money, and `text` for codes that look like numbers."

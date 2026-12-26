@@ -1,7 +1,7 @@
 title: Commands
 description: Every elver command with its options, output and exit codes.
 kind: docs
-lead: Seven commands. Each explains itself with `--help`.
+lead: Eight commands. Each explains itself with `--help`.
 about: options, output, exit codes
 ---
 ## At a glance
@@ -14,6 +14,7 @@ about: options, output, exit codes
 | `elver preview <file> [stream]` | Shows a few rows of the source | `--rows` |
 | `elver plan <file>` | Says what a run would do, and why | `--state`, `--json` |
 | `elver run <file>` | Loads | `--state`, `--json` |
+| `elver errors <file> <stream>` | Writes the saved bad rows out as they were | `--source` |
 | `elver status [file]` | Shows past runs, and how far each stream is loaded | `--state`, `--json` |
 
 ## init
@@ -61,6 +62,14 @@ A stream that fails does not keep the others from loading.
 @example run
 
 Ctrl-C stops a run in good order, within about two seconds. The next run carries on from there.
+
+## errors
+
+Writes out the bad rows that `errors: true` saved, in the format they had. Send them to a file to correct them.
+
+@output errors-show
+
+Rows of different kinds, such as those of two CSV files with different headers, cannot stand in one file. `--source` names the one you want. [More about bad rows](bad-rows.html).
 
 ## status
 

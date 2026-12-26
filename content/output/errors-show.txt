@@ -1,0 +1,5 @@
+$ elver errors orders.yaml orders
+id,customer,total
+2,"Smith, Bob",n/a
+4,Dan
+2 bad rows from orders_errors.

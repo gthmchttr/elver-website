@@ -215,6 +215,78 @@
    "\"\\\\x00ff\""
   ]
  ],
+ "csv-parquet": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "int64"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string"
+  ],
+  [
+   "Ann",
+   "",
+   "string"
+  ],
+  [
+   "007",
+   "",
+   "string"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "time"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "timestamp"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "timestamp (UTC)"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "binary"
+  ]
+ ],
  "csv-postgres": [
   [
    "true",
@@ -695,6 +767,118 @@
    "\"1 day 02:00:00\""
   ]
  ],
+ "duckdb-parquet": [
+  [
+   "BOOLEAN",
+   "true",
+   "boolean"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "int16"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int16"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "int32"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "string"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "float"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "string"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
  "duckdb-postgres": [
   [
    "BOOLEAN",
@@ -1135,6 +1319,78 @@
    "\"\\\\x00ff\""
   ]
  ],
+ "json-parquet": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "int64"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "string"
+  ],
+  [
+   "\"007\"",
+   "",
+   "string"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "date"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "time"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "timestamp"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "timestamp (UTC)"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "json"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "binary"
+  ]
+ ],
  "json-postgres": [
   [
    "true",
@@ -1277,6 +1533,618 @@
    "\"\\\\x00ff\"",
    "binary",
    "BLOB"
+  ]
+ ],
+ "parquet-csv": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "int8",
+   "7",
+   "7"
+  ],
+  [
+   "int32",
+   "42",
+   "42"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "uint64",
+   "42",
+   "42"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "string",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "\\x00ff"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "2026-01-31 10:30:00Z"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "1 days 2 hours"
+  ]
+ ],
+ "parquet-duckdb": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "int32",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "BIGINT"
+  ],
+  [
+   "uint64",
+   "42",
+   "DECIMAL(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMP WITH TIME ZONE"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "JSON"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "JSON"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "JSON"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "VARCHAR"
+  ]
+ ],
+ "parquet-json": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "int8",
+   "7",
+   "7"
+  ],
+  [
+   "int32",
+   "42",
+   "42"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "uint64",
+   "42",
+   "42"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "string",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "\"\\\\x00ff\""
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "time",
+   "10:30:00",
+   "\"10:30:00\""
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "\"2026-01-31T10:30:00Z\""
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\""
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "[1, 2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "\"1 days 2 hours\""
+  ]
+ ],
+ "parquet-parquet": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "int16"
+  ],
+  [
+   "int32",
+   "42",
+   "int32"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "parquet-postgres": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "integer"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "uint64",
+   "42",
+   "numeric(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "bytea"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time without time zone"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "timestamp with time zone"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "text"
+  ]
+ ],
+ "parquet-sqlite": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "int32",
+   "42",
+   "INT4"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "INTEGER"
+  ],
+  [
+   "uint64",
+   "42",
+   "DECIMAL_TEXT(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT4"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMPTZ"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID_TEXT"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "JSON_TEXT"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "TEXT"
   ]
  ],
  "postgres-csv": [
@@ -1613,6 +2481,118 @@
    "inet",
    "10.0.0.1",
    "\"10.0.0.1/32\""
+  ]
+ ],
+ "postgres-parquet": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "smallint",
+   "7",
+   "int16"
+  ],
+  [
+   "integer",
+   "42",
+   "int32"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "double"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "string"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "string"
   ]
  ],
  "postgres-postgres": [
@@ -2053,6 +3033,78 @@
    "JSON",
    "{\"a\": 1}",
    "{\"a\": 1}"
+  ]
+ ],
+ "sqlite-parquet": [
+  [
+   "BOOLEAN",
+   "1",
+   "boolean"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int16"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "decimal(12,2)"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "string"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "string"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "timestamp (UTC)"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
   ]
  ],
  "sqlite-postgres": [

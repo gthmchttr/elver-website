@@ -47,7 +47,7 @@ streams: [orders, customers]
 | `INTERVAL`, `BIT`, times in nanoseconds | Text, as DuckDB writes it |
 | `GEOMETRY`, `VARIANT` | Refused. Leave the column out, or convert it in a view |
 
-A row with an infinite date is a bad row, because no other system can hold it.
+A row with an infinite date is a [bad row](bad-rows.html), because no other system can hold it.
 
 ## Types when writing
 
