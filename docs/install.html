@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install | Elver docs</title>
+<meta name="description" content="Build the elver command and its connectors from source on Linux.">
+<meta property="og:title" content="Install | Elver docs">
+<meta property="og:description" content="Build the elver command and its connectors from source on Linux.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html" aria-current="page">Install</a><ul class="parts"><li><a href="#what-you-need">What you need</a></li><li><a href="#build-it">Build it</a></li><li><a href="#put-it-in-one-place">Put it in one place</a></li><li><a href="#see-that-it-works">See that it works</a></li><li><a href="#next">Next</a></li></ul></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html" aria-current="page">Install</a><ul class="parts"><li><a href="#what-you-need">What you need</a></li><li><a href="#build-it">Build it</a></li><li><a href="#put-it-in-one-place">Put it in one place</a></li><li><a href="#see-that-it-works">See that it works</a></li><li><a href="#next">Next</a></li></ul></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Install</h1>
+<p class="lead">Elver is one command, <code>elver</code>, and one small program for each connector. You build them from source, on Linux.</p>
+<div class="row"><h2 id="what-you-need">What you need</h2><ul><li>Linux</li><li><a href="https://www.rust-lang.org/tools/install">Rust</a> 1.89 or newer</li><li>Git, <code>curl</code>, <code>tar</code>, and a C and C++ compiler</li><li>An internet connection: the DuckDB connector downloads the official DuckDB library while it builds</li></ul></div>
+<div class="row pair"><div><h2 id="build-it">Build it</h2><p>This builds the command and all six connectors. Leave out the ones you do not need.</p></div><div class="side"><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>git clone https://github.com/gthmchttr/elver
+cd elver
+(cd core &amp;&amp; cargo build --release --locked)
+for c in csv json parquet postgres sqlite duckdb; do
+  (cd connectors/$c &amp;&amp; cargo build --release --locked)
+done</code></pre></figure></div></div>
+<div class="row pair"><div><h2 id="put-it-in-one-place">Put it in one place</h2><p>Copy the programs to a directory in your <code>PATH</code>, such as <code>~/.local/bin</code>:</p></div><div class="side"><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>mkdir -p ~/.local/bin
+cp core/target/release/elver ~/.local/bin/
+cp connectors/*/target/release/elver-connector-{csv,json,parquet,postgres,sqlite,duckdb} ~/.local/bin/</code></pre></figure></div></div>
+<div class="row"><p>Elver looks for connectors next to itself, then in the directory that <code>ELVER_CONNECTORS</code> names, then in your <code>PATH</code>.</p></div>
+<div class="row pair"><div><h2 id="see-that-it-works">See that it works</h2><p><code>elver connectors</code> lists what is installed, and what each connector can do.</p></div><div class="side"><div class="term" tabindex="0" role="region" aria-label="In a terminal"><p class="cmd">elver connectors</p><table><thead><tr><th>connector</th><th>version</th><th>full</th><th>cursor</th><th>resume</th><th>append</th><th>replace</th><th>merge</th></tr></thead><tbody><tr><td><span class="name">csv</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="warn">no</span></td></tr><tr><td><span class="name">duckdb</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="warn">no</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr><tr><td><span class="name">json</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="warn">no</span></td></tr><tr><td><span class="name">parquet</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="warn">no</span></td></tr><tr><td><span class="name">postgres</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr><tr><td><span class="name">sqlite</span></td><td>0.1.0</td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="warn">no</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr></tbody></table><p>Ways to read: full, cursor, resume. Ways to write: append, replace, merge.
+What they mean, limits and settings: elver connectors csv</p></div></div></div>
+<div class="row"><h2 id="next">Next</h2><p><a href="index.html">Pick a source and a destination</a>, and copy the example.</p></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="index.html"><span>Previous</span> Documentation</a><a rel="next" href="upgrade.html"><span>Next</span> Upgrade and uninstall</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#build-it">Build it</a></li><li><a href="#put-it-in-one-place">Put it in one place</a></li><li><a href="#see-that-it-works">See that it works</a></li><li><a href="#next">Next</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.1.0. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

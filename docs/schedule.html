@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run it on a schedule | Elver docs</title>
+<meta name="description" content="Run Elver from cron or any job runner, and notice when a run fails.">
+<meta property="og:title" content="Run it on a schedule | Elver docs">
+<meta property="og:description" content="Run Elver from cron or any job runner, and notice when a run fails.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html" aria-current="page">Run it on a schedule</a><ul class="parts"><li><a href="#with-cron">With cron</a></li><li><a href="#how-often">How often</a></li><li><a href="#with-airflow">With Airflow</a></li><li><a href="#notice-a-failure">Notice a failure</a></li><li><a href="#two-runs-at-once">Two runs at once</a></li><li><a href="#in-a-container">In a container</a></li></ul></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html" aria-current="page">Run it on a schedule</a><ul class="parts"><li><a href="#with-cron">With cron</a></li><li><a href="#how-often">How often</a></li><li><a href="#with-airflow">With Airflow</a></li><li><a href="#notice-a-failure">Notice a failure</a></li><li><a href="#two-runs-at-once">Two runs at once</a></li><li><a href="#in-a-container">In a container</a></li></ul></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Run it on a schedule</h1>
+<p class="lead">Elver runs once and stops. Cron, or the job runner you already have, decides when.</p>
+<div class="row pair"><div><h2 id="with-cron">With cron</h2><p>Cron starts with almost no environment, so load your variables first and use full paths.</p></div><div class="side"><figure class="code"><figcaption>crontab -e</figcaption><pre tabindex="0"><code>0 * * * *  . /etc/elver.env &amp;&amp; /usr/local/bin/elver run /srv/orders.yaml &gt;&gt; /var/log/elver.log 2&gt;&amp;1</code></pre></figure><figure class="code"><figcaption>/etc/elver.env, readable only by its user</figcaption><pre tabindex="0"><code><span class="k">export</span> PG_URL='postgres://loader:password@db.example.com/shop'</code></pre></figure></div></div>
+<div class="row"><p>Paths in the pipeline file start at the directory of that file, wherever Elver is run from.</p></div>
+<div class="row"><h2 id="how-often">How often</h2><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">What it reads</th><th scope="col">How often</th></tr></thead><tbody><tr><th scope="row"><code>full</code></th><td>Leave enough time for the whole load. Once a night suits large tables</td></tr><tr><th scope="row"><code>cursor</code></th><td>Every few minutes is fine. Add a full load now and then to remove deleted rows</td></tr><tr><th scope="row"><code>resume</code> with files</th><td>Every few minutes is fine</td></tr><tr><th scope="row"><code>resume</code> in Postgres</th><td>Often. Postgres keeps its log until Elver has read it, so long pauses need disk space there</td></tr></tbody></table></div></div>
+<div class="row pair"><div><h2 id="with-airflow">With Airflow</h2><p>A <code>BashOperator</code> is enough. A failed run fails the task.</p></div><div class="side"><figure class="code"><figcaption>In a DAG</figcaption><pre tabindex="0"><code>BashOperator(
+    task_id="load",
+    bash_command="elver run /srv/orders.yaml --json",
+    append_env=True,
+)</code></pre></figure></div></div>
+<div class="row"><h2 id="notice-a-failure">Notice a failure</h2><p>The exit code says how a run ended. Let your job runner send an alert for anything but <code>0</code>.</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row"><code>0</code></th><td>Success</td></tr><tr><th scope="row"><code>1</code></th><td>Something failed</td></tr><tr><th scope="row"><code>2</code></th><td>The file, a setting or the command line is wrong. Nothing was loaded</td></tr><tr><th scope="row"><code>130</code></th><td>Cancelled</td></tr></tbody></table></div></div>
+<div class="row"><p><code>elver run orders.yaml --json</code> prints one JSON document with the rows of each table, and what failed and why.</p></div>
+<div class="row"><h2 id="two-runs-at-once">Two runs at once</h2><p>A second run of the same pipeline is refused while the first one is still going. If this happens often, run it less often.</p><p>If a source or destination is briefly out of reach, Elver tries again by itself, with longer and longer pauses, before it gives up.</p></div>
+<div class="row"><h2 id="in-a-container">In a container</h2><ul><li>Send <code>SIGTERM</code> to stop. Elver ends in good order within about two seconds.</li><li>Keep the directory <code>.elver</code> next to the pipeline file if you can. It holds the history that <code>elver status</code> shows. Without it, loads are still correct: the destination knows how far it is loaded.</li><li>Give each pipeline a fixed <code>name</code>. That is how it finds its place.</li></ul></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="speed.html"><span>Previous</span> Speed</a><a rel="next" href="before-you-go-live.html"><span>Next</span> Before you go live</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#with-cron">With cron</a></li><li><a href="#how-often">How often</a></li><li><a href="#with-airflow">With Airflow</a></li><li><a href="#notice-a-failure">Notice a failure</a></li><li><a href="#two-runs-at-once">Two runs at once</a></li><li><a href="#in-a-container">In a container</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.1.0. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

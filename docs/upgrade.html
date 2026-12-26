@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade and uninstall | Elver docs</title>
+<meta name="description" content="Move to a newer version of Elver, or remove it with everything it left behind.">
+<meta property="og:title" content="Upgrade and uninstall | Elver docs">
+<meta property="og:description" content="Move to a newer version of Elver, or remove it with everything it left behind.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html" aria-current="page">Upgrade and uninstall</a><ul class="parts"><li><a href="#upgrade">Upgrade</a></li><li><a href="#remove-the-programs">Remove the programs</a></li><li><a href="#remove-what-pipelines-left">Remove what pipelines left</a></li><li><a href="#start-one-table-from-the-beginning">Start one table from the beginning</a></li></ul></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html" aria-current="page">Upgrade and uninstall</a><ul class="parts"><li><a href="#upgrade">Upgrade</a></li><li><a href="#remove-the-programs">Remove the programs</a></li><li><a href="#remove-what-pipelines-left">Remove what pipelines left</a></li><li><a href="#start-one-table-from-the-beginning">Start one table from the beginning</a></li></ul></li></ul><p>Load data</p><details><summary>From CSV</summary><ul><li><a href="csv-to-csv.html">to CSV</a></li><li><a href="csv-to-duckdb.html">to DuckDB</a></li><li><a href="csv-to-json.html">to JSON</a></li><li><a href="csv-to-parquet.html">to Parquet</a></li><li><a href="csv-to-postgres.html">to Postgres</a></li><li><a href="csv-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From DuckDB</summary><ul><li><a href="duckdb-to-csv.html">to CSV</a></li><li><a href="duckdb-to-duckdb.html">to DuckDB</a></li><li><a href="duckdb-to-json.html">to JSON</a></li><li><a href="duckdb-to-parquet.html">to Parquet</a></li><li><a href="duckdb-to-postgres.html">to Postgres</a></li><li><a href="duckdb-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From JSON</summary><ul><li><a href="json-to-csv.html">to CSV</a></li><li><a href="json-to-duckdb.html">to DuckDB</a></li><li><a href="json-to-json.html">to JSON</a></li><li><a href="json-to-parquet.html">to Parquet</a></li><li><a href="json-to-postgres.html">to Postgres</a></li><li><a href="json-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Parquet</summary><ul><li><a href="parquet-to-csv.html">to CSV</a></li><li><a href="parquet-to-duckdb.html">to DuckDB</a></li><li><a href="parquet-to-json.html">to JSON</a></li><li><a href="parquet-to-parquet.html">to Parquet</a></li><li><a href="parquet-to-postgres.html">to Postgres</a></li><li><a href="parquet-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From Postgres</summary><ul><li><a href="postgres-to-csv.html">to CSV</a></li><li><a href="postgres-to-duckdb.html">to DuckDB</a></li><li><a href="postgres-to-json.html">to JSON</a></li><li><a href="postgres-to-parquet.html">to Parquet</a></li><li><a href="postgres-to-postgres.html">to Postgres</a></li><li><a href="postgres-to-sqlite.html">to SQLite</a></li></ul></details><details><summary>From SQLite</summary><ul><li><a href="sqlite-to-csv.html">to CSV</a></li><li><a href="sqlite-to-duckdb.html">to DuckDB</a></li><li><a href="sqlite-to-json.html">to JSON</a></li><li><a href="sqlite-to-parquet.html">to Parquet</a></li><li><a href="sqlite-to-postgres.html">to Postgres</a></li><li><a href="sqlite-to-sqlite.html">to SQLite</a></li></ul></details><p>Connectors</p><ul><li><a href="csv.html">CSV</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="json.html">JSON</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Upgrade and uninstall</h1>
+<p class="lead">Replace the programs to upgrade. To uninstall, delete them, and what your pipelines left behind.</p>
+<div class="row pair"><div><h2 id="upgrade">Upgrade</h2><p>Get the new source, build it, and copy the programs over the old ones, as in <a href="install.html">Install</a>.</p></div><div class="side"><figure class="code"><figcaption>In the directory elver</figcaption><pre tabindex="0"><code>git pull
+(cd core &amp;&amp; cargo build --release --locked)
+for c in csv json parquet postgres sqlite duckdb; do
+  (cd connectors/$c &amp;&amp; cargo build --release --locked)
+done</code></pre></figure></div></div>
+<div class="row"><ul><li><strong>Let running pipelines finish first.</strong></li><li><strong>Upgrade the command and the connectors together.</strong></li><li><strong>Run <code>elver plan</code></strong> on each pipeline before its first run. It shows what the new version would do, and moves nothing.</li></ul><p><code>elver --version</code> and <code>elver connectors</code> show what is installed.</p></div>
+<div class="row pair"><div><h2 id="remove-the-programs">Remove the programs</h2></div><div class="side"><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>rm ~/.local/bin/elver ~/.local/bin/elver-connector-*
+rm -rf "${CARGO_HOME:-$HOME/.cargo}/elver-duckdb"</code></pre></figure></div></div>
+<div class="row"><p>The second line removes the DuckDB library that the build downloaded.</p></div>
+<div class="row"><h2 id="remove-what-pipelines-left">Remove what pipelines left</h2><p>Your data stays. These are the records Elver keeps next to it:</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Where</th><th scope="col">What</th><th scope="col">What it is for</th></tr></thead><tbody><tr><th scope="row">Next to a pipeline file</th><td>The folder <code>.elver</code></td><td>The history that <code>elver status</code> shows</td></tr><tr><th scope="row">Databases you loaded into</th><td>The table <code>_etl_commits</code> in each schema</td><td>How far each table is loaded</td></tr><tr><th scope="row">Folders you loaded into</th><td>The folder <code>.elver</code></td><td>How far each table is loaded</td></tr><tr><th scope="row">SQLite files you loaded into</th><td><code>&lt;file&gt;-elver-lock</code></td><td>Lets one load at a time write</td></tr><tr><th scope="row">Postgres that you followed</th><td>A replication slot and a publication</td><td>The place in the change log</td></tr></tbody></table></div></div>
+<div class="row"><p class="note"><strong>Remove the replication slot in Postgres first.</strong> Postgres keeps its log for it, and that log grows until the disk is full.</p></div>
+<div class="row"><figure class="code"><figcaption>In the Postgres you followed</figcaption><pre tabindex="0"><code>SELECT slot_name, active FROM pg_replication_slots
+WHERE starts_with(slot_name, 'elver_');
+
+SELECT pg_drop_replication_slot('elver_...');
+DROP PUBLICATION elver_...;</code></pre></figure><figure class="code"><figcaption>In a database you loaded into</figcaption><pre tabindex="0"><code>DROP TABLE _etl_commits;</code></pre></figure></div>
+<div class="row"><p>After that, a pipeline that runs again starts from the beginning.</p></div>
+<div class="row"><h2 id="start-one-table-from-the-beginning">Start one table from the beginning</h2><p>Load it once with <code>read: full</code> and <code>write: replace</code>. Nothing has to be deleted.</p></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="install.html"><span>Previous</span> Install</a><a rel="next" href="csv.html"><span>Next</span> CSV</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#upgrade">Upgrade</a></li><li><a href="#remove-the-programs">Remove the programs</a></li><li><a href="#remove-what-pipelines-left">Remove what pipelines left</a></li><li><a href="#start-one-table-from-the-beginning">Start one table from the beginning</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.1.0. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

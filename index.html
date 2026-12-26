@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elver, loads data between files and databases</title>
+<meta name="description" content="Elver is a command-line tool that loads data between files and databases. Each load lands in one atomic step.">
+<meta property="og:title" content="Elver, loads data between files and databases">
+<meta property="og:description" content="Elver is a command-line tool that loads data between files and databases. Each load lands in one atomic step.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="landing">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="docs/index.html">Docs</a>
+<a href="docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero">
+<div class="intro">
+<h1><span>Elver loads data</span> <span>from <label class="roll from"><span class="slot"><span>Postgres</span></span><select id="from" aria-label="Source" autocomplete="off"><option value="csv">CSV</option><option value="duckdb">DuckDB</option><option value="json">JSON</option><option value="parquet">Parquet</option><option value="postgres" selected>Postgres</option><option value="sqlite">SQLite</option></select></label></span> <span>to <label class="roll to"><span class="slot"><span>DuckDB</span></span><select id="to" aria-label="Destination" autocomplete="off"><option value="csv">CSV</option><option value="duckdb" selected>DuckDB</option><option value="json">JSON</option><option value="parquet">Parquet</option><option value="postgres">Postgres</option><option value="sqlite">SQLite</option></select></label></span></h1>
+<p>A command-line tool for files and databases. New data appears in one atomic step, so your destination is never left half-written.</p>
+</div>
+<svg class="eel" viewBox="0 100 1440 350" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="swim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1300" y2="0"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient>
+<clipPath id="inner"><path d="M-59.5 369.5Q-20.7 376.5 -0.3 379.5Q20.1 382.5 41.2 384.9Q62.2 387.2 83.6 388.5Q105.0 389.9 126.3 390.0Q147.7 390.1 168.6 388.7Q189.5 387.3 210.0 383.5Q230.5 379.8 251.1 373.7Q271.7 367.6 292.4 360.2Q313.1 352.8 333.9 345.3Q354.8 337.7 375.8 331.1Q396.7 324.5 417.8 320.0Q438.9 315.4 460.2 312.9Q481.4 310.4 502.8 308.9Q524.2 307.5 545.6 307.1Q566.9 306.6 588.1 307.1Q609.3 307.5 630.0 308.7Q650.7 309.9 671.0 311.7Q691.2 313.6 711.1 317.2Q731.1 320.8 750.6 326.5Q770.2 332.1 789.1 338.5Q808.0 344.8 826.0 350.6Q844.1 356.3 861.1 360.2Q878.1 364.0 893.8 364.9Q909.6 365.7 924.4 363.3Q939.2 361.0 953.5 356.2Q967.7 351.4 981.5 344.9Q995.2 338.3 1008.6 330.6Q1021.9 322.8 1035.0 314.5Q1048.1 306.2 1060.7 298.1Q1073.3 290.0 1085.0 281.5Q1096.6 273.0 1107.4 263.2Q1118.2 253.5 1128.8 243.0Q1139.4 232.5 1150.3 222.1Q1161.1 211.8 1172.6 202.4Q1184.2 193.1 1196.7 185.7Q1209.3 178.3 1222.6 173.1Q1235.9 168.0 1249.6 164.6Q1263.3 161.2 1277.3 159.4Q1291.2 157.6 1305.1 157.1Q1319.0 156.7 1332.6 157.6Q1346.2 158.4 1359.2 160.4Q1372.2 162.4 1379.1 166.2Q1386.0 170.0 1378.9 169.8Q1371.8 169.6 1358.9 170.4Q1346.0 171.2 1333.0 172.6Q1320.1 174.1 1307.1 176.3Q1294.2 178.6 1281.4 181.6Q1268.7 184.6 1256.4 188.5Q1244.1 192.4 1232.4 197.0Q1220.7 201.7 1209.9 208.1Q1199.1 214.4 1188.7 222.9Q1178.3 231.3 1167.7 241.2Q1157.2 251.0 1146.3 261.5Q1135.3 271.9 1123.6 282.1Q1111.9 292.2 1099.3 301.1Q1086.7 310.0 1073.6 318.0Q1060.5 326.1 1047.1 334.3Q1033.6 342.5 1019.5 350.3Q1005.4 358.2 990.5 364.9Q975.6 371.7 959.8 376.6Q944.0 381.5 927.2 383.9Q910.4 386.3 892.7 385.0Q875.1 383.8 857.0 379.4Q838.9 375.0 820.4 368.8Q802.0 362.7 783.3 356.1Q764.6 349.5 745.8 343.7Q726.9 337.9 707.8 334.2Q688.8 330.4 669.1 328.3Q649.4 326.2 629.0 324.8Q608.5 323.3 587.7 322.6Q566.8 321.9 545.8 322.0Q524.7 322.1 503.7 323.2Q482.6 324.3 461.8 326.4Q441.1 328.6 420.5 332.7Q399.9 336.8 379.2 343.0Q358.6 349.2 337.7 356.4Q316.9 363.7 295.9 370.8Q275.0 377.9 253.9 383.8Q232.8 389.7 211.7 393.2Q190.5 396.7 169.2 397.8Q147.9 398.9 126.2 398.4Q104.6 398.0 83.1 396.3Q61.5 394.6 40.3 391.9Q19.2 389.2 -1.3 385.7Q-21.7 382.3 -41.1 378.4L-60.5 374.5z"/></clipPath>
+</defs>
+<path class="fins" d="M-56.1 351.4Q-17.4 357.7 2.7 360.4Q22.8 363.1 43.5 365.1Q64.1 367.1 85.0 368.2Q105.8 369.3 126.5 369.1Q147.2 369.0 167.1 367.4Q187.0 365.9 206.3 362.1Q225.6 358.3 245.2 352.3Q264.9 346.2 285.2 338.7Q305.5 331.2 326.5 323.4Q347.4 315.6 369.1 308.5Q390.8 301.5 413.0 296.5Q435.1 291.5 457.2 288.6Q479.3 285.8 501.3 284.1Q523.3 282.5 545.2 281.8Q567.1 281.2 588.8 281.4Q610.4 281.6 631.7 282.6Q652.9 283.6 673.9 285.4Q695.0 287.1 716.2 290.8Q737.5 294.4 758.0 300.2Q778.6 305.9 797.7 312.1Q816.9 318.3 834.3 323.6Q851.8 329.0 867.1 332.3Q882.4 335.6 895.4 336.1Q908.4 336.6 920.4 334.4Q932.5 332.1 945.0 328.8Q957.5 325.4 970.5 320.5Q983.5 315.6 996.9 309.5Q1010.3 303.3 1024.1 296.7Q1037.9 290.0 1051.0 283.1Q1064.1 276.3 1075.1 268.0Q1086.0 259.8 1096.2 250.3Q1106.4 240.7 1116.8 230.2Q1127.1 219.7 1138.2 209.0Q1149.2 198.3 1161.6 188.3Q1173.9 178.3 1187.7 170.2Q1201.4 162.1 1215.8 156.6Q1230.3 151.1 1244.9 148.1Q1259.6 145.0 1274.4 144.0Q1289.2 143.1 1303.7 143.9Q1318.2 144.7 1332.3 147.2Q1346.3 149.6 1359.3 153.5Q1372.4 157.3 1379.2 163.7Q1386.0 170.0 1378.8 172.3Q1371.6 174.7 1358.8 177.3Q1345.9 180.0 1333.4 183.0Q1320.8 186.1 1308.5 189.6Q1296.2 193.1 1284.3 196.9Q1272.5 200.8 1261.1 205.0Q1249.7 209.3 1239.2 213.6Q1228.6 217.9 1219.0 223.5Q1209.3 229.2 1199.7 237.0Q1190.1 244.9 1179.8 254.3Q1169.5 263.8 1158.3 274.2Q1147.1 284.6 1134.8 295.0Q1122.5 305.5 1109.2 314.6Q1095.9 323.7 1082.5 331.8Q1069.1 339.8 1055.4 347.9Q1041.7 356.1 1027.1 363.9Q1012.5 371.8 996.8 378.7Q981.1 385.6 964.2 390.7Q947.4 395.7 929.2 398.1Q911.0 400.4 892.0 398.9Q873.0 397.4 854.1 392.6Q835.2 387.8 815.9 383.2Q796.7 378.7 777.7 373.3Q758.7 367.9 740.3 363.2Q721.9 358.6 703.7 355.9Q685.5 353.2 666.5 351.4Q647.5 349.5 627.5 347.8Q607.5 346.2 587.1 345.3Q566.7 344.3 546.1 344.3Q525.5 344.2 505.0 345.0Q484.4 345.9 464.4 347.7Q444.4 349.5 424.8 353.2Q405.1 356.9 385.0 362.7Q365.0 368.5 344.2 375.5Q323.5 382.4 302.2 389.4Q280.9 396.4 259.0 402.3Q237.1 408.2 214.9 411.7Q192.7 415.1 170.5 416.1Q148.3 417.0 126.1 416.3Q103.9 415.6 81.9 413.6Q59.9 411.6 38.4 408.6Q16.9 405.6 -3.8 401.9Q-24.5 398.2 -43.9 393.9L-63.4 389.7z"/>
+<path class="skin" d="M-58.9 366.1Q-20.0 372.4 0.4 375.2Q20.7 378.0 41.7 380.0Q62.7 382.1 84.0 383.2Q105.2 384.3 126.4 384.1Q147.5 384.0 168.1 382.4Q188.7 380.8 208.8 376.9Q228.9 372.9 249.2 366.7Q269.4 360.5 290.0 352.9Q310.5 345.4 331.3 337.6Q352.1 329.8 373.3 322.9Q394.6 316.0 416.0 311.1Q437.5 306.3 459.1 303.5Q480.6 300.7 502.2 299.1Q523.8 297.5 545.4 296.8Q567.0 296.2 588.4 296.4Q609.8 296.6 630.7 297.6Q651.7 298.6 672.3 300.3Q692.9 301.9 713.4 305.5Q733.9 309.0 754.0 314.6Q774.0 320.2 793.1 326.4Q812.1 332.5 829.9 338.0Q847.7 343.4 863.9 346.9Q880.1 350.4 894.6 351.0Q909.0 351.6 922.4 349.2Q935.9 346.8 949.1 342.1Q962.2 337.5 975.2 331.1Q988.2 324.7 1001.0 317.0Q1013.9 309.3 1026.7 300.9Q1039.5 292.5 1051.8 284.4Q1064.1 276.3 1075.1 268.0Q1086.0 259.8 1096.2 250.3Q1106.4 240.7 1116.8 230.2Q1127.1 219.7 1138.2 209.0Q1149.2 198.3 1161.6 188.3Q1173.9 178.3 1187.7 170.2Q1201.4 162.1 1215.8 156.6Q1230.3 151.1 1244.9 148.1Q1259.6 145.0 1274.4 144.0Q1289.2 143.1 1303.7 143.9Q1318.2 144.7 1332.3 147.2Q1346.3 149.6 1359.3 153.5Q1372.4 157.3 1379.2 163.7Q1386.0 170.0 1378.8 172.3Q1371.6 174.7 1358.8 177.3Q1345.9 180.0 1333.4 183.0Q1320.8 186.1 1308.5 189.6Q1296.2 193.1 1284.3 196.9Q1272.5 200.8 1261.1 205.0Q1249.7 209.3 1239.2 213.6Q1228.6 217.9 1219.0 223.5Q1209.3 229.2 1199.7 237.0Q1190.1 244.9 1179.8 254.3Q1169.5 263.8 1158.3 274.2Q1147.1 284.6 1134.8 295.0Q1122.5 305.5 1109.2 314.6Q1095.9 323.7 1082.5 331.8Q1069.1 339.8 1055.4 347.9Q1041.7 356.1 1027.1 363.9Q1012.5 371.8 996.8 378.7Q981.1 385.6 964.2 390.7Q947.4 395.7 929.2 398.1Q911.0 400.4 892.0 398.9Q873.0 397.4 854.1 392.6Q835.2 387.8 816.6 381.4Q797.9 375.0 779.3 368.2Q760.8 361.5 742.4 355.6Q724.0 349.8 705.6 345.9Q687.1 342.1 667.8 339.8Q648.5 337.5 628.3 335.9Q608.0 334.2 587.4 333.3Q566.7 332.3 545.9 332.3Q525.1 332.2 504.2 333.0Q483.4 333.9 463.0 335.8Q442.5 337.7 422.3 341.5Q402.1 345.3 381.7 351.2Q361.2 357.2 340.4 364.1Q319.5 371.1 298.4 378.1Q277.2 385.0 255.8 390.8Q234.4 396.5 212.8 399.9Q191.3 403.2 169.6 404.1Q148.0 405.0 126.2 404.3Q104.4 403.6 82.7 401.6Q61.0 399.7 39.8 396.7Q18.5 393.7 -1.9 390.0Q-22.4 386.3 -41.8 382.1L-61.1 377.9z"/>
+<path class="fins" d="M1201 217q-34 2-52 26 34 6 52-26z"/>
+<g clip-path="url(#inner)"><path class="rows" d="M-60.0 372.0Q-21.2 379.4 -0.8 382.6Q19.6 385.9 40.8 388.4Q61.9 390.9 83.3 392.4Q104.8 393.9 126.3 394.2Q147.8 394.5 168.9 393.2Q190.0 392.0 210.8 388.4Q231.7 384.7 252.5 378.7Q273.3 372.7 294.2 365.5Q315.0 358.2 335.8 350.9Q356.7 343.5 377.5 337.1Q398.3 330.7 419.2 326.3Q440.0 322.0 461.0 319.7Q482.0 317.3 503.2 316.1Q524.4 314.8 545.7 314.5Q566.9 314.2 587.9 314.8Q608.9 315.4 629.5 316.7Q650.1 318.1 670.0 320.0Q690.0 322.0 709.5 325.7Q729.0 329.4 748.2 335.1Q767.4 340.8 786.2 347.3Q805.0 353.8 823.2 359.7Q841.5 365.6 859.0 369.8Q876.6 373.9 893.3 374.9Q910.0 376.0 925.8 373.6Q941.6 371.2 956.6 366.4Q971.7 361.6 986.0 354.9Q1000.3 348.2 1014.0 340.5Q1027.8 332.7 1041.0 324.4Q1054.3 316.1 1067.1 308.1Q1080.0 300.0 1092.1 291.3Q1104.3 282.6 1115.5 272.7Q1126.8 262.7 1137.5 252.2Q1148.3 241.8 1159.0 231.7Q1169.7 221.6 1180.6 212.7Q1191.6 203.8 1203.3 196.9Q1215.0 190.0 1227.5 185.1Q1240.0 180.2 1253.0 176.6Q1266.0 172.9 1279.4 170.5L1292.7 168.1"/></g>
+<path class="spine" d="M-60.0 372.0Q-21.2 379.4 -0.8 382.6Q19.6 385.9 40.8 388.4Q61.9 390.9 83.3 392.4Q104.8 393.9 126.3 394.2Q147.8 394.5 168.9 393.2Q190.0 392.0 210.8 388.4Q231.7 384.7 252.5 378.7Q273.3 372.7 294.2 365.5Q315.0 358.2 335.8 350.9Q356.7 343.5 377.5 337.1Q398.3 330.7 419.2 326.3Q440.0 322.0 461.0 319.7Q482.0 317.3 503.2 316.1Q524.4 314.8 545.7 314.5Q566.9 314.2 587.9 314.8Q608.9 315.4 629.5 316.7Q650.1 318.1 670.0 320.0Q690.0 322.0 709.5 325.7Q729.0 329.4 748.2 335.1Q767.4 340.8 786.2 347.3Q805.0 353.8 823.2 359.7Q841.5 365.6 859.0 369.8Q876.6 373.9 893.3 374.9Q910.0 376.0 925.8 373.6Q941.6 371.2 956.6 366.4Q971.7 361.6 986.0 354.9Q1000.3 348.2 1014.0 340.5Q1027.8 332.7 1041.0 324.4Q1054.3 316.1 1067.1 308.1Q1080.0 300.0 1092.1 291.3Q1104.3 282.6 1115.5 272.7Q1126.8 262.7 1137.5 252.2Q1148.3 241.8 1159.0 231.7Q1169.7 221.6 1180.6 212.7Q1191.6 203.8 1203.3 196.9Q1215.0 190.0 1227.5 185.1Q1240.0 180.2 1253.0 176.6Q1266.0 172.9 1279.4 170.5L1292.7 168.1"/>
+<circle class="heart" cx="1243" cy="191" r="6"/>
+<circle class="eye" cx="1319" cy="160" r="5.5"/>
+</svg>
+<div class="file">
+<figure class="code"><figcaption>orders.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">postgres</span>: { <span class="k">url</span>: <span class="v">${PG_URL}</span> } }
+<span class="b">to</span>:   { <span class="k">duckdb</span>: { <span class="k">path</span>: warehouse.duckdb } }
+<span class="k">streams</span>: [orders, customers]</code></pre></figure>
+<p>This is a whole pipeline. Everything you leave out, Elver decides, and it tells you what it chose and why.</p>
+<p><a id="guide" href="docs/postgres-to-duckdb.html">Postgres to DuckDB: focused guide</a></p>
+</div>
+<p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/install.html">Install</a> <button id="pause" type="button" hidden>Pause animation</button></p>
+<div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all six connectors work. Elver runs on Linux and is <a href="docs/install.html">built from source</a>.</p></div>
+<script type="application/json" id="routes">{"names":{"csv":"CSV","duckdb":"DuckDB","json":"JSON","parquet":"Parquet","postgres":"Postgres","sqlite":"SQLite"},"files":{"csv":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"},"duckdb":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: shop.duckdb } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"},"json":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"},"parquet":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: data } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"},"postgres":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${TARGET_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"},"sqlite":{"csv":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">csv<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","duckdb":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">duckdb<\/span>: { <span class=\"k\">path<\/span>: warehouse.duckdb } }\n<span class=\"k\">streams<\/span>: [orders, customers]","json":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">json<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","parquet":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">parquet<\/span>: { <span class=\"k\">path<\/span>: out } }\n<span class=\"k\">streams<\/span>: [orders, customers]","postgres":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">postgres<\/span>: { <span class=\"k\">url<\/span>: <span class=\"v\">${PG_URL}<\/span> } }\n<span class=\"k\">streams<\/span>: [orders, customers]","sqlite":"<span class=\"a\">from<\/span>: { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: app.db } }\n<span class=\"b\">to<\/span>:   { <span class=\"k\">sqlite<\/span>: { <span class=\"k\">path<\/span>: copy.db } }\n<span class=\"k\">streams<\/span>: [orders, customers]"}}}</script>
+<script src="assets/landing.js" defer></script>
+</section>
+
+<section class="what">
+<h2 id="what">What Elver is</h2>
+<div class="two">
+<div>
+<p class="big">Elver copies tables and files from one place to another. You describe the load in one small file, and run one command.</p>
+<p>It loads everything, or only what is new since the last run. There is no server to keep running, no account and no web interface: it starts, loads and stops.</p>
+</div>
+<div>
+<h3>Who it is for</h3>
+<ul>
+<li><b>Developers</b> who move a database, or keep a copy of one</li>
+<li><b>Data engineers</b> who load tables and files on a schedule</li>
+<li><b>Analysts</b> who want production data in DuckDB or SQLite</li>
+</ul>
+<h3>When something else fits better</h3>
+<ul>
+<li>You load from web services such as Salesforce or Stripe</li>
+<li>You need changes within a second</li>
+<li>You want to transform data on the way, or manage loads in a browser</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="how">
+<h2 id="how">How a load works</h2>
+<div class="split">
+<svg class="diagram" viewBox="0 0 640 470" role="img" aria-labelledby="dt dd">
+<title id="dt">How data moves in a load</title>
+<desc id="dd">The runner, elver, controls a source and a sink. Rows go straight from the source to the sink in parallel, are staged in the destination, and become visible in one atomic commit.</desc>
+<defs><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="460" y2="0"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
+<path class="control" d="M230 38H90v84M410 38h140v84"/>
+<rect class="runner" x="230" y="8" width="180" height="60" rx="30"/>
+<text x="320" y="46">Runner</text>
+<rect class="from" x="8" y="126" width="164" height="112" rx="10"/>
+<text x="90" y="190">Source</text>
+<rect class="to" x="468" y="126" width="164" height="112" rx="10"/>
+<text x="550" y="190">Sink</text>
+<path class="lane" d="M180 152H456M180 182H456M180 212H456" stroke="url(#flow)"/>
+<path class="tip" d="M448 143l12 9-12 9zM448 173l12 9-12 9zM448 203l12 9-12 9z"/>
+<text class="label" x="320" y="256">rows, in parallel</text>
+<path class="read" d="M90 372V256"/>
+<path class="readtip" d="M81 256l9-13 9 13z"/>
+<path class="commit" d="M550 242v112"/>
+<path class="tip" d="M537 352h26l-13 18z"/>
+<text class="label end" x="530" y="312">one atomic commit</text>
+<path class="store" d="M22 390c0-20 136-20 136 0v56c0 20-136 20-136 0zM22 390c0 20 136 20 136 0"/>
+<text x="90" y="440">From</text>
+<path class="store" d="M482 390c0-20 136-20 136 0v56c0 20-136 20-136 0zM482 390c0 20 136 20 136 0"/>
+<text x="550" y="440">To</text>
+</svg>
+<ol>
+<li>The runner locks the target, then reads where the last load ended.</li>
+<li>The source fixes one consistent view of your data and splits it into parts.</li>
+<li>Rows go straight from source to sink, many parts at once. They wait in staging, where nobody can see them.</li>
+<li>The sink counts the rows. If every one arrived, it commits the data, the saved position and a receipt together.</li>
+</ol>
+</div>
+<p><a href="docs/loading.html">How loading works, in full</a></p>
+</section>
+
+<section class="rely">
+<h2 id="rely">What you can rely on</h2>
+<dl>
+<div><dt>A crash never leaves half a commit.</dt><dd>A commit happens completely or not at all. After a crash, the receipt in the destination says which, and the next run continues from there.</dd></div>
+<div><dt>Bad rows are never skipped silently.</dt><dd>A row that cannot be loaded stops the run. You can allow a number of them, and save them as they were to <a href="docs/bad-rows.html">correct and load them later</a>.</dd></div>
+<div><dt>Secrets stay out of messages.</dt><dd>Passwords come from environment variables. Error messages point to a line and column and never repeat a value from your file.</dd></div>
+<div><dt>You see every mistake at once.</dt><dd>The whole file is checked before anything runs, with a suggestion for each likely typo.</dd></div>
+</dl>
+<div class="mistakes">
+<figure class="code"><figcaption>A file with four mistakes</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">postgres</span>: { <span class="k">url</span>: <span class="v">${PG_URL}</span> } }
+<span class="b">to</span>:   { <span class="k">duckdb</span>: { <span class="k">path</span>: warehouse.db } }
+<span class="k">streams</span>:
+  - <span class="k">public.orders</span>:
+      <span class="k">write</span>: apend
+      <span class="k">colums</span>: [id, total]
+<span class="k">settings</span>: { <span class="k">profil</span>: small }</code></pre></figure>
+<figure class="code"><figcaption>What Elver says</figcaption><pre tabindex="0"><code>orders.yaml:1:26: environment variable PG_URL is not set (set it, or write ${PG_URL:-default})
+orders.yaml:5:14: write must be one of: append, replace, merge; did you mean "append"?
+orders.yaml:6:7: unknown stream setting "colums", did you mean "columns"?
+orders.yaml:7:13: unknown setting "profil", did you mean "profile"?</code></pre></figure>
+</div>
+</section>
+
+<section class="ends">
+<h2 id="connects">What it connects to</h2>
+<p>Each connector works in both directions, so any of the six can be the source or the destination.</p>
+<div class="table" tabindex="0" role="region" aria-label="Connectors">
+<table>
+<thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th></tr></thead>
+<tbody>
+<tr><th scope="row">CSV</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
+<tr><th scope="row">JSON</th><td>Many files at once, plain or compressed</td><td>Append, replace</td></tr>
+<tr><th scope="row">Parquet</th><td>Many files at once, with their own types</td><td>Append, replace</td></tr>
+<tr><th scope="row">Postgres</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td></tr>
+<tr><th scope="row">SQLite</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>
+<tr><th scope="row">DuckDB</th><td>Tables or new rows</td><td>Append, replace, merge</td></tr>
+</tbody>
+</table>
+</div>
+<p>There is an SDK for <a href="docs/building-a-connector.html">building a connector</a> of your own.</p>
+</section>
+
+<section class="last">
+<h2 id="name">The name</h2>
+<div><p>An elver is a young eel. It hatches in the open ocean, crosses it, and swims up a river to live. When it reaches the coast it is still almost transparent.</p></div>
+<p><a class="button" href="docs/index.html">Read the docs</a></p>
+</section>
+</main>
+
+<footer class="foot">
+<p>Elver 0.1.0. Loads data between files and databases.</p>
+<p><a href="assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>
