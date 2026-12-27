@@ -216,7 +216,7 @@ Begins a new file after 2,000 rows. All files of a load appear in one step.
 - **With both,** whichever is reached first begins a new file.
 
 # cloud
-title: Files in S3 (beta)
+title: Files in RustFS, MinIO or S3 (beta)
 
 @when from=files to=files
 Reads from one folder of a bucket, and writes to another. Nothing else in the file changes.
