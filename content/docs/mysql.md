@@ -10,9 +10,20 @@ about: also MariaDB; rights, locks, types
 
 @support mysql
 
-It reads whole tables, or new rows by a [cursor](connectors.html#read-cursor). It does not follow changes in the binary log, so `read: resume` is not possible, and deleted rows are only noticed when a table is loaded in full.
-
 It is tested with MySQL 8.4 and 9.7, and with MariaDB 10.11, 11.4, 11.8 and 12.3. MariaDB uses the same connector, `mysql`.
+
+## New and changed rows
+
+The binary log is not read. Elver finds them with a cursor: a column that grows with every new or changed row, such as `updated_at`. Each run reads the rows above the highest value so far.
+
+```yaml part
+settings: { read: { cursor: updated_at }, write: merge }
+```
+
+- **For rows that never change,** a rising `id` with `write: append` is enough.
+- **An index on the column** makes each run faster.
+- **Deleted rows** are not noticed. Load everything now and then with `read: full` and `write: replace`.
+- [What a cursor cannot see](connectors.html#read-cursor)
 
 ## Connect
 

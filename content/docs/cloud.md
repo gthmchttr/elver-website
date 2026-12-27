@@ -2,10 +2,12 @@ title: Files in a cloud or on the web
 menu: Cloud and web files
 description: Read and write CSV, JSON and Parquet files in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.
 kind: docs
-lead: The connectors for CSV, JSON and Parquet read and write files in S3, Google Cloud Storage and Azure, and read files from the web. This is beta.
-about: S3, Google, Azure, R2, RustFS, MinIO, web addresses (beta)
+lead: The connectors for CSV, JSON and Parquet read and write files in S3, Google Cloud Storage and Azure, and read files from the web.
+about: S3, Google, Azure, R2, RustFS, MinIO, web addresses
 ---
-> **Beta** means that it is tested with servers that act like the clouds, and not in the clouds themselves: RustFS and MinIO for S3, Azurite for Azure, the local R2 of Cloudflare, and the test server of Google. Check what it loads. `elver plan` says so too.
+**RustFS and MinIO** are tested directly: all tests of the file connectors run on them.
+
+**Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses are beta.** They are tested with servers that act like them on a test machine: RustFS and MinIO for S3, Google's test server, Azurite for Azure, and Cloudflare's local R2. They are not tested in the clouds themselves yet, so check what a load brings.
 
 ## At a glance
 
@@ -19,67 +21,16 @@ storage:
   s3://acme-lake: { region: eu-central-1 }
 ```
 
-| Store | Address | Read | Write |
-|---|---|---|---|
-| Amazon S3 | `s3://bucket/folder` | Yes | Yes |
-| Google Cloud Storage | `gs://bucket/folder` | Yes | Yes |
-| Azure | `az://container/folder` | Yes | Yes |
-| Cloudflare R2, RustFS, MinIO | `s3://bucket/folder`, with an `endpoint` | Yes | Yes |
-| The web | `https://example.com/data.csv` | One file | No |
+| Store | Address | Read | Write | State |
+|---|---|---|---|---|
+| RustFS, MinIO | `s3://bucket/folder`, with an `endpoint` | Yes | Yes | Tested |
+| Amazon S3 | `s3://bucket/folder` | Yes | Yes | Beta |
+| Cloudflare R2 | `s3://bucket/folder`, with an `endpoint` | Yes | Yes | Beta |
+| Google Cloud Storage | `gs://bucket/folder` | Yes | Yes | Beta |
+| Azure | `az://container/folder` | Yes | Yes | Beta |
+| The web | `https://example.com/data.csv` | One file | No | Beta |
 
 Files, folders, patterns, compression and all other settings work as they do on this machine. So do `append`, `replace`, and `read: resume` for only new files.
-
-## Amazon S3
-
-```yaml part
-from: { csv: { path: s3://acme-lake/raw } }
-storage:
-  s3://acme-lake:
-    region: eu-central-1
-```
-
-- **Logins** are found where the AWS tools keep them: variables such as `AWS_ACCESS_KEY_ID`, and the role of a machine or container.
-- **`region`** can be left out. Elver then asks for it.
-- **A profile** needs the command line tool of AWS: `profile: reporting`.
-- **Another role:** `role: arn:aws:iam::123456789012:role/elver`
-
-## Google Cloud Storage
-
-```yaml part
-to: { parquet: { path: gs://acme-warehouse } }
-storage:
-  gs://acme-warehouse:
-    credentials: /etc/keys/elver.json
-```
-
-- **`credentials`** is the path of a file, not its content.
-- **Without it,** the file that `GOOGLE_APPLICATION_CREDENTIALS` names is used, or the identity of the machine.
-
-## Azure
-
-```yaml part
-from: { json: { path: az://sales/2026 } }
-storage:
-  az://sales:
-    account: acmesales
-    account_key: ${AZURE_KEY}
-```
-
-- **The container** comes first in the address: `az://container/folder`.
-- **Addresses of a data lake** work too: `abfss://container@account.dfs.core.windows.net/folder`.
-- **Other logins:** a `sas_token`, an application with `tenant_id`, `client_id` and `client_secret`, or the identity of the machine.
-
-## Cloudflare R2
-
-```yaml part
-to: { csv: { path: s3://exports } }
-storage:
-  s3://exports:
-    endpoint: https://<account>.r2.cloudflarestorage.com
-    region: auto
-    access_key_id: ${R2_KEY_ID}
-    secret_access_key: ${R2_SECRET}
-```
 
 ## RustFS
 
@@ -109,7 +60,59 @@ For RustFS and MinIO:
 - **Buckets need no name of their own** on the network. They are addressed as `http://rustfs.internal:9000/lake`.
 - **Set `region`** if the server was given one.
 
-## A file on the web
+## Amazon S3 (beta)
+
+```yaml part
+from: { csv: { path: s3://acme-lake/raw } }
+storage:
+  s3://acme-lake:
+    region: eu-central-1
+```
+
+- **Logins** are found where the AWS tools keep them: variables such as `AWS_ACCESS_KEY_ID`, and the role of a machine or container.
+- **`region`** can be left out. Elver then asks for it.
+- **A profile** needs the command line tool of AWS: `profile: reporting`.
+- **Another role:** `role: arn:aws:iam::123456789012:role/elver`
+
+## Google Cloud Storage (beta)
+
+```yaml part
+to: { parquet: { path: gs://acme-warehouse } }
+storage:
+  gs://acme-warehouse:
+    credentials: /etc/keys/elver.json
+```
+
+- **`credentials`** is the path of a file, not its content.
+- **Without it,** the file that `GOOGLE_APPLICATION_CREDENTIALS` names is used, or the identity of the machine.
+
+## Azure (beta)
+
+```yaml part
+from: { json: { path: az://sales/2026 } }
+storage:
+  az://sales:
+    account: acmesales
+    account_key: ${AZURE_KEY}
+```
+
+- **The container** comes first in the address: `az://container/folder`.
+- **Addresses of a data lake** work too: `abfss://container@account.dfs.core.windows.net/folder`.
+- **Other logins:** a `sas_token`, an application with `tenant_id`, `client_id` and `client_secret`, or the identity of the machine.
+
+## Cloudflare R2 (beta)
+
+```yaml part
+to: { csv: { path: s3://exports } }
+storage:
+  s3://exports:
+    endpoint: https://<account>.r2.cloudflarestorage.com
+    region: auto
+    access_key_id: ${R2_KEY_ID}
+    secret_access_key: ${R2_SECRET}
+```
+
+## A file on the web (beta)
 
 One file at an `https://` address can be read. Patterns and folders cannot.
 

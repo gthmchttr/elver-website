@@ -32,7 +32,7 @@ The variable exists in your shell, but not where Elver runs, or its name is miss
 
 ## A connector is not installed
 
-Each connector is a program of its own. [Install it](install.html), and put it in the same directory as `elver`.
+Each connector is a program of its own. Install it with `elver install`, or [build it](install.html#build-from-source) and put it in the same directory as `elver`.
 
 @failure connector
 
@@ -64,6 +64,12 @@ Files have no keys, so a row cannot be found and changed. Use `replace`, or `app
 SQLite and DuckDB keep no record of what changed, and the log of MySQL is not read. [Use a cursor](connectors.html#read-cursor) instead.
 
 @failure resume
+
+## The condition in where is wrong
+
+The database checks it before anything moves, and says what it does not know. Write the condition in the SQL of the source, with its names of columns.
+
+@failure where
 
 ## A value does not fit its type
 

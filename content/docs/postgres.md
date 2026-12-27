@@ -51,7 +51,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON orders TO loader;
 
 ## Follow changes
 
-With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Prepare the server once:
+Elver reads them from the write-ahead log of Postgres, through logical replication with the plugin `pgoutput`, which is part of Postgres. With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Prepare the server once:
 
 ```sql title="As an administrator"
 ALTER SYSTEM SET wal_level = logical;  -- then restart
@@ -68,6 +68,7 @@ from:
     publication: for_elver
 ```
 
+- **Without these settings,** use a [cursor](connectors.html#read-cursor). It finds new and changed rows, but not deleted ones.
 - **Managed services** have a setting for `wal_level`. On Amazon RDS, grant the role `rds_replication` instead of `REPLICATION`.
 - **Each table needs a primary key,** or another replica identity that identifies rows.
 - **Two free places** in `max_replication_slots` and in `max_wal_senders` are needed for the first run, and one after it.

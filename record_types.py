@@ -29,6 +29,15 @@ DB = {
         ("JSON", "'{\"a\": 1}'"), ("INTEGER[]", "[1, 2]"), ("STRUCT(a INTEGER)", "{'a': 1}"),
         ("INTERVAL", "'1 day 2 hours'"),
     ],
+    "mysql": [
+        ("tinyint(1)", "1"), ("tinyint", "7"), ("smallint", "7"), ("int", "42"), ("int unsigned", "42"),
+        ("bigint", "9007199254740993"), ("bigint unsigned", "42"), ("float", "1.5"), ("double", "0.1"),
+        ("decimal(12,2)", "2.50"), ("decimal(60,3)", "123.456"), ("varchar(20)", "'Ann'"), ("text", "'Ann'"),
+        ("enum('happy','sad')", "'happy'"), ("set('a','b')", "'a,b'"), ("varbinary(20)", "x'00ff'"),
+        ("blob", "x'00ff'"), ("date", "'2026-01-31'"), ("time", "'10:30:00'"),
+        ("datetime", "'2026-01-31 10:30:00'"), ("timestamp", "'2026-01-31 10:30:00'"), ("year", "2026"),
+        ("json", "'{\"a\": 1}'"), ("point", "point(1, 2)"),
+    ],
     "parquet": [
         ("boolean", "true"), ("int8", "7::tinyint"), ("int32", "42::integer"), ("int64", "9007199254740993"),
         ("uint64", "42::ubigint"), ("float", "1.5::float"), ("double", "0.1::double"),
@@ -96,7 +105,7 @@ def parquet_types(path):
     return out
 
 
-def record(place, psql):
+def record(place, psql, mysql):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in DB:
@@ -107,7 +116,9 @@ def record(place, psql):
             made = ", ".join(f"{v} as c{i}" for i, (_, v) in enumerate(types))
             duckdb.connect().execute(f"copy (select {made}) to '{place.dir}/types.parquet' (format parquet)")
         elif source == "postgres":
-            psql("create type mood as enum ('happy', 'sad');" + made, place.dbs[0])
+            psql("create type mood as enum ('happy', 'sad');" + made, place.dbs[0][1])
+        elif source == "mysql":
+            mysql(made, place.dbs[0][1])
         else:
             name = {"sqlite": "app.db", "duckdb": "shop.duckdb"}[source]
             db = (sqlite3 if source == "sqlite" else duckdb).connect(str(place.dir / name))
@@ -135,7 +146,7 @@ def record(place, psql):
         types = {f"c{i}": t for i, (_, t) in enumerate(FILE) if t}
         settings = f"{{ path: types.{source}, types: {json.dumps(types)} }}"
         shown = [(v if source == "csv" or v in BARE else json.dumps(v), t or "") for v, t in FILE]
-    target = scenarios.TO[to] if (source, to) != ("postgres", "postgres") else "{ url: ${TARGET_URL} }"
+    target = scenarios.TO[to] if source != to or source not in scenarios.SERVERS else "{ url: ${TARGET_URL} }"
     if to in scenarios.FILES:
         target = f'{{ path: "{{stream}}-out.{to}" }}'
     (place.dir / "types.yaml").write_text(
@@ -151,7 +162,11 @@ def record(place, psql):
         result = parquet_types(place.dir / "types-out.parquet")
     elif to == "postgres":
         result = psql("select format_type(atttypid, atttypmod) from pg_attribute where attrelid = "
-                      "'types'::regclass and attnum > 0 order by attnum", place.dbs[-1]).split("\n")
+                      "'types'::regclass and attnum > 0 order by attnum", place.dbs[-1][1]).split("\n")
+    elif to == "mysql":
+        result = mysql("select column_type from information_schema.columns where table_schema = database() "
+                       "and table_name = 'types' and column_name <> '_elver_row' order by ordinal_position",
+                       place.dbs[-1][1]).split("\n")
     elif to == "sqlite":
         db = sqlite3.connect(place.dir / "copy.db")
         result = [r[2] for r in db.execute("pragma table_info(types)")]

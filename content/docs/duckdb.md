@@ -10,6 +10,18 @@ about: locks, memory, types
 
 @support duckdb
 
+## New and changed rows
+
+DuckDB keeps no log of changes. Elver finds them with a cursor: a column that grows with every new or changed row, such as `updated_at`. Each run reads the rows above the highest value so far.
+
+```yaml part
+settings: { read: { cursor: updated_at }, write: merge, key: id }
+```
+
+- **For rows that never change,** a rising `id` with `write: append` is enough.
+- **Deleted rows** are not noticed. Load everything now and then with `read: full` and `write: replace`.
+- [What a cursor cannot see](connectors.html#read-cursor)
+
 ## One program per file
 
 DuckDB lets one program write a file, or several read it.

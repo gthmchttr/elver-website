@@ -1,7 +1,7 @@
 title: Commands
 description: Every elver command with its options, output and exit codes.
 kind: docs
-lead: Eight commands. Each explains itself with `--help`.
+lead: Ten commands. Each explains itself with `--help`.
 about: options, output, exit codes
 ---
 ## At a glance
@@ -9,6 +9,8 @@ about: options, output, exit codes
 | Command | What it does | Options |
 |---|---|---|
 | `elver connectors [name]` | Lists the installed connectors, or shows one in detail | `--json` |
+| `elver install <connector>` | Installs connectors, or other versions of them | `--dir` |
+| `elver upgrade [connector]` | Brings Elver and the installed connectors up to date, or only the ones you name | |
 | `elver init [file]` | Writes a commented file to start from. Never overwrites one | `--from`, `--to` |
 | `elver check <file>` | Reads the file and reaches both ends | `--json` |
 | `elver preview <file> [stream]` | Shows a few rows of the source | `--rows` |
@@ -32,6 +34,22 @@ Shows what each installed connector can read and write. Add a name to see its li
 @output connectors
 
 A connector is a program called `elver-connector-<name>`. Elver looks for it next to itself, then in the directory that `ELVER_CONNECTORS` names, then in your `PATH`.
+
+## install and upgrade
+
+Get connectors, and newer versions, from the [releases](https://github.com/gthmchttr/elver/releases).
+
+```sh title="In your shell"
+elver install postgres duckdb     # the newest versions that work with this Elver
+elver install postgres@0.1.0      # a certain one, for example to go back
+elver upgrade                     # Elver and every installed connector
+elver upgrade postgres            # only this connector
+```
+
+- **Connectors go next to `elver`,** or where the one they replace is. `--dir` names another directory.
+- **Each download** is compared with the checksums of the release and started once, before it takes its place. If anything goes wrong, nothing is changed.
+- **Connectors you built yourself** are left alone, if there is no release of that name.
+- **`HTTPS_PROXY`** is respected.
 
 ## check
 

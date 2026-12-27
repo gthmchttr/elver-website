@@ -227,12 +227,14 @@ Reads the files of a bucket instead of a folder on this machine. Nothing else in
 @when from=databases to=files
 Writes to a bucket instead of a folder on this machine. Nothing else in the file changes.
 
-- **Beta:** tested with servers that act like the clouds, and not in the clouds themselves.
+- **Beta** means that Amazon S3 is tested with servers that act like it, and not in the cloud itself. [What is tested](cloud.html).
 - **Logins** are found where the AWS tools keep them, such as `AWS_ACCESS_KEY_ID`.
-- **Google Cloud Storage** has addresses with `gs://`, and **Azure** with `az://`. Cloudflare R2, RustFS and MinIO use `s3://` and an `endpoint`.
+- **The runs shown here** went to a RustFS server on a test machine.
+- **RustFS and MinIO** use `s3://` too, and an `endpoint`. They are not beta.
+- **Other clouds, as beta:** Google Cloud Storage has addresses with `gs://`, Azure with `az://`, and Cloudflare R2 with `s3://` and an `endpoint`.
 
 @when from=files
-- **From the web:** an `https://` address of one file can be read too.
+- **From the web, as beta:** one file at an `https://` address can be read too.
 
 @when to=files
 - **Other programs see the new files one after another,** usually within seconds, if there are several.

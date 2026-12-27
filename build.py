@@ -354,7 +354,7 @@ def options(which, source, to):
         add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
             page + "name")
         if source in scenarios.FILES or to in scenarios.FILES:
-            add("storage", "Logins and servers for files in a cloud or on the web (beta). It stands at the top of the file.",
+            add("storage", "Logins and servers for files in a cloud or on the web. It stands at the top of the file.",
                 "found where the tools of each cloud keep them", "storage: { s3://acme-lake: { region: eu-central-1 } }",
                 "cloud.html#settings")
     else:
@@ -386,6 +386,8 @@ def guide(source, to):
             shown += code('sql title="On both sides"', scenarios.COMPARE)
         run = runs[n]
         parts = f"<p>The first run</p>{terminal(run['run'])}"
+        if "files" in run:
+            parts += f"<p>What is in the folder of <code>orders</code></p>{terminal(run['files'])}"
         if "again" in run:
             parts += f"<p>{NEXT[n]}</p>{terminal(run['again'])}"
         if "errors" in run:

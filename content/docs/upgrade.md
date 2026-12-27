@@ -1,12 +1,26 @@
 title: Upgrade and uninstall
 description: Move to a newer version of Elver, or remove it with everything it left behind.
 kind: docs
-lead: Replace the programs to upgrade. To uninstall, delete them, and what your pipelines left behind.
+lead: `elver upgrade` brings everything up to date. To uninstall, delete the programs, and what your pipelines left behind.
 about: move to a newer version, or remove everything
 ---
 ## Upgrade
 
-Get the new source, build it, and copy the programs over the old ones, as in [Install](install.html).
+```sh title="In your shell"
+elver upgrade              # Elver and every installed connector
+elver upgrade postgres     # only this connector
+```
+
+- **Everything is downloaded and checked first.** If anything goes wrong, nothing is changed.
+- **Elver only moves to a version that every installed connector works with,** and says which connector holds a newer one back.
+- **Let running pipelines finish first.**
+- **Run `elver plan`** on each pipeline before its first run. It shows what the new version would do, and moves nothing.
+
+`elver --version` and `elver connectors` show what is installed. To go back to an earlier version of a connector, name it: `elver install postgres@0.1.0`.
+
+### If you built it from source
+
+Get the new source, build it, and copy the programs over the old ones, as in [Install](install.html#build-from-source).
 
 ```sh title="In the directory elver"
 git pull
@@ -16,20 +30,33 @@ for c in csv json parquet duckdb mysql postgres sqlite; do
 done
 ```
 
-- **Let running pipelines finish first.**
-- **Upgrade the command and the connectors together.**
-- **Run `elver plan`** on each pipeline before its first run. It shows what the new version would do, and moves nothing.
+### If you use containers
 
-`elver --version` and `elver connectors` show what is installed.
+Build your image again with the newer tags. A tag such as `0.1` always means the newest `0.1` version.
+
+```sh title="In the folder with the Dockerfile"
+docker build --pull -t my-elver .
+```
 
 ## Remove the programs
 
+One connector:
+
 ```sh title="In your shell"
-rm ~/.local/bin/elver ~/.local/bin/elver-connector-*
-rm -rf "${CARGO_HOME:-$HOME/.cargo}/elver-duckdb"
+rm ~/.local/bin/elver-connector-postgres
 ```
 
-The second line removes the DuckDB library that the build downloaded.
+All of them, and Elver:
+
+```sh title="In your shell"
+rm ~/.local/bin/elver ~/.local/bin/elver-connector-*
+```
+
+If you built the DuckDB connector from source, this removes the library that the build downloaded:
+
+```sh title="In your shell"
+rm -rf "${CARGO_HOME:-$HOME/.cargo}/elver-duckdb"
+```
 
 ## Remove what pipelines left
 

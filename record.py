@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Runs every pipeline of the docs and records what the command prints, in content/recorded.
 
-    PATH=<programs>:$PATH ELVER_RECORD_POSTGRES=postgres://... record.py [source ...]
+    PATH=<programs>:$PATH ELVER_RECORD_POSTGRES=postgres://... ELVER_RECORD_MYSQL=mysql://... \\
+        ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
-Needs Python's duckdb package and `docker exec` or `psql` for Postgres: ELVER_RECORD_PSQL is the
-command that runs psql as a superuser. Each result is compared with the rows that must be there.
+Needs Python's packages duckdb and botocore, and the programs psql and mysql: ELVER_RECORD_PSQL and
+ELVER_RECORD_MYSQL_CLI are the commands that run them as an administrator, for example through
+`docker exec`. S3 is a server on this machine, such as RustFS. Each result is compared with the rows
+that must be there.
 """
 
 import csv
@@ -23,11 +26,14 @@ import subprocess
 import sys
 import tempfile
 import termios
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import botocore.session
 import duckdb
 
 import record_failures
+import record_output
 import record_types
 import scenarios
 import settings
@@ -36,12 +42,17 @@ HERE = pathlib.Path(__file__).parent
 OUT = HERE / "content/recorded"
 SERVER = os.environ["ELVER_RECORD_POSTGRES"]
 PSQL = shlex.split(os.environ.get("ELVER_RECORD_PSQL", f"psql {SERVER}/postgres"))
+MYSQL = os.environ["ELVER_RECORD_MYSQL"]
+MYSQL_CLI = shlex.split(os.environ.get("ELVER_RECORD_MYSQL_CLI", "mysql"))
+S3, S3_KEYS = os.environ["ELVER_RECORD_S3"], os.environ["ELVER_RECORD_S3_KEYS"].split(":")
+BUCKET, BUCKET_IN_USE = "acme-lake", threading.Lock()
+ADDRESS = {"postgres": SERVER, "mysql": MYSQL}
 START = datetime.datetime(2026, 1, 1)
 CUSTOMERS, ORDERS, INVOICES = 1000, 5000, 300
 
 
-def at(minutes):
-    return (START + datetime.timedelta(minutes=minutes)).isoformat(" ") + "+00:00"
+def at(hours):
+    return (START + datetime.timedelta(hours=hours)).isoformat(" ") + "+00:00"
 
 
 def orders(first, last):
@@ -69,6 +80,27 @@ def psql(sql, database="postgres"):
     if done.returncode:
         raise RuntimeError(done.stderr)
     return done.stdout.strip()
+
+
+def mysql(sql, database=""):
+    """Rows as text, with tabs between the columns. Dates may be zero."""
+    done = subprocess.run([*MYSQL_CLI, "-NB", "--init-command=set sql_mode=''", *filter(None, [database])],
+                          input=sql, text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stderr)
+    return done.stdout.strip("\n")
+
+
+def bucket():
+    """The bucket that the examples name, empty, on the server of this machine."""
+    s3 = botocore.session.get_session().create_client(
+        "s3", endpoint_url=S3, region_name="eu-central-1", aws_access_key_id=S3_KEYS[0],
+        aws_secret_access_key=S3_KEYS[1])
+    if BUCKET not in [b["Name"] for b in s3.list_buckets()["Buckets"]]:
+        s3.create_bucket(Bucket=BUCKET, CreateBucketConfiguration={"LocationConstraint": "eu-central-1"})
+    for found in s3.list_objects_v2(Bucket=BUCKET).get("Contents", []):
+        s3.delete_object(Bucket=BUCKET, Key=found["Key"])
+    return s3
 
 
 def values(rows):
@@ -121,19 +153,37 @@ class Place:
         self.dbs = []
         self.env = {**os.environ, "TERM": "xterm-256color"}
         self.env.pop("NO_COLOR", None)
+        # Nothing here may reach a cloud, or use a login of this machine.
+        for variable in list(self.env):
+            if variable.startswith(("AWS_", "AZURE_", "GOOGLE_")):
+                del self.env[variable]
+        nowhere = "http://127.0.0.1:9"
+        self.env.update(HTTPS_PROXY=nowhere, https_proxy=nowhere, HTTP_PROXY=nowhere, http_proxy=nowhere,
+                        NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
         tag = f"rec_{source}_{to}_{name}"
-        if source == "postgres":
-            self.env["PG_URL"] = self.database(tag, "rec_template")
-        if to == "postgres":
-            url = self.database(tag + "_to", "template1")
-            self.env["TARGET_URL" if source == "postgres" else "PG_URL"] = url
+        known = list(scenarios.addresses(source, to)) if source else []
+        for connector, called, full in [(source, tag, True), (to, tag + "_to", False)]:
+            if connector in scenarios.SERVERS:
+                self.env[known[len(self.dbs)]] = self.database(connector, called, full)
+        self.s3 = None
+        if name == "cloud":
+            BUCKET_IN_USE.acquire()
+            self.s3 = bucket()
+            self.env.update(AWS_ENDPOINT_URL=S3, AWS_ACCESS_KEY_ID=S3_KEYS[0], AWS_SECRET_ACCESS_KEY=S3_KEYS[1])
         self.fill()
 
-    def database(self, name, template):
-        psql(f"drop database if exists {name} with (force)")
-        psql(f"create database {name} template {template}")
-        self.dbs.append(name)
-        return f"{SERVER}/{name}"
+    def database(self, connector, name, full):
+        """A new database, with the tables of the examples if it is `full`."""
+        self.dbs.append((connector, name))
+        if connector == "postgres":
+            psql(f"drop database if exists {name} with (force)")
+            psql(f"create database {name} template {'rec_template' if full else 'template1'}")
+        else:
+            mysql(f"drop database if exists {name}; create database {name};")
+            for table in ("customers", "orders") if full else ():
+                mysql(f"create table {name}.{table} like rec_template.{table};"
+                      f"insert into {name}.{table} select * from rec_template.{table}")
+        return f"{ADDRESS[connector]}/{name}"
 
     def fill(self):
         kind, d = self.source, self.dir
@@ -143,6 +193,12 @@ class Place:
                        [(1, "2026-01-03", "10.50"), (2, "2026-01-09", "7.25"), (3, "2026-01-21", "3.00")])
             write_file(d / f"sales/2026-02.{kind}", sale,
                        [(4, "2026-02-02", "12.00"), (5, "2026-02-17", "8.80")])
+        elif self.name == "values":
+            visit = ("id", "day", "amount")
+            write_file(d / f"data/visits/country=IN/2026-01.{kind}", visit,
+                       [(1, "2026-01-03", "10.50"), (2, "2026-01-09", "7.25"), (3, "2026-01-21", "3.00")])
+            write_file(d / f"data/visits/country=NL/2026-01.{kind}", visit,
+                       [(4, "2026-01-02", "12.00"), (5, "2026-01-17", "8.80")])
         elif kind in scenarios.FILES:
             rows = orders(1, ORDERS)
             if self.name in ("skip", "save"):
@@ -164,17 +220,37 @@ class Place:
             db.execute("insert into customers values " + values(customers()))
             db.close()
         if self.name == "save" and kind not in scenarios.FILES:
-            wrong = "total = 'n/a'" if kind == "sqlite" else "updated_at = 'infinity'"
+            wrong = {"sqlite": "total = 'n/a'", "mysql": "updated_at = '0000-00-00'"}.get(kind, "updated_at = 'infinity'")
             self.sql("from", f"update orders set {wrong} where id = 4000")
+        self.upload()
+
+    def upload(self):
+        """Files of the source to the bucket, if they belong there."""
+        if self.s3 and self.source in scenarios.FILES:
+            for path in (self.dir / "data").rglob("*.*"):
+                key = "raw/" + str(path.relative_to(self.dir / "data"))
+                self.s3.put_object(Bucket=BUCKET, Key=key, Body=path.read_bytes())
+
+    def download(self):
+        """What a load wrote to the bucket, as files in `out`."""
+        shutil.rmtree(self.dir / "out", ignore_errors=True)
+        for found in self.s3.list_objects_v2(Bucket=BUCKET, Prefix="shop/").get("Contents", []):
+            if "/.elver/" not in found["Key"]:
+                path = self.dir / "out" / found["Key"].removeprefix("shop/")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(self.s3.get_object(Bucket=BUCKET, Key=found["Key"])["Body"].read())
 
     def change(self):
         kind, d = self.source, self.dir
         if self.name == "one":
             write_file(d / f"sales/2026-03.{kind}", ("id", "day", "amount"), [(6, "2026-03-05", "20.00")])
+        elif self.name == "values":
+            write_file(d / f"data/visits/country=DE/2026-02.{kind}", ("id", "day", "amount"), [(6, "2026-02-05", "20.00")])
         elif kind in scenarios.FILES:
             write_file(d / f"data/orders/2026-02.{kind}", ORDER, [ADDED, CHANGED])
-        elif kind == "postgres":
-            psql(";".join(CHANGE), self.dbs[0])
+            self.upload()
+        elif kind in scenarios.SERVERS:
+            (psql if kind == "postgres" else mysql)(";".join(CHANGE), self.dbs[0][1])
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             for sql in CHANGE:
@@ -189,17 +265,19 @@ class Place:
 
     def count(self, table):
         if self.to in scenarios.FILES:
+            if self.s3:
+                self.download()
             if self.to == "parquet":
                 return duckdb.connect().execute(
-                    f"select count(*) from read_parquet('{self.dir}/out/{table}/*.parquet')").fetchone()[0]
+                    f"select count(*) from read_parquet('{self.dir}/out/{table}/**/*.parquet')").fetchone()[0]
             total = 0
-            for path in (self.dir / "out" / table).glob("*.*"):
+            for path in filter(pathlib.Path.is_file, (self.dir / "out" / table).rglob("*.*")):
                 with open(path, newline="") as f:
                     total += sum(1 for _ in csv.reader(f)) - 1 if self.to == "csv" else sum(1 for _ in f)
             return total
         sql = f"select count(*) from {table}"
-        if self.to == "postgres":
-            return int(psql(sql, self.dbs[-1]))
+        if self.to in scenarios.SERVERS:
+            return int((psql if self.to == "postgres" else mysql)(sql, self.dbs[-1][1]))
         if self.to == "sqlite":
             db = sqlite3.connect(self.dir / "copy.db")
         else:
@@ -212,8 +290,11 @@ class Place:
         """Runs SQL in the source or the destination, and returns the last row."""
         kind = self.source if side == "from" else self.to
         if kind == "postgres":
-            found = psql(text, self.dbs[0 if side == "from" else -1])
+            found = psql(text, self.dbs[0 if side == "from" else -1][1])
             return found.split("|") if found else None
+        if kind == "mysql":
+            found = mysql(text, self.dbs[0 if side == "from" else -1][1])
+            return found.split("\t") if found else None
         name = dict(sqlite="app.db", duckdb="shop.duckdb") if side == "from" else dict(sqlite="copy.db", duckdb="warehouse.duckdb")
         db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
         row = None
@@ -233,7 +314,12 @@ class Place:
             raise RuntimeError(f"moved {a}, found {b}")
 
     def close(self):
-        for name in self.dbs:
+        if self.s3:
+            BUCKET_IN_USE.release()
+        for connector, name in self.dbs:
+            if connector == "mysql":
+                mysql(f"drop database {name}" + ("; drop database if exists billing" if self.name == "whole" else ""))
+                continue
             psql("select pg_drop_replication_slot(slot_name) from pg_replication_slots "
                  f"where database = '{name}' and not active")
             psql(f"drop database {name} with (force)")
@@ -270,6 +356,8 @@ def expected(name):
         "follow": ("orders", ORDERS, ORDERS - 9), "history": ("orders", ORDERS, ORDERS + 12),
         "files": ("orders", ORDERS, ORDERS + 2), "update": ("orders", ORDERS, ORDERS + 1),
         "one": ("sales", 5, 6), "columns": ("customer_names", CUSTOMERS, CUSTOMERS),
+        "rows": ("orders", ORDERS - 909, ORDERS - 909), "folders": ("orders", ORDERS, ORDERS - 9),
+        "split": ("orders", ORDERS, ORDERS - 9), "cloud": ("orders", ORDERS, ORDERS - 9), "values": ("visits", 5, 6),
         "skip": ("orders", ORDERS - 1, ORDERS + 1), "save": ("orders", ORDERS - 1, ORDERS - 10),
     }[name]
 
@@ -280,9 +368,12 @@ def record(base, name, source, to):
     try:
         (place.dir / file).write_text(text + "\n")
         out = {"check": place.show(f"elver check {file}")}
-        if source == "postgres":
-            wrong = {"PG_URL": place.env["PG_URL"].replace("secret", "wrong")}
+        if source in scenarios.SERVERS:
+            variable = scenarios.SERVERS[source][0]
+            wrong = {variable: place.env[variable].replace(":secret@", ":wrong@")}
             out["bad"] = place.show(f"elver check {file}", wrong, (1, 2))
+        elif name == "cloud" and source in scenarios.FILES:
+            out["bad"] = place.show(f"elver check {file}", {"AWS_SECRET_ACCESS_KEY": "wrong"}, (1, 2))
         else:
             path = re.search(r'path: "?([\w.]+)', text)[1]
             os.rename(place.dir / path, place.dir / "away")
@@ -292,14 +383,15 @@ def record(base, name, source, to):
         out["plan"] = place.show(f"elver plan {file}")
         out["run"] = place.show(f"elver run {file}")
         table, first, second = expected(name)
-        if name == "whole" and (source, to) not in [("postgres", "sqlite")]:
-            schema = {"postgres": "public.", "duckdb": "main."}.get(source, "")
-            table = ("" if to == "sqlite" else schema) + table
-        if source in scenarios.FILES and name in ("all", "large"):
+        if name == "whole" and to in scenarios.FILES:
+            table = {"postgres": "public.", "duckdb": "main."}.get(source, "") + table
+        if source in scenarios.FILES and name in ("all", "folders", "split", "cloud"):
             second = ORDERS + 2
         if source in scenarios.FILES and name == "save":
             second = ORDERS + 1
         found = [place.count(table)]
+        if name in ("folders", "split"):
+            out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
         if name == "save":
             out["errors"] = place.show(f"elver errors {file} orders")
             if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source != "parquet":
@@ -397,7 +489,7 @@ def write(name, found):
 
 
 def main():
-    wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures"]
+    wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures", "output"]
     OUT.mkdir(parents=True, exist_ok=True)
     if "settings" in wanted:
         check_settings()
@@ -418,9 +510,15 @@ def main():
         insert into customers values {values(customers())};
         """, "rec_template")
     psql("vacuum analyze", "rec_template")
+    mysql("drop database if exists rec_template; create database rec_template;")
+    mysql(TABLES.format(text="varchar(200)", time="timestamp") + f"""
+        insert into orders values {values(orders(1, ORDERS))};
+        insert into customers values {values(customers())};
+        analyze table orders, customers;
+        """, "rec_template")
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql))
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql))
                     for s, t in scenarios.pairs()}
             write("types", {key: run.result() for key, run in runs.items()})
         if "failures" in wanted:
@@ -428,6 +526,9 @@ def main():
                                    f"/tmp/loads-{n}")
                     for n, s, t, make in record_failures.failures(psql)}
             write("failures", {key: run.result() for key, run in runs.items()})
+    if "output" in wanted:
+        with tempfile.TemporaryDirectory() as base:
+            record_output.record(base, Place, write_file)
     jobs = [(n, s, t) for s, t in scenarios.pairs() if s in wanted for n in scenarios.scenarios(s, t)]
     found, failed = {}, 0
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
@@ -439,6 +540,7 @@ def main():
                 failed += 1
                 print("##", *job, "\n" + str(e))
     psql("drop database rec_template with (force)")
+    mysql("drop database rec_template")
     for (source, to), all in found.items():
         (OUT / f"{source}-{to}.json").write_text(json.dumps(all, indent=1, ensure_ascii=False) + "\n")
     print(len(jobs), "runs,", failed, "failed")

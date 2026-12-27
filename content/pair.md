@@ -179,10 +179,10 @@ What each type becomes on this route. Values are never rounded or cut.
 - [{{to}}](to.html) as a destination, in detail
 
 @when from=files
-- [Files in a cloud or on the web](cloud.html) (beta)
+- [Files in a cloud or on the web](cloud.html)
 
 @when from=databases to=files
-- [Files in a cloud](cloud.html) (beta)
+- [Files in a cloud](cloud.html)
 
 - [Bad rows](bad-rows.html): allow, save and correct them
 - [Run it on a schedule](schedule.html)

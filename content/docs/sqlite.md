@@ -10,6 +10,19 @@ about: locks, types, triggers
 
 @support sqlite
 
+## New and changed rows
+
+SQLite keeps no log of changes that a program could read. Elver finds them with a cursor: a column that grows with every new or changed row, such as `updated_at`. Each run reads the rows above the highest value so far.
+
+```yaml part
+settings: { read: { cursor: updated_at }, write: merge }
+```
+
+- **For rows that never change,** a rising `id` with `write: append` is enough.
+- **An index on the column** makes each run faster.
+- **Deleted rows** are not noticed. Load everything now and then with `read: full` and `write: replace`.
+- [What a cursor cannot see](connectors.html#read-cursor)
+
 ## Locks and other programs
 
 | | With a write-ahead log | Without one |

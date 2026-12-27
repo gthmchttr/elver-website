@@ -44,7 +44,7 @@ def failures(psql):
             f.write("5001,1,9.99,2026-01-05 00:00:00+00:00\n")
 
     def no_key(place):
-        psql("create table events(id bigint, note text)", place.dbs[0])
+        psql("create table events(id bigint, note text)", place.dbs[0][1])
         (place.dir / "orders.yaml").write_text(PG + TO + "streams: [events]\nsettings: { read: resume, write: merge }\n")
         return place.show("elver plan orders.yaml", codes=(1, 2))
 
@@ -70,7 +70,7 @@ def failures(psql):
         psql("create table customers(id bigint primary key, name text, email text, updated_at timestamptz);"
              "insert into customers values(1, 'Ann', 'ann@example.com', now());"
              "create table visits(customer_id bigint references customers);"
-             "insert into visits values(1)", place.dbs[-1])
+             "insert into visits values(1)", place.dbs[-1][1])
         (place.dir / "orders.yaml").write_text(
             "from: { csv: { path: data } }\nto: { postgres: { url: ${PG_URL} } }\nstreams: [customers]\n")
         return place.show("elver run orders.yaml", codes=(1, 2))
@@ -110,10 +110,12 @@ def failures(psql):
         ("changed-file", "csv", "duckdb",
          twice(changed_file, CSV + TO + "streams: [orders]\nsettings: { read: resume, write: append }\n")),
         ("no-key", "postgres", "duckdb", no_key),
-        ("truncate", "postgres", "duckdb", twice(lambda p: psql("truncate orders", p.dbs[0]), following)),
+        ("truncate", "postgres", "duckdb", twice(lambda p: psql("truncate orders", p.dbs[0][1]), following)),
         ("in-use", "csv", "duckdb", in_use),
         ("referenced", "csv", "postgres", referenced),
         ("bad-value", "csv", "duckdb", bad_value),
         ("semicolons", "csv", "duckdb", semicolons),
         ("renamed", "sqlite", "duckdb", renamed),
+        simple("where", "sqlite", LITE + TO + "streams:\n  - orders:\n      from: { where: \"state = 'paid'\" }\n",
+               "elver check orders.yaml"),
     ]

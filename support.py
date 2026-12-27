@@ -46,7 +46,7 @@ READ = [
     ("Folders named after values", "partitions", "#read-partitions",
      each(FILES, "yes", "", "A folder like `country=IN` gives a column `country`")),
     ("Files in a cloud or on the web", "storage", "cloud.html", {
-        c: ("yes", "beta", "S3, Google Cloud Storage, Azure and web addresses. This is beta") for c in FILES}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses") for c in FILES}),
 ]
 WRITE = [
     ("Add rows", "write: append", MODES + "write-append", {
@@ -84,7 +84,7 @@ WRITE = [
     ("Files of a limited size", "max_file_size", "#write-max-file-size",
      each(FILES, "yes", "", "Begins a new file after a size or a number of rows")),
     ("Files in a cloud", "storage", "cloud.html", {
-        c: ("yes", "beta", "S3, Google Cloud Storage and Azure. This is beta") for c in FILES}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2") for c in FILES}),
     ("Continue a large load after a failure", "profile: large", FILE + "profile",
      each(NAMES, "yes", "", "Goes on after the last part that was saved")),
 ]

@@ -112,9 +112,9 @@ This writes files such as `out/public/orders/country=IN/day_month=2026-01/public
 - **On most Macs,** `country=IN` and `country=in` are the same folder. A load with both is refused there.
 - **`max_file_rows`** is exact. Files come out close to `max_file_size`. Whichever is reached first begins a new file.
 
-## In a cloud or on the web (beta)
+## In a cloud or on the web
 
-`path` can also be an address such as `s3://acme-lake/orders`, `gs://acme-raw` or `az://sales`, to read and to write. One file at an `https://` address can be read. [Stores, logins and limits](cloud.html).
+`path` can also be an address such as `s3://acme-lake/orders`, to read and to write. RustFS and MinIO work, and as beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2, and one file at an `https://` address to read. [Stores, logins and limits](cloud.html).
 
 ## Speed
 

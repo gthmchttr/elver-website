@@ -10,6 +10,21 @@ about: full, cursor, resume, append, replace, merge
 
 `elver connectors` shows this for the versions you have installed, and `elver connectors sqlite` says why something is not possible.
 
+## How new and changed rows are found
+
+| Source | From what | New rows | Changed rows | Deleted rows |
+|---|---|---|---|---|
+| Postgres, `read: resume` | Its write-ahead log, by logical replication | Yes | Yes | Yes |
+| Postgres, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
+| MySQL, MariaDB, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| CSV, JSON, Parquet, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
+| Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
+
+- **Reading the log** is change data capture. It does not search the tables after the first copy, sees every change, and needs [a few settings in Postgres](postgres.html#follow-changes).
+- **MySQL and MariaDB** have a log too, the binary log. Elver does not read it.
+- **SQLite and DuckDB** keep no log of changes that a program could read.
+- **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
+
 ## Which to use
 
 | Your data | Read and write |
