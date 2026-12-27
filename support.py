@@ -2,9 +2,11 @@
 
 import html
 
-NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite"}
-FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "postgres", "sqlite")
+NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "mysql": "MySQL", "parquet": "Parquet",
+         "postgres": "Postgres", "sqlite": "SQLite"}
+FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "mysql", "postgres", "sqlite")
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
+NOTHING = '<span class="none">Not for tables</span>'
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
 
 
@@ -20,12 +22,17 @@ READ = [
     ("Continue from the last run", "read: resume", MODES + "read-resume", {
         **each(FILES, "yes", "new files", "Loads the files that are new since the last run"),
         "postgres": ("yes", "every change", "Every insert, update and delete since the last run"),
+        "mysql": ("no", "", "Changes are not read from the binary log. Use a cursor"),
         "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
         "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
     }),
     ("Notice deleted rows", "", "", {
         **each(NAMES, "no", "", "Use `read: full` with `write: replace` to drop them"),
         "postgres": ("yes", "with resume", "With `read: resume`"),
+    }),
+    ("Load only some rows", "where", FILE + "from-and-to", {
+        **each(FILES, "no", "", "Every row of a file is loaded"),
+        **each(TABLES, "yes", "", "Rows for which a condition in SQL is true"),
     }),
     ("Several tables from the same moment", "together", FILE + "together",
      each(NAMES, "yes", "", "No table is newer than another")),
@@ -34,7 +41,12 @@ READ = [
         "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
         "parquet": ("yes", "", "Row groups are read at the same time"),
         **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
+        "mysql": ("part", "with a key", "Tables whose primary key starts with a number or text, yes. Others are read by one lane"),
     }),
+    ("Folders named after values", "partitions", "#read-partitions",
+     each(FILES, "yes", "", "A folder like `country=IN` gives a column `country`")),
+    ("Files in a cloud or on the web", "storage", "cloud.html", {
+        c: ("yes", "beta", "S3, Google Cloud Storage, Azure and web addresses. This is beta") for c in FILES}),
 ]
 WRITE = [
     ("Add rows", "write: append", MODES + "write-append", {
@@ -67,6 +79,12 @@ WRITE = [
         **each(FILES, "yes", "", "Written just before the good rows"),
         **each(TABLES, "yes", "", "In the same commit as the good rows"),
     }),
+    ("A folder for each value", "partition_by", "#write-partition-by",
+     each(FILES, "yes", "", "Such as `country=IN`, or one for each day or month")),
+    ("Files of a limited size", "max_file_size", "#write-max-file-size",
+     each(FILES, "yes", "", "Begins a new file after a size or a number of rows")),
+    ("Files in a cloud", "storage", "cloud.html", {
+        c: ("yes", "beta", "S3, Google Cloud Storage and Azure. This is beta") for c in FILES}),
     ("Continue a large load after a failure", "profile: large", FILE + "profile",
      each(NAMES, "yes", "", "Goes on after the last part that was saved")),
 ]
@@ -96,14 +114,18 @@ def draw(kind, name, head, groups):
 
 
 def one(connector, inline):
-    rows = lambda table: [(label(*r[:3]), (mark(r[3][connector][0]), inline(r[3][connector][2]))) for r in table]
+    rows = lambda table: [(label(*r[:3]), (mark(r[3][connector][0]), inline(r[3][connector][2])))
+                          for r in table if connector in r[3]]
     name = NAMES[connector]
     return draw("one", f"What {name} supports", ("Supported", "Details"),
                 [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
 
 
 def all_of_them():
-    rows = lambda table: [(label(*r[:3]), [mark(*r[3][c][:2]) for c in NAMES]) for r in table]
+    # What only files have is explained on the page of one of them.
+    page = lambda link: f"csv.html{link}" if link.startswith("#") else link
+    rows = lambda table: [(label(*r[:2], page(r[2])), [mark(*r[3][c][:2]) if c in r[3] else NOTHING for c in NAMES])
+                          for r in table]
     head = [f'<a href="{c}.html">{n}</a>' for c, n in NAMES.items()]
     return draw("all", "What each connector supports", head,
                 [("As a source", rows(READ)), ("As a destination", rows(WRITE))])

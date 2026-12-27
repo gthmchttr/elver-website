@@ -29,8 +29,9 @@ fn main() -> std::process::ExitCode {
 
 1. **One project per system,** in `connectors/<name>/`, with its own `Cargo.lock`. It builds one program, `elver-connector-<name>`, that is both source and sink.
 2. **Support every feature.** If the system makes one impossible, declare a limit, with a reason a user understands. Being hard, slow or unfinished is not a reason.
-3. **Describe every setting** with a type, one line of help, and a default where a sensible one exists. Mark passwords, tokens and addresses that contain them as secret.
-4. **Never write to standard output.** It carries the protocol. Log to standard error, without secrets or row contents.
+3. **Describe every setting** with a type, one line of help, and a default where a sensible one exists. Mark passwords, tokens and addresses that contain them as secret. Give numbers their limits. Mark what belongs to the connection as `shared()`: all other settings can be set for one stream.
+4. **Say what the system calls its tables.** `default_namespace` is the schema meant where none is given, such as `public`. A sink without schemas sets `flat`.
+5. **Never write to standard output.** It carries the protocol. Log to standard error, without secrets or row contents.
 
 Settings and limits are part of the connector's capabilities:
 
@@ -51,6 +52,18 @@ fn capabilities(&self) -> Capabilities {
 ```
 
 The SDK checks what the user wrote against this description, fills in the defaults and keeps secrets out of error messages.
+
+## What is already there
+
+| For | Use |
+|---|---|
+| A database server | `server::System` for the address, the login and encryption |
+| Reading a SQL database | `sql::Where` for the setting `where`, `sql::Cursor`, and `sql::cuts` to split a table |
+| Writing to a SQL database | `sql::SqlTarget` for staging, merging and receipts. You write a `sql::Dialect` |
+| Files | The crate `elver-files`: finding, folders for values, splitting, commits, and files in a cloud |
+| Tests | `elver-testkit`: the suite that decides whether a connector is correct |
+
+`tools/new-connector.sh` starts a new one.
 
 ## The source
 

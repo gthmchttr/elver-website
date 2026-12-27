@@ -8,30 +8,7 @@ This loads two tables from {{from}} into {{to}}. Each subfolder of `data` is one
 
 @pair yaml
 
-@when from=postgres to=postgres
-The addresses, with their passwords, come from the environment:
-
-@when from=postgres to=postgres
-```sh title="In your shell"
-export PG_URL=postgres://user:password@localhost:5432/shop
-export TARGET_URL=postgres://user:password@localhost:5432/copy
-```
-
-@when from=postgres to=files,duckdb,sqlite
-The address, with its password, comes from the environment:
-
-@when from=postgres to=files,duckdb,sqlite
-```sh title="In your shell"
-export PG_URL=postgres://user:password@localhost:5432/shop
-```
-
-@when from=files,duckdb,sqlite to=postgres
-The address, with its password, comes from the environment:
-
-@when from=files,duckdb,sqlite to=postgres
-```sh title="In your shell"
-export PG_URL=postgres://user:password@localhost:5432/shop
-```
+@environment
 
 Then run it. `check` reaches both ends, `plan` says what will happen and why, and `run` loads.
 
@@ -69,9 +46,14 @@ They go under `to`, next to the name of the connector.
 
 ## Speed
 
+@when measured
 @pair speed
 
+@when measured
 [How it was measured](speed.html), and what makes a load faster.
+
+@when unmeasured
+[What makes a load faster](speed.html#make-it-faster).
 
 ## Limits
 
@@ -84,6 +66,14 @@ They go under `to`, next to the name of the connector.
 - **Tables cannot be emptied, dropped or altered** while they are read. Reading and writing them is fine.
 - **Infinite dates**, `NaN` in a `numeric` with a precision, and the time `24:00:00` cannot be loaded. Such a row counts as a bad row.
 - **Connection poolers** such as PgBouncer must be in session mode.
+
+@when from=mysql
+- **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.
+- **Changes are not followed:** `read: resume` is not possible. Use a cursor for new and changed rows, or read everything.
+- **Deletes** are only noticed when the whole table is loaded.
+- **Views, and tables whose primary key does not start with a number or text,** are read by one lane.
+- **Tables cannot be altered, emptied or dropped** while they are read. Reading and writing them is fine.
+- **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.
 
 @when from=sqlite
 - **No change log:** `read: resume` is not possible. Use a cursor for new and changed rows.
@@ -119,13 +109,22 @@ They go under `to`, next to the name of the connector.
 
 @when from=parquet
 - **Encrypted files** cannot be read.
-- **Values that are only in folder names,** such as `year=2026/`, are not loaded.
 - **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
 - **`NaN` and infinity** inside a list, struct or map make a bad row.
 - **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
 - **No keys:** name them with `key` if you want to merge.
 
 ### Writing to {{to}}
+
+@when to=mysql
+- **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.
+- **The fastest way in** needs `local_infile = ON` on the server. Without it, rows go in with `INSERT`, which is slower.
+- **Tables need the engine InnoDB.**
+- **A table that a foreign key points to** cannot be replaced if that would delete or change rows of other tables. Use `merge`.
+- **Text in a key** can have at most 768 characters, and less if the key has several columns.
+- **Exact numbers** can have up to 65 digits, 30 of them after the point. Dates start with the year 1000. There is no `NaN` and no infinity.
+- **Proxies** that hand each transaction to another connection do not work.
+- **Disk space:** a replace holds the old and the new rows for a moment.
 
 @when to=postgres
 - **Versions:** Postgres 15 to 19.
@@ -143,14 +142,14 @@ They go under `to`, next to the name of the connector.
 @when to=sqlite
 - **One lane:** SQLite allows one writer at a time, and other programs cannot write during a load.
 - **Decimals are stored as text,** because SQLite would keep only about 15 digits. Compare them with `CAST(total AS REAL)`.
-- **No schemas:** a table from another schema needs a new name with `as`.
+- **No schemas:** `billing.invoices` becomes `billing_invoices`, unless you choose a name with `as`.
 - **`NaN`, and dates outside the years 0 to 9999,** are refused.
 - **New tables have a primary key only with `write: merge`.**
 
 @when to=files
 - **No `merge`:** files have no keys, so a row cannot be found and changed.
 - **Tables are not committed together.** Each appears when it is complete.
-- **`append` needs a folder.** It adds a file for each load.
+- **`append` needs a folder.** It adds a file for each load, or several with `partition_by` or a limit for the size.
 - **Keep the folder `.elver`** next to the files. It says what is already there.
 
 @when to=text
@@ -176,11 +175,14 @@ What each type becomes on this route. Values are never rounded or cut.
 
 - [{{from}}](from.html) as a source, in detail
 
-@when from=postgres to=files,duckdb,sqlite
+@when other
 - [{{to}}](to.html) as a destination, in detail
 
-@when from=files,duckdb,sqlite
-- [{{to}}](to.html) as a destination, in detail
+@when from=files
+- [Files in a cloud or on the web](cloud.html) (beta)
+
+@when from=databases to=files
+- [Files in a cloud](cloud.html) (beta)
 
 - [Bad rows](bad-rows.html): allow, save and correct them
 - [Run it on a schedule](schedule.html)

@@ -26,7 +26,7 @@ DIST = HERE / "dist"
 # In reading order. The menu and the previous and next links follow it.
 GROUPS = {
     "Start": ["index", "install", "upgrade"],
-    "Connectors": ["csv", "duckdb", "json", "parquet", "postgres", "sqlite"],
+    "Connectors": ["csv", "duckdb", "json", "mysql", "parquet", "postgres", "sqlite", "cloud"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
     "Running it": ["schedule", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
@@ -42,7 +42,7 @@ def route_title(source, to):
     return f"{SHORT[source]} to {SHORT[to]}"
 
 
-SHORT = {**scenarios.NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
+SHORT = scenarios.SHORT
 
 
 # Code highlighting
@@ -215,7 +215,7 @@ def terminal(text):
 SETS = {
     "files": ["csv", "json", "parquet"],
     "text": ["csv", "json"],
-    "databases": ["duckdb", "postgres", "sqlite"],
+    "databases": ["duckdb", "mysql", "postgres", "sqlite"],
 }
 
 
@@ -231,12 +231,18 @@ def fits(text, source, to):
     return True
 
 
+def holds(condition, source, to):
+    measured = speed.known(source, to)
+    known = {"other": source != to, "measured": measured, "unmeasured": not measured}
+    return known[condition] if condition in known else fits(condition, source, to)
+
+
 def for_route(text, source, to):
     """The text with only the parts, and the names, of one source and destination."""
     blocks = []
     for block in re.split(r"\n{2,}", text.strip()):
         when = re.match(r"@when (.+)\n", block)
-        if when and not fits(when[1], source, to):
+        if when and not holds(when[1], source, to):
             continue
         blocks.append(block[when.end():] if when else block)
     # Lists that stood apart only because of their conditions are one list again.
@@ -283,6 +289,17 @@ def of_route(name, source, to):
     return terminal(recorded(source, to)["all"][name])
 
 
+def environment(source, to):
+    """How to set the addresses that a pipeline takes from the environment, if it does."""
+    known = scenarios.addresses(source, to)
+    if not known:
+        return []
+    words = ("The address, with its password, comes" if len(known) == 1
+             else "The addresses, with their passwords, come")
+    lines = "\n".join(f"export {name}={address}" for name, address in known.items())
+    return [("text", f"<p>{words} from the environment:</p>"), ("code", code('sh title="In your shell"', lines))]
+
+
 def bullets(lines):
     ended = [line if line[-1] in ".:`" else line + "." for line in lines]
     # A line that ends in a colon introduces the ones after it.
@@ -322,6 +339,11 @@ def options(which, source, to):
             "max_rejected: 100", page + "max-rejected")
         add("errors", "Whether to save the bad rows, and where.", "`false`", "errors: true", page + "errors")
         add("as", "Another name in the destination. Only under a table.", "the same name", "as: old_orders", page + "as")
+        add("from", f"Settings of {SHORT[source]} for this table alone. Only under a table.", "those at the top of the file",
+            scenarios.OWN[source], page + "from-and-to")
+        if to in scenarios.OWN_TO:
+            add("to", f"Settings of {SHORT[to]} for this table alone. Only under a table.",
+                "those at the top of the file", scenarios.OWN_TO[to], page + "from-and-to")
     elif which == "load":
         if merges:
             add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
@@ -331,6 +353,10 @@ def options(which, source, to):
             page + "parallelism")
         add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
             page + "name")
+        if source in scenarios.FILES or to in scenarios.FILES:
+            add("storage", "Logins and servers for files in a cloud or on the web (beta). It stands at the top of the file.",
+                "found where the tools of each cloud keep them", "storage: { s3://acme-lake: { region: eu-central-1 } }",
+                "cloud.html#settings")
     else:
         connector, side = (source, "read") if which == "from" else (to, "write")
         for c, its, s in settings.load():
@@ -373,6 +399,9 @@ CHANGED = "The next run, after one order was added, one changed and ten were del
 NEXT = {
     "all": "The next run loads everything again", "whole": "The next run loads everything again",
     "large": "The next run loads everything again", "columns": "The next run loads everything again",
+    "rows": "The next run loads everything again", "folders": "The next run loads everything again",
+    "split": "The next run loads everything again", "cloud": "The next run loads everything again",
+    "values": "The next run, after a folder for another country was added",
     "keep": CHANGED, "changed": CHANGED, "new": CHANGED, "follow": CHANGED, "history": CHANGED,
     "files": "The next run, after one file with two rows was added",
     "update": "The next run, after one file with two rows was added",
@@ -454,6 +483,8 @@ def render(text, pair=None):
             if level == 2:
                 headings.append((slug(title), title))
             out.append((f"h{level}", f'<h{level} id="{slug(title)}">{title}</h{level}>'))
+        elif block == "@environment":
+            out += environment(*pair)
         elif part := re.fullmatch(r"@pair (\w+)", block):
             kind = "wide" if part[1] in ("types", "speed") else "code"
             out.append((kind, of_route(part[1], *pair)))

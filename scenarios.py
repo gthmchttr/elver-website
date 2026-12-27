@@ -7,19 +7,36 @@ file that was not run.
 import re
 
 NAMES = {
-    "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files", "parquet": "Parquet files",
-    "postgres": "Postgres", "sqlite": "SQLite",
+    "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files", "mysql": "MySQL",
+    "parquet": "Parquet files", "postgres": "Postgres", "sqlite": "SQLite",
 }
+SHORT = {**NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
 FILES = {"csv", "json", "parquet"}
+SERVERS = {
+    "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
+    "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
+}
 TEXT = {"csv", "json"}  # They do not say which types they hold.
 
 FROM = {
-    "csv": "{ path: data }", "json": "{ path: data }", "parquet": "{ path: data }", "postgres": "{ url: ${PG_URL} }",
+    "csv": "{ path: data }", "json": "{ path: data }", "parquet": "{ path: data }",
+    "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
-    "csv": "{ path: out }", "json": "{ path: out }", "parquet": "{ path: out }", "postgres": "{ url: ${PG_URL} }",
+    "csv": "{ path: out }", "json": "{ path: out }", "parquet": "{ path: out }",
+    "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
+}
+
+# An example of settings for one table.
+OWN = {
+    "csv": 'from: { delimiter: ";" }', "json": "from: { sample_rows: 0 }", "parquet": "from: { nanoseconds: cut }",
+    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlite"], 'from: { where: "total > 100" }'),
+}
+OWN_TO = {
+    **dict.fromkeys(["csv", "json", "parquet"], "to: { partition_by: country }"),
+    "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
 }
 
 # In the order of the menu: how it is called after "Load from Postgres to DuckDB,".
@@ -36,7 +53,12 @@ LABELS = {
     "whole": "the whole database",
     "move": "move for good",
     "columns": "a few columns only",
+    "rows": "some rows only",
     "large": "one very large table",
+    "values": "folders named after values",
+    "folders": "a folder for each month",
+    "split": "files of a limited size",
+    "cloud": "files in S3",
     "skip": "everything but bad rows",
     "save": "everything, with bad rows apart",
 }
@@ -57,7 +79,12 @@ def possible(name, source, to):
         "whole": not from_files,
         "move": not from_files and not to_files,
         "columns": True,
+        "rows": not from_files,
         "large": not from_files and not to_files,
+        "values": from_files,
+        "folders": to_files,
+        "split": to_files,
+        "cloud": from_files or to_files,
         "skip": source in TEXT,
         "save": True,
     }[name]
@@ -100,22 +127,24 @@ def pipeline(name, source, to):
         rest = f"settings: {{ read: full, write: merge{key} }}"
     elif name == "whole":
         file, streams = "shop.yaml", "streams: all"
-        if source == "postgres" and to == "sqlite":
-            streams = (
-                "streams:\n  - customers\n  - orders\n"
-                "  - billing.invoices: { as: billing_invoices }"
-            )
         if to not in FILES:
             rest = "settings: { together: true }"
     elif name == "move":
         file, rest = "move.yaml", "settings: { together: true }"
-        if to == "sqlite":
+        if to in ("mysql", "sqlite"):
             rest = f"settings: {{ write: merge{key}, read: full, together: true }}"
     elif name == "columns":
         streams = (
             "streams:\n  - customers:\n      columns: [id, name]\n      as: customer_names"
         )
         file = "customers.yaml"
+    elif name == "rows":
+        streams = (
+            "streams:\n  - customers\n  - orders:\n      from: { where: \"total > 1000\" }"
+        )
+    elif name == "values":
+        file, settings, streams = "visits.yaml", None, "streams: [visits]"
+        lines = ["path: data"]
     elif name == "large":
         streams, rest = "streams: [orders]", "settings: { profile: large }"
         if source == "duckdb":
@@ -130,21 +159,51 @@ def pipeline(name, source, to):
         inside = re.split(r", (?![^{]*\})", rest.removeprefix("settings: { ").removesuffix(" }"))
         rest = "settings:\n  " + "\n  ".join(inside)
     target = TO[to]
-    if source == to == "postgres":
+    if source == to and source in SERVERS:
         target = "{ url: ${TARGET_URL} }"
+    if name == "folders":
+        target = "\n    path: out\n    partition_by: month(updated_at)"
+    elif name == "split":
+        target = "\n    path: out\n    max_file_rows: 2000"
+    elif name == "cloud":
+        if source in FILES:
+            settings = "{ path: s3://acme-lake/raw }"
+        if to in FILES:
+            target = "{ path: s3://acme-lake/shop }"
+        rest = "storage:\n  s3://acme-lake: { region: eu-central-1 }"
     if settings:
         top = f"from: {{ {source}: {settings} }}"
-        bottom = f"to:   {{ {to}: {target} }}"
+        bottom = under(to, target) if target[0] == "\n" else f"to:   {{ {to}: {target} }}"
     else:
         top = f"from:\n  {source}:\n    " + "\n    ".join(lines)
-        bottom = f"to: {{ {to}: {target} }}"
+        bottom = under(to, target) if target[0] == "\n" else f"to: {{ {to}: {target} }}"
     return file, "\n".join(filter(None, [top, bottom, streams, rest]))
+
+
+def under(to, settings):
+    return f"to:\n  {to}:{settings}"
+
+
+def addresses(source, to):
+    """The environment variables of a pipeline, with an example of what each holds."""
+    out = {}
+    for connector in (source, to):
+        if connector in SERVERS:
+            name, address = SERVERS[connector]
+            if name in out:
+                out["TARGET_URL"] = address.replace("/shop", "/copy")
+            else:
+                out[name] = address
+    return out
 
 
 def finish(to):
     """The SQL that gives moved tables what Elver does not copy."""
     if to == "sqlite":
         return "CREATE INDEX orders_customer ON orders (customer_id);"
+    if to == "mysql":
+        return ("ALTER TABLE orders ADD FOREIGN KEY (customer_id)\n  REFERENCES customers (id);"
+                "\nCREATE INDEX orders_updated ON orders (updated_at);")
     keys = "ALTER TABLE customers ADD PRIMARY KEY (id);\nALTER TABLE orders ADD PRIMARY KEY (id);"
     if to == "duckdb":
         return keys

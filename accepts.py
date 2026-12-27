@@ -3,7 +3,8 @@
 import scenarios
 
 FILES = scenarios.FILES
-NAMES = {"csv": "CSV", "json": "JSON", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite", "duckdb": "DuckDB"}
+TYPED = scenarios.TEXT
+NAMES = {"csv": "CSV", "json": "JSON", "mysql": "MySQL", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite", "duckdb": "DuckDB"}
 
 
 def of(name, source=None, to=None):
@@ -56,7 +57,22 @@ def of(name, source=None, to=None):
         line("`false`: does not save them.")
     elif name == "as":
         line("A name: `as: people`")
-        line("A schema and a name, with a dot between them: `as: crm.people`", to in ("postgres", "duckdb"))
+        line("A schema and a name, with a dot between them: `as: crm.people`"
+             + (". In MySQL, a schema is a database" if every else ""), to in ("postgres", "duckdb"))
+        if to == "mysql":
+            line("A database and a name, with a dot between them: `as: crm.people`")
+        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", *FILES))
+    elif name == "from":
+        line("Any setting of the source that is not about the connection, such as an address or a database file.")
+        line("`null` gives a setting its default back: `from: { where: null }`", source not in FILES)
+        line("`null` gives a setting its default back: `from: { types: null }`", source in TYPED)
+        line("A `path` of its own: all files found there are this table.", from_files)
+    elif name == "to":
+        line("Any setting of the destination that is not about the connection, such as an address or a database file.")
+        line("A `path` of its own, for example in another folder.", to_files)
+    elif name == "storage":
+        line("An address, and the settings for everything that starts with it: `s3://acme-lake: { region: eu-central-1 }`")
+        line("Several addresses. The longest one that fits a `path` counts, and it is used alone.")
     elif name == "together":
         line("`false`: each table is read and committed on its own, so one can succeed while another fails.")
         line("`true`: all tables are read as of the same moment and appear at the same moment. If one fails, none is changed.")

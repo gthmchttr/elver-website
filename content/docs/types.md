@@ -17,7 +17,7 @@ It depends on both sides, so the table is on the page of each route:
 
 ## Types you can set for CSV and JSON
 
-Parquet files say what their columns are. CSV and JSON files do not, so Elver works it out from the first 10,000 rows. Set `decimal` for money, and `text` for codes that look like numbers.
+Databases and Parquet files say what their columns are. CSV and JSON files do not, so Elver works it out from the first 10,000 rows. Set `decimal` for money, and `text` for codes that look like numbers.
 
 ```yaml part
 from:

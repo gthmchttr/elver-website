@@ -62,4 +62,5 @@ If a source or destination is briefly out of reach, Elver tries again by itself,
 
 - Send `SIGTERM` to stop. Elver ends in good order within about two seconds.
 - Keep the directory `.elver` next to the pipeline file if you can. It holds the history that `elver status` shows. Without it, loads are still correct: the destination knows how far it is loaded.
+- For files in a cloud, the container needs a login, or a role of its own. [Logins](cloud.html#logins).
 - Give each pipeline a fixed `name`. That is how it finds its place.

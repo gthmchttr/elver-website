@@ -1,0 +1,185 @@
+[[both]]
+name = "url"
+default = "the separate settings below"
+meaning = "Everything in one address. A separate setting wins over the same part of it."
+accepts = [
+  '''`mysql://user:password@host:3306/database`, or `mariadb://`. Every part can be left out''',
+  '''`?` and more settings at the end: `sslmode`, `sslrootcert`, `sslcert`, `sslkey`, `connect_timeout` and `allowPublicKeyRetrieval`''',
+  '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
+]
+example = "url: mysql://loader:${MYSQL_PASSWORD}@db.example.com:3306/shop?sslmode=verify-full"
+
+[[both]]
+name = "host"
+default = "`localhost`"
+meaning = "Where the server is."
+accepts = [
+  '''A name: `db.example.com`''',
+  '''An address: `10.0.0.5`''',
+  '''The path of a Unix socket: `/run/mysqld/mysqld.sock`. `localhost` means TCP''',
+  '''Several, with commas between them: Elver tries them in turn''',
+]
+example = "host: db.example.com"
+
+[[both]]
+name = "port"
+default = "`3306`"
+meaning = "The port of the server."
+accepts = [
+  '''A whole number from `1` to `65535`''',
+]
+example = "port: 3307"
+
+[[both]]
+name = "database"
+default = "a source reads all databases of the server, except its own"
+meaning = "The database to load from or into. Other systems call it a schema."
+accepts = [
+  '''The name of a database that exists''',
+]
+example = "database: shop"
+
+[[both]]
+name = "user"
+default = "`root`"
+meaning = "Who to log in as. A user of its own with few rights is safest."
+accepts = [
+  '''The name of a user of the server''',
+]
+example = "user: loader"
+
+[[both]]
+name = "password"
+default = "none"
+meaning = "Keep it in an environment variable. It is never shown in errors or logs."
+accepts = [
+  '''Any text. Put it in quotes if you write it into the file and it is only digits''',
+  '''`${MYSQL_PASSWORD}`: taken from the environment variable''',
+]
+example = "password: ${MYSQL_PASSWORD}"
+
+[[both]]
+name = "sslmode"
+default = "`prefer`: encrypted if the server offers it"
+meaning = "Whether the connection is encrypted, and how the server is checked."
+accepts = [
+  '''`disable`: never encrypted''',
+  '''`prefer`: encrypted if the server offers it, and otherwise not''',
+  '''`require`: always encrypted, but does not check who the server is''',
+  '''`verify-ca`: also checks that an authority you trust signed the certificate''',
+  '''`verify-full`: also checks that the certificate is for this host. The only safe choice on a network you do not trust''',
+]
+example = "sslmode: verify-full"
+
+[[both]]
+name = "sslrootcert"
+default = "the authorities the system trusts"
+meaning = "A PEM file with the authority to trust, for servers with a certificate of their own or of a cloud provider."
+accepts = [
+  '''The path of a PEM file. With `sslmode: require`, the certificate is then checked as with `verify-ca`''',
+  '''`system`: the authorities the system trusts, with `verify-full`''',
+]
+example = "sslmode: verify-full\nsslrootcert: /etc/ssl/rds-ca.pem"
+
+[[both]]
+name = "sslcert"
+default = "none"
+meaning = "A PEM file with a client certificate, for servers that ask for one. Needs `sslkey`."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "sslkey"
+default = "none"
+meaning = "A PEM file with the key of the client certificate."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "connect_timeout"
+default = "`10`"
+meaning = "How many seconds to wait for one server."
+accepts = [
+  '''A whole number of seconds, from `1` to `3600`''',
+]
+example = "connect_timeout: 30"
+
+[[both]]
+name = "allow_public_key_retrieval"
+default = "`false`"
+meaning = "Without encryption, some logins need the public key of the server to protect the password. This allows Elver to ask for it. [Logging in](mysql.html#logging-in)."
+accepts = [
+  '''`true`: asks the server for its key. Only for a network where nobody can change what is sent''',
+  '''`false`: such a login fails without encryption, and the message says why''',
+]
+example = "allow_public_key_retrieval: true"
+
+[[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''Double quotes are for names, single ones for text. A backslash is a character like any other''',
+  '''Times are in UTC''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid' AND total > 100"'''
+
+[[read]]
+name = "types"
+default = "from the type of each column"
+meaning = "Other types for some columns."
+accepts = [
+  '''For the column of every table: `types: { created: timestamptz }`''',
+  '''One of these, where the column allows it:''',
+  '''`text`: any column, as the server writes it''',
+  '''`smallint`, `int`, `bigint`: a whole number, as a wider one''',
+  '''`bool`: a `TINYINT` that holds 0 and 1''',
+  '''`timestamptz`: a `DATETIME` whose times are in UTC''',
+]
+example = "types: { level: smallint, created: timestamptz, spent: text }"
+
+[[read]]
+name = "zero_dates"
+default = "`reject`"
+meaning = "What to do with `0000-00-00` and other dates without a month or a day."
+accepts = [
+  '''`reject`: such a row is a bad row''',
+  '''`as_null`: the date is left empty''',
+]
+example = "zero_dates: as_null"
+
+[[write]]
+name = "bulk"
+default = "`auto`"
+meaning = "How rows go into the database."
+accepts = [
+  '''`auto`: `load_data` if the server allows it, or else `insert`. It says so if that is the case''',
+  '''`load_data`: the fastest way. The server needs `local_infile = ON`''',
+  '''`insert`: many rows in each `INSERT`. Always works''',
+]
+example = "bulk: load_data"
+
+[[write]]
+name = "json_type"
+default = "`json`"
+meaning = "The type of new JSON columns."
+accepts = [
+  '''`json`: checked, and faster to search. MySQL sorts the keys, drops repeated ones and rounds long numbers''',
+  '''`longtext`: keeps every byte''',
+]
+example = "json_type: longtext"
+
+[[write]]
+name = "lock_timeout"
+default = "`300`"
+meaning = "How many seconds to wait until others release the table."
+accepts = [
+  '''A whole number of seconds, from `1` to `86400`, which is a day''',
+]
+example = "lock_timeout: 60"

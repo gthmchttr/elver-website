@@ -148,7 +148,7 @@ They are the same for a source and a destination.
 
 ## Settings for reading
 
-Only for `read: resume`.
+`publication` and `keep_dropped_partitions` are only for `read: resume`, and `where` is for all other ways to read.
 
 @settings postgres read
 

@@ -72,11 +72,11 @@ SELECT * FROM orders WHERE CAST(total AS REAL) > 10;
 
 ## Tables from a schema
 
-SQLite has no schemas. A table that comes from one needs a new name, with `as`.
+SQLite has no schemas. A table from the default schema of another database keeps its name, so `public.orders` arrives as `orders`. For another schema, the name begins with it: `billing.invoices` arrives as `billing_invoices`. Choose another name with `as`.
 
 ```yaml part
 streams:
-  - billing.invoices: { as: billing_invoices }
+  - billing.invoices: { as: invoices }
 ```
 
 ## Your own tables

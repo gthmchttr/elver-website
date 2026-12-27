@@ -6,7 +6,7 @@ about: every setting, with examples
 ---
 ## The whole file
 
-Five parts, and only the first three are needed.
+Only the first three parts are needed.
 
 ```yaml title="orders.yaml"
 from: { postgres: { url: ${PG_URL} } }       # one connector, with its settings
@@ -20,12 +20,14 @@ settings:                                    # settings for all tables, and for 
 name: shop                                   # how the pipeline finds its saved place
 ```
 
+For files in a cloud or on the web, `storage` holds [logins and servers](cloud.html#settings).
+
 `elver plan orders.yaml` shows what Elver chose for everything else, and why.
 
 | Setting | Under `settings` | Under one table |
 |---|---|---|
 | `read`, `write`, `key`, `columns`, `max_rejected`, `errors` | For every table that does not set its own | For that table |
-| `as` | no | For that table |
+| `as`, `from`, `to` | no | For that table |
 | `together`, `profile`, `parallelism` | For the whole load | no |
 
 ## read
@@ -75,12 +77,60 @@ Another name in the destination.
 
 @accepts as
 
-**If left out:** the same name.
+**If left out:** the same name, as the destination [would write it](#names-in-the-destination).
 
 ```yaml part
 streams:
   - customers: { as: crm.people }
 ```
+
+## from and to
+
+Settings of the two connectors for one table, in place of those at the top of the file. What a table does not set stays as it is at the top.
+
+Under `from`:
+
+@accepts from
+
+Under `to`:
+
+@accepts to
+
+```yaml part
+from: { csv: { path: exports } }
+to: { parquet: { path: lake } }
+streams:
+  - all
+  - orders:
+      from: { delimiter: ";" }
+      to: { partition_by: country, max_file_size: 256MB }
+  - customers:
+      from: { path: "crm/2026-*.csv" }
+      to: { path: "crm/{stream}.parquet", compression: snappy }
+```
+
+- **The most specific entry counts:** the name of a table, then `schema.*`, then `all`.
+- **Settings of the connection,** such as an address or a database file, are the same for all tables. `elver connectors postgres` shows which those are.
+
+## where
+
+Loads only the rows for which a condition is true. It is a setting of the source, which has to be a database: MySQL, Postgres, SQLite or DuckDB.
+
+```yaml part
+streams:
+  - customers
+  - orders:
+      from: { where: "status = 'paid' AND total > 100" }
+```
+
+- **The condition** is written in the SQL of the source, which applies it itself. A row for which it gives no answer is left out, as in any SQL.
+- **At the top,** under `from`, it applies to every table, and each of them needs the columns it names. A table takes its own in place of that, or `where: null` to load all rows.
+- **`elver check` and `elver plan`** have the database check it before anything moves.
+- **If you change it,** `write: merge` reads everything again. `write: append` refuses until the old condition is back or the target is dropped. `write: replace` needs nothing.
+- **A row that no longer matches** stays in the destination with `write: merge` or `append`. Only `replace` removes it.
+- **A condition on the current time or on other tables** needs `read: full`. With a cursor, a row that starts to match later would be missed.
+- **Not with `read: resume`** in Postgres.
+- **Keep secrets out of it.** It is shown in the plan and saved in the destination.
 
 ## columns
 
@@ -169,7 +219,7 @@ name: orders
 
 ## Names of tables
 
-`orders` finds `public.orders`, if only one table has that name. It arrives in the default schema of the destination. Put a part that contains a dot itself in double quotes.
+`orders` finds `public.orders`, if only one table has that name. Put a part that contains a dot itself in double quotes.
 
 ```yaml part
 streams:
@@ -177,12 +227,34 @@ streams:
   - 'public."odd.name"'
 ```
 
+## Names in the destination
+
+They follow the source, unless you choose one with `as`:
+
+| In Postgres | To Postgres | To DuckDB | To MySQL | To SQLite | To files |
+|---|---|---|---|---|---|
+| `public.orders` | `public.orders` | `main.orders` | `orders` | `orders` | `public.orders` |
+| `sales.orders` | `sales.orders` | `sales.orders` | `sales.orders` | `sales_orders` | `sales.orders` |
+
+- **The default schema** of the source becomes the default one of the destination: `public` in Postgres, `main` in DuckDB, and in MySQL the database in the address.
+- **SQLite has no schemas,** so any other schema becomes the start of the name.
+- **Files** keep the name you wrote, which `{stream}`, `{schema}` and `{table}` in a `path` can use.
+- **No two tables** can have the same name in the destination.
+
 ## Many tables
 
-`streams: all` takes every table of the source. A pattern takes those of one schema. If the destination has no schemas, list the tables instead.
+`streams: all` takes every table of the source. A pattern takes those of one schema.
 
 ```yaml part
 streams: ["public.*"]
+```
+
+Settings work there too. A table with an entry of its own takes that one.
+
+```yaml part
+streams:
+  - all: { errors: true }
+  - orders: { write: append, read: { cursor: id } }
 ```
 
 ## Variables

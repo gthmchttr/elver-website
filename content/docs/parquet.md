@@ -19,8 +19,8 @@ about: folders, types, row groups
 | `data/2026-*.parquet` | One for each file that matches |
 
 - **`stream: orders`** loads everything the path finds as one table.
+- **Folders such as `country=IN`** do not make tables of their own. Their files belong to the folder above, and `country` is a column. [`partitions: false`](#read-partitions) turns this off.
 - **Folders are searched** for `.parquet`, `.parq` and `.pq`. Names that start with a dot are left out.
-- **Values that are only in folder names,** such as `year=2026/`, are not loaded.
 
 ## Files with different columns
 
@@ -56,21 +56,53 @@ Each column keeps its type, and JSON and UUIDs are marked as such. `numeric` wit
 
 ## Only newer rows
 
-With a cursor, such as `read: { cursor: updated_at }`, Elver skips the row groups whose statistics show that they hold nothing new.
+With a cursor, such as `read: { cursor: updated_at }`, Elver skips the row groups whose statistics or folder names show that they hold nothing new.
 
 ## Where files are written
 
 | `path` | Result |
 |---|---|
 | `out` | A folder for each table: `out/orders/orders-000001.parquet`, and one more file for each load that adds rows |
+| `out/{schema}/{table}` | A folder for each schema, and one for each table in it |
 | `out/{stream}.parquet` | One file for each table |
 | `out/orders.parquet` | One file, for one table |
 
 - **A load appears in one step,** when it is complete.
 - **Keep the folder `.elver`** next to the files. It says what is already there.
 - **A replace refuses** if the folder holds files that Elver did not write.
-- **Replacing a folder** needs a file system that can swap two folders, such as ext4, XFS or Btrfs. On others, use `out/{stream}.parquet`.
+- **Replacing a folder,** or adding several files to it at once, needs a file system that can swap two folders, such as ext4, XFS, Btrfs or APFS. On others, use `out/{stream}.parquet`.
 - **A new column** is only in new files. DuckDB reads old and new ones together with `union_by_name`.
+
+## Folders for values, and several files
+
+```yaml part
+to:
+  parquet:
+    path: "out/{schema}/{table}"
+    partition_by: [country, month(day)]
+    max_file_size: 256MB
+```
+
+This writes files such as `out/public/orders/country=IN/day_month=2026-01/public.orders-000001.parquet`. DuckDB, Spark and others read such folders, and so does Elver.
+
+| `partition_by` | Folder | Columns it takes |
+|---|---|---|
+| `country` | `country=IN` | All but floats, JSON and binary |
+| `year(day)` | `day_year=2026` | Dates and timestamps |
+| `month(day)` | `day_month=2026-01` | Dates and timestamps |
+| `day(at)` | `at_day=2026-01-31` | Dates and timestamps |
+| `hour(at)` | `at_hour=2026-01-31 10` | Timestamps |
+
+- **A column like `country`** is in the name of the folder and not in the files. With `month(day)`, `day` stays in the files.
+- **No value** is `__HIVE_DEFAULT_PARTITION__`.
+- **Choose columns with few values.** Each folder gets at least one file for each load.
+- **To add rows with another `partition_by`,** use `write: replace` or another path.
+- **On most Macs,** `country=IN` and `country=in` are the same folder. A load with both is refused there.
+- **`max_file_rows`** is exact. Files come out close to `max_file_size`. Whichever is reached first begins a new file.
+
+## In a cloud or on the web (beta)
+
+`path` can also be an address such as `s3://acme-lake/orders`, `gs://acme-raw` or `az://sales`, to read and to write. One file at an `https://` address can be read. [Stores, logins and limits](cloud.html).
 
 ## Speed
 

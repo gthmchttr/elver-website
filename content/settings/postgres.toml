@@ -109,6 +109,19 @@ accepts = [
 example = "connect_timeout: 30"
 
 [[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''Functions, types and tables of your own need their schema: `public.mood`''',
+  '''Times without a zone are in UTC''',
+  '''Not together with `read: resume`''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid' AND total > 100"'''
+
+[[read]]
 name = "publication"
 default = "Elver makes one"
 meaning = "For `read: resume`: a publication you made yourself, for example because the user of Elver does not own the tables."

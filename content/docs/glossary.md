@@ -13,6 +13,7 @@ about: every term in one line
 | Key | The column or columns that identify a row |
 | Pipeline | One file that says what to load, from where, to where |
 | Position | A bookmark in the source, such as a place in a change log. Elver saves it to continue later. |
+| Lane | One of several paths on which rows move at the same time |
 | Receipt | The record in the destination that a commit happened |
 | Sink | The side that writes: the connector under `to` |
 | Source | The side that reads: the connector under `from` |

@@ -12,7 +12,7 @@ Correct the cause and run the pipeline again. It continues where it stopped, and
 - `elver status orders.yaml` shows past runs and what went wrong in the last one.
 - If a server is briefly out of reach, Elver tries again by itself before it gives up.
 
-## Postgres cannot be reached
+## A server cannot be reached
 
 Check the host and the port, and that a firewall lets you through. In a container, `localhost` is the container itself, so use the name of the other machine.
 
@@ -61,7 +61,7 @@ Files have no keys, so a row cannot be found and changed. Use `replace`, or `app
 
 ## resume without a change log
 
-SQLite and DuckDB keep no record of what changed. [Use a cursor](connectors.html#read-cursor) instead.
+SQLite and DuckDB keep no record of what changed, and the log of MySQL is not read. [Use a cursor](connectors.html#read-cursor) instead.
 
 @failure resume
 

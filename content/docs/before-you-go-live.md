@@ -14,6 +14,7 @@ Go through the last table line by line. It names every choice and its reason.
 
 - **A cursor does not see deleted rows,** or rows saved late with an older value. [What a cursor cannot see](connectors.html#read-cursor).
 - **Put new rows in new files.** With `read: resume`, a file that changes after it was loaded is an error.
+- **A condition in `where`** leaves a row in the destination when it no longer matches, unless you use `replace`.
 - **The name of a pipeline is its memory.** If you rename the file, set `name` to the old name. Otherwise Elver starts from the beginning, or refuses to append.
 
 ## Check the first load
@@ -28,14 +29,15 @@ Elver itself compares the number of rows sent and received before every commit.
 
 ## Safe connections and few rights
 
-- **Use `sslmode: verify-full`** for Postgres on a network you do not trust.
-- **Give Elver a user of its own** with [only the rights it needs](postgres.html#rights).
+- **Use `sslmode: verify-full`** for Postgres and MySQL on a network you do not trust.
+- **Give Elver a user of its own** with only the rights it needs, in [Postgres](postgres.html#rights) and in [MySQL](mysql.html#rights).
 - **Keep passwords in environment variables,** not in the file.
 
 ## Room for the load
 
 - **Disk space:** a replace holds the old and the new rows for a moment.
 - **Postgres:** an index on the key makes merging into a large table faster. Tables created by Elver have none.
+- **MySQL:** without `local_infile = ON`, loads into it are [slower](mysql.html#how-rows-arrive).
 - **Files of SQLite and DuckDB** cannot be written by another program during a load.
 - **If you follow changes in Postgres,** set `max_slot_wal_keep_size`. [Why](postgres.html#follow-changes).
 

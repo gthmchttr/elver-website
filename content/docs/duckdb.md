@@ -28,11 +28,7 @@ DuckDB lets one program write a file, or several read it.
 
 A table without a schema is in `main`. A destination creates the file, schemas and tables that do not exist.
 
-`streams: all` keeps the schema in the name, so tables arrive in a schema `main` elsewhere. List them by name, and they arrive in the default schema of the destination.
-
-```yaml part
-streams: [orders, customers]
-```
+Elsewhere, `main` becomes the default schema of the destination, such as `public` in Postgres. Other schemas keep their names. [How names travel](pipeline-file.html#names-in-the-destination).
 
 ## Types when reading
 
@@ -70,8 +66,12 @@ streams:
 - **A table that a foreign key points to** cannot be replaced. Use `merge`.
 - **The order of rows is not kept.**
 
-## Settings
+## Settings for the file
 
 They are the same for a source and a destination.
 
 @settings duckdb both
+
+## Settings for reading
+
+@settings duckdb read

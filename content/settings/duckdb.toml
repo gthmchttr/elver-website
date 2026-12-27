@@ -24,3 +24,14 @@ accepts = [
   '''`1` or more''',
 ]
 example = "threads: 2"
+
+[[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''It must be true or false: `active <> 0`, and not `active` for a number''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid' AND total > 100"'''

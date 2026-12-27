@@ -25,10 +25,13 @@ def ticks(top):
     return [round(i * step, 1) for i in range(math.ceil(top / step - 1e-9) + 1)]
 
 
+def known(source, to):
+    return f"{source}-{to}" in DATA["routes"]
+
+
 def show(source, to):
     runs = DATA["routes"][f"{source}-{to}"]
-    names = {"csv": "CSV", "json": "JSON", "parquet": "Parquet"}
-    title = f"{names.get(source, scenarios.NAMES[source])} to {names.get(to, scenarios.NAMES[to])}"
+    title = f"{scenarios.SHORT[source]} to {scenarios.SHORT[to]}"
     lines = {tool: [(r["rows"], r["wall"]) for r in found] for tool, found in runs.items()}
     last = max(DATA["sizes"])
     # Lines of much slower tools leave the graph at the top, or the others could not be told apart.
@@ -107,8 +110,8 @@ def show(source, to):
 def overview(address):
     """The time of the largest table on every route, next to the fastest other tool."""
     last, rows = max(DATA["sizes"]), ""
-    short_names = {**scenarios.NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
-    for source, to in scenarios.pairs():
+    short_names = scenarios.SHORT
+    for source, to in filter(lambda pair: known(*pair), scenarios.pairs()):
         runs = {tool: r["wall"] for tool, found in DATA["routes"][f"{source}-{to}"].items() for r in found if r["rows"] == last}
         ours = runs.pop("Elver")
         time, tool = min((t, name) for name, t in runs.items())

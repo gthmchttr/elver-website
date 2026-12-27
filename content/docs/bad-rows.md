@@ -9,7 +9,7 @@ about: limits, saved rows, corrections
 - **A value that does not fit its column,** such as `n/a` where a number is expected.
 - **A row of a CSV file with too few or too many fields.** `short_rows: "null"` [fills the missing ones](csv.html#read-short-rows) instead.
 - **No value** where the destination or the key needs one.
-- **A value that no other system can hold,** such as the date `infinity` in Postgres.
+- **A value that no other system can hold,** such as the date `infinity` in Postgres or `0000-00-00` in MySQL.
 
 ## Three ways to treat them
 

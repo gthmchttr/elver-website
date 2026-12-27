@@ -11,7 +11,7 @@ Get the new source, build it, and copy the programs over the old ones, as in [In
 ```sh title="In the directory elver"
 git pull
 (cd core && cargo build --release --locked)
-for c in csv json parquet postgres sqlite duckdb; do
+for c in csv json parquet duckdb mysql postgres sqlite; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```
@@ -39,7 +39,8 @@ Your data stays. These are the records Elver keeps next to it:
 |---|---|---|
 | Next to a pipeline file | The folder `.elver` | The history that `elver status` shows |
 | Databases you loaded into | The table `_etl_commits` in each schema | How far each table is loaded |
-| Folders you loaded into | The folder `.elver` | How far each table is loaded |
+| MySQL you loaded into | The table `_etl_pending` | Which commits are not confirmed yet |
+| Folders and buckets you loaded into | The folder `.elver` | How far each table is loaded |
 | SQLite files you loaded into | `<file>-elver-lock` | Lets one load at a time write |
 | Postgres that you followed | A replication slot and a publication | The place in the change log |
 

@@ -16,7 +16,7 @@ about: full, cursor, resume, append, replace, merge
 |---|---|
 | Small tables | `full` and `replace` |
 | Large Postgres tables | `resume` and `merge`, with `together: true` |
-| Large tables in SQLite or DuckDB | `cursor` and `merge` |
+| Large tables in MySQL, SQLite or DuckDB | `cursor` and `merge` |
 | Events that never change | `cursor` and `append` |
 | New files in a folder | `resume` and `append` |
 
@@ -54,6 +54,7 @@ Continues from where the source itself says the last run ended.
 
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#follow-changes) first.
 - **CSV, JSON and Parquet:** the list of files already loaded.
+- **MySQL:** its binary log is not read. Use a cursor.
 - **SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part

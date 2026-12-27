@@ -20,6 +20,9 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 @when to=postgres
 - **For large tables,** create an index on the key: `CREATE UNIQUE INDEX ON orders (id);`
 
+@when to=mysql
+- **A table that Elver creates here** gets `id` as its primary key.
+
 # new
 title: New rows only
 Each run adds the rows whose `id` is above the last one, and leaves the others alone.
@@ -30,7 +33,7 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 @when from=duckdb
 - **The newest row waits** for the next run, because {{from}} does not say that `id` is unique. No row is loaded twice.
 
-@when from=postgres,sqlite
+@when from=mysql,postgres,sqlite
 - **Use a unique column.** If several rows can share the newest value, they wait for the next run, so that none is missed.
 
 # follow
@@ -83,13 +86,16 @@ Every run reads both tables in full, updates the rows that exist and adds the ot
 # whole
 title: The whole database
 
-@when from=postgres to=sqlite
-SQLite has no schemas, so each table outside `public` needs a name of its own. List the tables:
-
-@when from=duckdb,sqlite
+@when from=sqlite
 `streams: all` takes every table.
 
-@when from=postgres to=files,duckdb,postgres
+@when from=mysql
+`streams: all` takes every table of the database in the address. Without a database there, it takes those of all databases of the server, except its own.
+
+@when from=duckdb
+`streams: all` takes every table of every schema. `streams: ["main.*"]` takes one schema.
+
+@when from=postgres
 `streams: all` takes every table of every schema. `streams: ["public.*"]` takes one schema.
 
 @when to=databases
@@ -98,14 +104,37 @@ SQLite has no schemas, so each table outside `public` needs a name of its own. L
 @when to=files
 - **Each table** appears when it is complete.
 
-@when from=postgres to=files,duckdb,postgres
-- **Names keep their schema,** so `public.orders` stays `public.orders`. List a table by itself to rename it with `as`.
+@when from=postgres to=postgres
+- **Schemas stay:** `public.orders` arrives as `public.orders`, and `billing.invoices` as `billing.invoices`.
+
+@when from=postgres to=duckdb
+- **The schema `public` becomes `main`,** the default of DuckDB. Others stay: `billing.invoices` arrives as `billing.invoices`.
+
+@when from=postgres to=mysql
+- **Tables of the schema `public`** arrive in the database of the address. Another schema becomes a database: `billing.invoices` arrives in the database `billing`.
 
 @when from=duckdb to=postgres
-- **Tables arrive in a schema called `main`,** the default of DuckDB. List them instead, and they arrive in `public`.
+- **The schema `main` becomes `public`,** the default of Postgres. Others stay as they are.
 
-@when from=duckdb to=files,duckdb
-- **Names keep their schema,** such as `main.orders`. List a table by itself to rename it with `as`.
+@when from=duckdb to=duckdb
+- **Schemas stay:** `main.orders` arrives as `main.orders`.
+
+@when from=duckdb to=mysql
+- **Tables of the schema `main`** arrive in the database of the address. Another schema becomes a database.
+
+@when from=postgres to=sqlite
+- **SQLite has no schemas.** `public.orders` arrives as `orders`, and `billing.invoices` as `billing_invoices`.
+
+@when from=duckdb to=sqlite
+- **SQLite has no schemas.** `main.orders` arrives as `orders`, and a table of another schema gets its name in front: `billing_invoices`.
+
+@when from=postgres to=files
+- **Names keep their schema,** as in `out/public.orders`. To choose the folders, write `{schema}` and `{table}` in `path`.
+
+@when from=duckdb to=files
+- **Names keep their schema,** as in `out/main.orders`. To choose the folders, write `{schema}` and `{table}` in `path`.
+
+- **To rename a table,** list it by itself with `as`.
 
 # move
 title: Move for good
@@ -116,6 +145,9 @@ Copy the tables once, add what Elver does not copy, compare, and point your prog
 
 @when to=postgres
 3. Add the keys, foreign keys and indexes.
+
+@when to=mysql
+3. Add the foreign keys and indexes. `write: merge` has already created the primary keys.
 
 @when to=duckdb
 3. Add the keys. {{to}} cannot add a foreign key to a table that exists.
@@ -132,6 +164,22 @@ Loads two columns of `customers` into a table with another name.
 
 - **The other columns** are not loaded, so this also keeps private data out of {{to}}.
 
+# rows
+title: Some rows only
+Loads the orders for which a condition is true, and all customers. {{from}} applies the condition itself.
+
+- **The condition** is written in the SQL of {{from}}. A row for which it gives no answer is left out, as in any SQL.
+- **For all tables at once,** write `where` at the top, next to the address or file.
+- **`elver plan` shows the condition** and has {{from}} check it, before anything moves.
+
+@when to=databases
+- **With `write: merge` or `append`,** a row that no longer matches stays in {{to}}. Only `replace` removes it.
+
+@when from=postgres
+- **Not with `read: resume`.** Use a cursor, or read everything.
+
+- **Keep secrets out of it.** It is shown in the plan and saved in the destination.
+
 # large
 title: One very large table
 The load is split into several commits. After a failure, the next run continues from the last one.
@@ -141,6 +189,55 @@ The load is split into several commits. After a failure, the next run continues 
 
 @when from=duckdb
 - **`key: id`** gives the load an order to continue in.
+
+# values
+title: Folders named after values
+Every folder below `visits` is named after a country, such as `country=IN`. All files are one table, with a column `country`.
+
+- **The type of the column** is worked out from the names of the folders.
+- **Folders inside each other** give a column each: `country=IN/year=2026`.
+- **With a cursor on such a column,** such as `read: { cursor: day }` and folders like `day=2026-01-31`, only newer folders are loaded.
+- **To ignore the names,** set `partitions: false`.
+
+# folders
+title: A folder for each month
+Writes the rows of each month into a folder of its own, such as `updated_at_month=2026-01`.
+
+- **For another period,** use `year`, `day` or `hour` in place of `month`.
+- **For each value of a column,** name it: `partition_by: country` gives folders such as `country=IN`. The column is then in the name of the folder and not in the files.
+- **Several levels:** `partition_by: [country, month(updated_at)]`
+- **Choose columns with few values.** Each folder gets at least one file for each load.
+
+# split
+title: Files of a limited size
+Begins a new file after 2,000 rows. All files of a load appear in one step.
+
+- **By size:** `max_file_size: 256MB`. The files come out close to that size.
+- **With both,** whichever is reached first begins a new file.
+
+# cloud
+title: Files in S3 (beta)
+
+@when from=files to=files
+Reads from one folder of a bucket, and writes to another. Nothing else in the file changes.
+
+@when from=files to=databases
+Reads the files of a bucket instead of a folder on this machine. Nothing else in the file changes.
+
+@when from=databases to=files
+Writes to a bucket instead of a folder on this machine. Nothing else in the file changes.
+
+- **Beta:** tested with servers that act like the clouds, and not in the clouds themselves.
+- **Logins** are found where the AWS tools keep them, such as `AWS_ACCESS_KEY_ID`.
+- **Google Cloud Storage** has addresses with `gs://`, and **Azure** with `az://`. Cloudflare R2, RustFS and MinIO use `s3://` and an `endpoint`.
+
+@when from=files
+- **From the web:** an `https://` address of one file can be read too.
+
+@when to=files
+- **Other programs see the new files one after another,** usually within seconds, if there are several.
+
+- [All stores, logins and limits](cloud.html)
 
 # skip
 title: Everything but bad rows
@@ -161,6 +258,9 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 
 @when from=sqlite
 - **Bad here:** an order whose `total` is text, which SQLite allows in any column.
+
+@when from=mysql
+- **Bad here:** an order whose `updated_at` is `0000-00-00`, which is no date.
 
 @when from=postgres,duckdb
 - **Bad here:** an order whose `updated_at` is `infinity`, which other systems cannot hold.

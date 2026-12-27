@@ -19,15 +19,18 @@ example = "busy_timeout: 60"
 [[read]]
 name = "types"
 default = "from the declared type of each column"
-meaning = "Types for columns whose declaration does not say what they hold, such as dates kept as numbers. Each name is `table.column`."
+meaning = "Types for columns whose declaration does not say what they hold, such as dates kept as numbers. "
 accepts = [
+  '''For the column of every table: `types: { at: unix_seconds }`''',
+  '''For one table: `types: { "events.at": "unix_seconds" }`''',
+  '''One of these types:''',
   '''`unix_seconds`, `unix_millis`, `unix_micros`: numbers that count from 1970, read as moments in time''',
   '''`julian_day`: numbers that count days, as SQLite's `julianday()` returns''',
   '''`text`: anything, kept exactly as written, such as `007`''',
-  '''`int16`, `int32`, `int64`: whole numbers of 2, 4 and 8 bytes''',
+  '''`smallint`, `int`, `bigint`: whole numbers of 2, 4 and 8 bytes''',
   '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point''',
   '''`numeric`: an exact number of any size''',
-  '''`float32`, `float64`: floating-point numbers''',
+  '''`real`, `double`: floating-point numbers of 4 and 8 bytes''',
   '''`bool`: true or false''',
   '''`date`, `time`, `timestamp`: without a time zone''',
   '''`timestamptz`: a moment in time, with a time zone''',
@@ -36,6 +39,20 @@ accepts = [
 example = 'types: { "events.at": "unix_seconds" }'
 file = "app.db"
 sample = "create table events(id integer primary key, at integer);\ninsert into events values (1, 1767225600), (2, 1767312000);"
+
+[[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''Any number but 0 counts as true, as in SQLite. A name in double quotes must be a column''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid'"'''
+base = "path: app.db"
+file = "app.db"
+sample = "create table orders(id integer primary key, status text);\ninsert into orders values (1, 'paid'), (2, 'open');"
 
 [[write]]
 name = "path"

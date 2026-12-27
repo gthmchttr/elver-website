@@ -3,6 +3,8 @@
 import pathlib
 import tomllib
 
+import scenarios
+
 HERE = pathlib.Path(__file__).parent
 
 
@@ -26,7 +28,7 @@ def complete(connector, side, setting):
     elif connector == "duckdb":
         s.setdefault("base", "path: warehouse.duckdb")
     else:
-        s.setdefault("base", "url: ${PG_URL}")
+        s.setdefault("base", "url: ${%s}" % scenarios.SERVERS[connector][0])
         if s["name"] in ("url", "host", "port", "database", "user", "password"):
             s["base"] = ""
     # An example may replace a line of the base.

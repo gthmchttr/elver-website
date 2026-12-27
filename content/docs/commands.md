@@ -27,7 +27,7 @@ elver init orders.yaml --from postgres --to duckdb
 
 ## connectors
 
-Shows what each installed connector can read and write. Add a name to see its limits and settings.
+Shows what each installed connector can read and write. Add a name to see its limits, its settings, and which of them can be set for one table.
 
 @output connectors
 
@@ -35,7 +35,7 @@ A connector is a program called `elver-connector-<name>`. Elver looks for it nex
 
 ## check
 
-Tells you whether the file is valid and both ends can be reached. No data moves.
+Tells you whether the file is valid and both ends can be reached. A database also checks every `where`. No data moves.
 
 @example check
 
@@ -51,7 +51,7 @@ Shows 10 rows of the first stream, or of the one you name. `--rows 3` shows thre
 
 ## plan
 
-Shows where each stream goes, and every choice with its reason. No data moves.
+Shows where each stream goes, every choice with its reason, and the condition in `where`. No data moves.
 
 @example plan
 

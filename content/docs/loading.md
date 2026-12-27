@@ -23,6 +23,7 @@ A table is split into parts that do not overlap, and several parts move at the s
 | System | How reading is split | How writing is shared |
 |---|---|---|
 | Postgres | Ranges of disk blocks | Each lane has its own connection |
+| MySQL | Ranges of the primary key | Each lane has its own connection |
 | DuckDB | Ranges of row numbers | Lanes fill one staging table together |
 | SQLite | Ranges of row numbers | One lane, because SQLite allows one writer |
 | CSV, JSON | Parts of a large plain file, or several files | Lanes fill one file together |
@@ -39,6 +40,8 @@ Run the pipeline again. The next run finds out what happened and carries on.
 | Before the commit | The old data, unchanged | Clears the staging area and loads again |
 | During the commit | All of it or none of it | Looks for the receipt, then continues or loads again |
 | After the commit | The new data | Starts from the saved position |
+
+MySQL ends a transaction whenever a table is made or changed. New tables and replaced ones are therefore filled under another name, and one `RENAME TABLE` puts all of them in place. That is the commit.
 
 In a database, the receipts live in a small table called `_etl_commits`. Next to files, they live in the folder `.elver`. Keep them: they are how Elver knows what is already there.
 
