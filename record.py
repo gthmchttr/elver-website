@@ -161,10 +161,10 @@ class Place:
         self.env.update(HTTPS_PROXY=nowhere, https_proxy=nowhere, HTTP_PROXY=nowhere, http_proxy=nowhere,
                         NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
         tag = f"rec_{source}_{to}_{name}"
-        known = list(scenarios.addresses(source, to)) if source else []
+        known = iter(scenarios.addresses(source, to) if source else ())
         for connector, called, full in [(source, tag, True), (to, tag + "_to", False)]:
             if connector in scenarios.SERVERS:
-                self.env[known[len(self.dbs)]] = self.database(connector, called, full)
+                self.env[next(known)] = self.database(connector, called, full)
         self.s3 = None
         if name == "cloud":
             BUCKET_IN_USE.acquire()
@@ -488,18 +488,8 @@ def write(name, found):
     print(len(found), name)
 
 
-def main():
-    wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures", "output"]
-    OUT.mkdir(parents=True, exist_ok=True)
-    if "settings" in wanted:
-        check_settings()
-        shown = [(c, side, s) for c, side, s in settings.load()
-                 if "sample" in s or side == "write" and c in scenarios.TEXT]
-        with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
-            runs = [(s["key"], pool.submit(record_setting, base, c, side, s)) for c, side, s in shown]
-            found = {key: run.result() for key, run in runs}
-        (OUT / "settings.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n")
-        print(len(found), "settings")
+def templates():
+    """The databases that each place gets a copy of."""
     psql("drop database if exists rec_template with (force)")
     psql("create database rec_template")
     psql(TABLES.format(text="text", time="timestamptz") + f"""
@@ -516,6 +506,21 @@ def main():
         insert into customers values {values(customers())};
         analyze table orders, customers;
         """, "rec_template")
+
+
+def main():
+    wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures", "output"]
+    OUT.mkdir(parents=True, exist_ok=True)
+    if "settings" in wanted:
+        check_settings()
+        shown = [(c, side, s) for c, side, s in settings.load()
+                 if "sample" in s or side == "write" and c in scenarios.TEXT]
+        with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
+            runs = [(s["key"], pool.submit(record_setting, base, c, side, s)) for c, side, s in shown]
+            found = {key: run.result() for key, run in runs}
+        (OUT / "settings.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n")
+        print(len(found), "settings")
+    templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
             runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql))

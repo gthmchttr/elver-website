@@ -6,7 +6,7 @@ accepts = [
   '''A file: `data/orders.csv`''',
   '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.csv`, `.tsv` or `.txt`''',
   '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
-  '''An address in a cloud, such as `s3://bucket/folder`, or one file at `https://`. [Files in a cloud](cloud.html)''',
+  '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
   '''Files that end in `.gz` or `.zst` after that are decompressed''',
 ]
 example = "path: data"
@@ -201,7 +201,7 @@ accepts = [
   '''A folder with places for names: `out/{schema}/{table}`. `{stream}` stands for the whole name, such as `public.orders`, `{schema}` for `public` and `{table}` for `orders`''',
   '''One file for each table: `out/{stream}.csv`''',
   '''One file: `out/orders.csv`, if you load a single table''',
-  '''An address in a cloud, such as `s3://bucket/folder`. [Files in a cloud](cloud.html)''',
+  '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
   '''The name of a file ends in `.csv`, `.tsv` or `.txt`, or in `.gz` or `.zst` after that''',
 ]
 example = 'path: "out/{stream}.csv"'
