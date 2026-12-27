@@ -40,10 +40,10 @@ A connector is a program called `elver-connector-<name>`. Elver looks for it nex
 Get connectors, and newer versions, from the [releases](https://github.com/gthmchttr/elver/releases).
 
 ```sh title="In your shell"
-elver install postgres duckdb     # the newest versions that work with this Elver
-elver install postgres@0.1.0      # a certain one, for example to go back
-elver upgrade                     # Elver and every installed connector
-elver upgrade postgres            # only this connector
+elver install postgres duckdb   # the newest that work with this Elver
+elver install postgres@0.1.0    # a certain version
+elver upgrade                   # Elver and all its connectors
+elver upgrade postgres          # only this connector
 ```
 
 - **Connectors go next to `elver`,** or where the one they replace is. `--dir` names another directory.

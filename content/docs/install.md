@@ -15,7 +15,8 @@ about: from a release, from source, or as a container
 The installer needs no administrator. Name the connectors you want, for example the ones for CSV and DuckDB:
 
 ```sh title="In your shell"
-curl -fsSLO https://github.com/gthmchttr/elver/releases/latest/download/install.sh
+curl -fsSLO \
+  https://github.com/gthmchttr/elver/releases/latest/download/install.sh
 sh install.sh csv duckdb
 ```
 
@@ -40,9 +41,9 @@ export PATH="$HOME/.local/bin:$PATH"
 Elver installs them itself, next to `elver`:
 
 ```sh title="In your shell"
-elver install postgres            # one more connector
-elver install postgres@0.1.0      # a certain version, for example to go back
-elver upgrade                     # Elver and every installed connector
+elver install postgres          # one more connector
+elver install postgres@0.1.0    # a certain version
+elver upgrade                   # Elver and all its connectors
 ```
 
 To remove one, delete its program: `rm ~/.local/bin/elver-connector-postgres`. [Upgrade and uninstall](upgrade.html).
@@ -53,7 +54,8 @@ Each program is an archive on the [releases page](https://github.com/gthmchttr/e
 
 ```sh title="In the folder with the downloads"
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify elver-0.1.0-x86_64-unknown-linux-gnu.tar.gz --repo gthmchttr/elver
+gh attestation verify --repo gthmchttr/elver \
+  elver-0.1.0-x86_64-unknown-linux-gnu.tar.gz
 ```
 
 On a Mac, use `shasum -a 256 --check --ignore-missing SHA256SUMS`. The second line needs the [GitHub command line tool](https://cli.github.com).

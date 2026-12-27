@@ -73,6 +73,8 @@ Your data stays. These are the records Elver keeps next to it:
 
 > **Remove the replication slot in Postgres first.** Postgres keeps its log for it, and that log grows until the disk is full.
 
+Find the slot, then remove it and its publication:
+
 ```sql title="In the Postgres you followed"
 SELECT slot_name, active FROM pg_replication_slots
 WHERE starts_with(slot_name, 'elver_');
@@ -80,6 +82,8 @@ WHERE starts_with(slot_name, 'elver_');
 SELECT pg_drop_replication_slot('elver_...');
 DROP PUBLICATION elver_...;
 ```
+
+This makes a database forget how far its tables are loaded:
 
 ```sql title="In a database you loaded into"
 DROP TABLE _etl_commits;
