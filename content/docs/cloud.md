@@ -7,7 +7,7 @@ about: S3, Google, Azure, R2, RustFS, MinIO, web addresses
 ---
 **RustFS and MinIO** are tested directly: all tests of the file connectors run on them.
 
-**Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses are beta.** They are tested with servers that act like them on a test machine: RustFS and MinIO for S3, Google's test server, Azurite for Azure, and Cloudflare's local R2. They are not tested in the clouds themselves yet, so check what a load brings.
+**Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses are beta.** They are tested with servers that act like them on a test machine: RustFS and MinIO for S3, Google's test server, Azurite for Azure, and Cloudflare's local R2. They are not tested in the clouds themselves, so check what a load brings.
 
 ## At a glance
 
@@ -21,14 +21,14 @@ storage:
   s3://acme-lake: { region: eu-central-1 }
 ```
 
-| Store | Address | Read | Write | State |
-|---|---|---|---|---|
-| RustFS, MinIO | `s3://bucket/folder`, with an `endpoint` | Yes | Yes | Tested |
-| Amazon S3 | `s3://bucket/folder` | Yes | Yes | Beta |
-| Cloudflare R2 | `s3://bucket/folder`, with an `endpoint` | Yes | Yes | Beta |
-| Google Cloud Storage | `gs://bucket/folder` | Yes | Yes | Beta |
-| Azure | `az://container/folder` | Yes | Yes | Beta |
-| The web | `https://example.com/data.csv` | One file | No | Beta |
+| Store | State | Address | Read | Write |
+| --- | --- | --- | --- | --- |
+| RustFS, MinIO | Tested | `s3://bucket/folder`, with an `endpoint` | Yes | Yes |
+| Amazon S3 | Beta | `s3://bucket/folder` | Yes | Yes |
+| Cloudflare R2 | Beta | `s3://bucket/folder`, with an `endpoint` | Yes | Yes |
+| Google Cloud Storage | Beta | `gs://bucket/folder` | Yes | Yes |
+| Azure | Beta | `az://container/folder` | Yes | Yes |
+| The web | Beta | `https://example.com/data.csv` | One file | No |
 
 Files, folders, patterns, compression and all other settings work as they do on this machine. So do `append`, `replace`, and `read: resume` for only new files.
 
