@@ -79,6 +79,11 @@ h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variatio
 .accepts li + li { margin-top: 0.3rem; }
 .accepts ul { margin: 0.3rem 0 0; }
 .matrix :is(th, td) { white-space: nowrap; }
+.types td code { overflow-wrap: anywhere; }
+@media (min-width: 40rem) {
+  .matrix :is(th, td) { padding-right: 0.5rem; font-size: 0.875rem; }
+  .numbers :is(th, td) { padding-right: 0.55rem; font-size: 0.875rem; }
+}
 .support tbody th { font-weight: 400; }
 .support .side { display: table-row; }
 .support .side th { font: 600 1.05rem var(--display); font-variation-settings: "MONO" 0; padding-top: 1.4rem; }

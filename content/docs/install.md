@@ -89,7 +89,10 @@ Copy the programs to a directory in your `PATH`:
 ```sh title="In the directory elver"
 mkdir -p ~/.local/bin
 cp core/target/release/elver ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{csv,json,parquet,duckdb,mysql,postgres,sqlite} ~/.local/bin/
+cp connectors/*/target/release/elver-connector-{csv,json,parquet,duckdb} \
+  ~/.local/bin/
+cp connectors/*/target/release/elver-connector-{mysql,postgres,sqlite} \
+  ~/.local/bin/
 ```
 
 ## See that it works

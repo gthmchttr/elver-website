@@ -14,7 +14,10 @@ about: S3, Google, Azure, R2, RustFS, MinIO, web addresses
 Put an address where a path would stand. Nothing else in the pipeline changes.
 
 ```yaml title="orders.yaml"
-from: { csv: { path: "s3://acme-lake/raw/orders/*.csv.gz", stream: orders } }
+from:
+  csv:
+    path: "s3://acme-lake/raw/orders/*.csv.gz"
+    stream: orders
 to:   { parquet: { path: s3://acme-lake/clean } }
 streams: [orders]
 storage:
@@ -136,7 +139,7 @@ It can be read if it is published. In the sheet, choose File, Share, Publish to 
 ```yaml part
 from:
   csv:
-    path: "https://docs.google.com/spreadsheets/d/e/<id>/pub?gid=0&single=true&output=csv"
+    path: "https://docs.google.com/spreadsheets/d/e/<id>/pub?output=csv"
     stream: budget
 ```
 
