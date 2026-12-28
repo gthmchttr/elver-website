@@ -43,10 +43,10 @@ The first run copies the tables. Each later one loads every insert, update and d
 - **This is CDC:** the changes are read from the log of {{from}}, not found by searching the tables.
 
 @when from=postgres
-- **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#follow-changes).
+- **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#cdc).
 
 @when from=mysql
-- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#follow-changes).
+- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#cdc).
 
 - **`together: true`** lets all tables share one place in the log, and commits their changes at once.
 
@@ -68,10 +68,10 @@ Each run adds one row for every insert, update and delete since the last one.
 - **This is CDC:** the changes are read from the log of {{from}}.
 
 @when from=postgres
-- **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#follow-changes).
+- **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#cdc).
 
 @when from=mysql
-- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#follow-changes).
+- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#cdc).
 
 # files
 title: Only new files

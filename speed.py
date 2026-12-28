@@ -41,6 +41,23 @@ def show(source, to):
     near = [v for tool, v in slowest.items() if lines[tool][-1][0] == last and v <= 5 * min(slowest.values())]
     marks = ticks(max(near + [slowest["Elver"]]))
     most = marks[-1]
+    took = lambda tool: seconds(slowest[tool]) if lines[tool][-1][0] == last else missing(tool)
+    # Where a line leaves at the top, its name is above that place. Names that would touch are in rows.
+    leaves, rows = {}, []
+    for tool, line in lines.items():
+        for (n0, v0), (n, v) in zip([line[0]] + line, line):
+            if v > most:
+                leaves[tool] = LEFT + (WIDTH - LEFT - RIGHT) * (n0 + (n - n0) * (most - v0) / (v - v0) if v > v0 else n) / last
+                break
+    names = {}
+    for tool in sorted(leaves, key=leaves.get, reverse=True):
+        begin, wide = leaves[tool] - 4, 6.8 * len(f"{tool} {took(tool)}")
+        # The line from a name down to its place must not cross a name below it either.
+        row = next(r for r in range(9) if all(begin + wide + 8 < b for b in rows[r:r + 1]) and r >= len(rows) - 1 or r == len(rows))
+        rows[row:row + 1] = [begin]
+        names[tool] = (begin, row)
+    above = 17 * len(rows)
+    TOP, HEIGHT = globals()["TOP"] + above, globals()["HEIGHT"] + above
     x = lambda n: LEFT + (WIDTH - LEFT - RIGHT) * n / last
     y = lambda v: HEIGHT - BOTTOM - (HEIGHT - TOP - BOTTOM) * v / most
     out = [f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="Time to load by number of rows, {title}. '
@@ -61,7 +78,8 @@ def show(source, to):
                 points.append((x(n0 + (n - n0) * (most - v0) / (v - v0)) if v > v0 else x(n), y(most)))
                 break
             points.append((x(n), y(v)))
-        ends.append([points[-1][1], points[-1][0], tool, -slowest[tool]])
+        if tool not in leaves:
+            ends.append([points[-1][1], points[-1][0], tool, -slowest[tool]])
         look = "elver" if tool == "Elver" else "other"
         out.append(f'<g class="{look}"><path d="M' + "L".join(f"{a:.1f} {b:.1f}" for a, b in points) + '"/>'
                    + "".join(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4"/>' for (a, b), (_, v) in zip(points, line) if v <= most) + "</g>")
@@ -77,9 +95,12 @@ def show(source, to):
             places[-1] = HEIGHT - BOTTOM + 2
     for (at, end, tool, _), place in zip(ends, places):
         look = ' class="us"' if tool == "Elver" else ""
-        took = seconds(slowest[tool]) if lines[tool][-1][0] == last else missing(tool)
         out.append(f'<path class="lead-line" d="M{end + 6:.1f} {at:.1f}L{WIDTH - RIGHT + 14} {place:.1f}"/>'
-                   f'<text{look} x="{WIDTH - RIGHT + 18}" y="{place + 4:.1f}">{tool} <tspan>{took}</tspan></text>')
+                   f'<text{look} x="{WIDTH - RIGHT + 18}" y="{place + 4:.1f}">{tool} <tspan>{took(tool)}</tspan></text>')
+    for tool, (begin, row) in names.items():
+        up = TOP - 9 - 17 * row
+        out.append(f'<path class="lead-line" d="M{leaves[tool]:.1f} {TOP - 2}V{up + 4:.1f}"/>'
+                   f'<text x="{begin:.1f}" y="{up:.1f}">{tool} <tspan>{took(tool)}</tspan></text>')
     edges = [x(0)] + [(x(a) + x(b)) / 2 for a, b in zip(DATA["sizes"], DATA["sizes"][1:])] + [WIDTH - RIGHT + 6]
     for n, a, b in zip(DATA["sizes"], edges, edges[1:]):
         rows = sorted(((r["wall"], tool) for tool, found in runs.items() for r in found if r["rows"] == n))
@@ -99,7 +120,7 @@ def show(source, to):
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""
         body += f'<tr{look}><th scope="row">{tool}</th>{times}{cost}</tr>'
-    cut = " Lines that run off the top took longer; the time is next to the name." if max(slowest.values()) > most else ""
+    cut = " Lines that run off the top took longer; the time next to the name is for the most rows." if max(slowest.values()) > most else ""
     return (
         f'<figure class="graph"><figcaption><b>{title}: time to load.</b> Lower is faster.{cut}</figcaption>'
         f'<div class="plot" tabindex="0" role="region" aria-label="Graph">{"".join(out)}</div><div class="tip" hidden></div></figure>'

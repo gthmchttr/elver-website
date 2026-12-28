@@ -772,7 +772,7 @@ def main():
             index.append([f"{name}.html", meta["title"], "", plain(inline(meta["lead"]))])
             for part in re.split(r"(?=<h[23] id=)", content)[1:]:
                 at, title = re.match(r'<h[23] id="([^"]*)">(.*?)</h', part).groups()
-                title = plain(title) + (" (CDC)" if at == "follow-changes" else "")
+                title = plain(title) + (" (change data capture)" if at == "cdc" else "")
                 index.append([f"{name}.html#{at}", meta["title"], title, plain(re.sub(r"^<h.*?</h\d>", "", part))])
         content = f'<h1>{meta["title"]}</h1>\n<p class="lead">{inline(meta["lead"])}</p>\n{content}'
         around = ""

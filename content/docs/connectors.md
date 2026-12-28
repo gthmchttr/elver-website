@@ -23,7 +23,7 @@ about: full, cursor, resume, append, replace, merge, change data capture, CDC
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
 
 - **Reading the log** is CDC (change data capture). It does not search the tables after the first copy, and sees every change.
-- **CDC needs a few settings** on the server, in [Postgres](postgres.html#follow-changes) and in [MySQL and MariaDB](mysql.html#follow-changes).
+- **CDC needs a few settings** on the server, in [Postgres](postgres.html#cdc) and in [MySQL and MariaDB](mysql.html#cdc).
 - **SQLite and DuckDB** keep no log of changes that a program could read.
 - **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
 
@@ -69,8 +69,8 @@ With `append`, rows that share the newest value wait for a later run, because mo
 
 Continues from where the source itself says the last run ended.
 
-- **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#follow-changes) first.
-- **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#follow-changes) first.
+- **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#cdc) first.
+- **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
 - **CSV, JSON and Parquet:** the list of files already loaded.
 - **SQLite and DuckDB** keep no such record. Use a cursor.
 

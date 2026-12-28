@@ -28,10 +28,10 @@ def of(name, source=None, to=None):
             line("`resume` from CSV, JSON and Parquet: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
-                 "included. [Prepare Postgres](postgres.html#follow-changes) first.")
+                 "included. [Prepare Postgres](postgres.html#cdc) first.")
         elif source == "mysql":
             line("`resume`: reads every change since the last run from the binary log, updates and deletes "
-                 "included. [Prepare MySQL](mysql.html#follow-changes) first.")
+                 "included. [Prepare MySQL](mysql.html#cdc) first.")
         elif from_files:
             line("`resume`: reads only files that were not loaded before.")
     elif name == "write":

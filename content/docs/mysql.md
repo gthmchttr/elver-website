@@ -12,7 +12,7 @@ about: also MariaDB; CDC, change data capture, binary log, binlog, rights, locks
 
 It is tested with MySQL 8.4 and 9.7, and with MariaDB 10.11, 11.4, 11.8 and 12.3. MariaDB uses the same connector, `mysql`.
 
-## Follow changes
+## CDC
 
 Elver reads changes from the binary log of the server, as CDC (change data capture). With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Transactions stay whole and in order.
 
@@ -82,7 +82,7 @@ A place in the log is good for one server only. Elver goes on with another one, 
 - **The other server writes what it gets into its own log:** `log_replica_updates`, which MariaDB calls `log_slave_updates` and has off by default.
 - **If it lacks transactions** that were read already, the run fails and can be tried again.
 
-## More about following changes
+## More about CDC
 
 - **`where` is refused,** because a row that an update moves out of it would stay in the destination.
 - **Views are not followed.**
@@ -146,7 +146,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX
   ON shop.* TO loader;
 ```
 
-To follow changes, the user needs two more rights: [rights to grant](#rights-to-grant).
+For CDC, the user needs two more rights: [rights to grant](#rights-to-grant).
 
 `LOCK TABLES` lets Elver fix one moment for all tables, which takes an instant at the start. Without it, everything is read over one connection, and the run says so.
 

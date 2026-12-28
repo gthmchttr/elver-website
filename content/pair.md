@@ -70,7 +70,7 @@ They go under `to`, next to the name of the connector.
 @when from=mysql
 - **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.
 - **Deletes** are only noticed by `read: resume`, which is CDC (change data capture): it reads the binary log. A cursor cannot see them.
-- **CDC** needs the binary log with whole rows, and a primary key, or a unique index on columns that are `NOT NULL`, on each table. [What it needs](mysql.html#follow-changes).
+- **CDC** needs the binary log with whole rows, and a primary key, or a unique index on columns that are `NOT NULL`, on each table. [What it needs](mysql.html#cdc).
 - **With `read: resume`,** `where` is not possible, and views are not followed. Neither are tables whose rows a foreign key deletes or updates, before MySQL 9.6 and in MariaDB.
 - **Views, and tables whose primary key does not start with a number or text,** are read by one lane.
 - **Tables cannot be altered, emptied or dropped** while they are read. Reading and writing them is fine.

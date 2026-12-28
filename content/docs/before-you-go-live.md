@@ -39,8 +39,8 @@ Elver itself compares the number of rows sent and received before every commit.
 - **Postgres:** an index on the key makes merging into a large table faster. Tables created by Elver have none.
 - **MySQL:** without `local_infile = ON`, loads into it are [slower](mysql.html#how-rows-arrive).
 - **Files of SQLite and DuckDB** cannot be written by another program during a load.
-- **If you follow changes in Postgres,** set `max_slot_wal_keep_size`. [Why](postgres.html#follow-changes).
-- **If you follow changes in MySQL or MariaDB,** set `binlog_expire_logs_seconds` to several days. [Why](mysql.html#follow-changes).
+- **If you use CDC with Postgres,** set `max_slot_wal_keep_size`. [Why](postgres.html#cdc).
+- **If you use CDC with MySQL or MariaDB,** set `binlog_expire_logs_seconds` to several days. [Why](mysql.html#cdc).
 
 ## Tables that exist already
 

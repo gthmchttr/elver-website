@@ -46,10 +46,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON orders TO loader;
 ```
 
 - **A schema other than `public`** also needs `GRANT USAGE ON SCHEMA`.
-- **To follow changes,** the user also needs `REPLICATION`, and a publication. See below.
+- **For CDC,** the user also needs `REPLICATION`, and a publication. See below.
 - **Row security:** if it would hide rows from the user, reading fails instead of leaving them out.
 
-## Follow changes
+## CDC
 
 This is CDC (change data capture). Elver reads changes from the write-ahead log of Postgres, through logical replication with the plugin `pgoutput`, which is part of Postgres. With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Prepare the server once:
 
