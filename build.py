@@ -270,7 +270,7 @@ def types_table(source, to):
     tick = lambda t: f"`{t}`".replace("|", "\\|") if t else ""
     lines = ["| " + " | ".join(head) + " |", "|---|---|---|"]
     lines += ["| " + " | ".join(map(tick, row)) + " |" for row in rows]
-    return table(lines)
+    return table(lines).replace('class="table', 'class="table types', 1)
 
 
 def pipeline_code(name, source, to):
@@ -772,7 +772,8 @@ def main():
             index.append([f"{name}.html", meta["title"], "", plain(inline(meta["lead"]))])
             for part in re.split(r"(?=<h[23] id=)", content)[1:]:
                 at, title = re.match(r'<h[23] id="([^"]*)">(.*?)</h', part).groups()
-                index.append([f"{name}.html#{at}", meta["title"], plain(title), plain(re.sub(r"^<h.*?</h\d>", "", part))])
+                title = plain(title) + (" (CDC)" if at == "follow-changes" else "")
+                index.append([f"{name}.html#{at}", meta["title"], title, plain(re.sub(r"^<h.*?</h\d>", "", part))])
         content = f'<h1>{meta["title"]}</h1>\n<p class="lead">{inline(meta["lead"])}</p>\n{content}'
         around = ""
         for at, rel, word in [(i - 1, "prev", "Previous"), (i + 1, "next", "Next")]:
@@ -791,6 +792,8 @@ def main():
         blocks, headings = render(text, (source, to))
         write_page(f"{source}-to-{to}", meta, picker(source, to) + arrange(blocks), headings, "", source)
         ways = ", ".join(scenarios.LABELS[n] for n in scenarios.scenarios(source, to))
+        if source in scenarios.FOLLOWED:
+            ways += ". CDC (change data capture)"
         index.append([route(source, to), title, "", f"Example, settings, speed, limits and guide: {ways}."])
 
     write_search(index)

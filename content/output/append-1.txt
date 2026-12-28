@@ -4,7 +4,7 @@ Loaded 1 stream. 4,999 rows in 0.1 s, 53k rows/s
 ╭────────┬────────┬───────┬───────┬────────┬──────────╮
 │ stream │ result │  rows │  time │ rows/s │ rejected │
 ├────────┼────────┼───────┼───────┼────────┼──────────┤
-│ orders │ loaded │ 4,999 │ 0.0 s │   132k │        - │
+│ orders │ loaded │ 4,999 │ 0.0 s │   122k │        - │
 ╰────────┴────────┴───────┴───────┴────────┴──────────╯
 
 orders: rows with the newest updated_at, 2026-07-28 08:00:00 UTC, are not loaded yet

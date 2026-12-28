@@ -61,7 +61,7 @@ Files have no keys, so a row cannot be found and changed. Use `replace`, or `app
 
 ## resume without a change log
 
-SQLite and DuckDB keep no record of what changed, and the log of MySQL is not read. [Use a cursor](connectors.html#read-cursor) instead.
+SQLite and DuckDB keep no record of what changed. [Use a cursor](connectors.html#read-cursor) instead.
 
 @failure resume
 

@@ -2,7 +2,7 @@ title: Read and write modes
 description: What each Elver connector can read and write, and what every mode does.
 kind: docs
 lead: Every load answers two questions: what to read, and how to write it.
-about: full, cursor, resume, append, replace, merge
+about: full, cursor, resume, append, replace, merge, change data capture, CDC
 ---
 ## What each connector supports
 
@@ -15,13 +15,15 @@ about: full, cursor, resume, append, replace, merge
 | Source | From what | New rows | Changed rows | Deleted rows |
 |---|---|---|---|---|
 | Postgres, `read: resume` | Its write-ahead log, by logical replication | Yes | Yes | Yes |
+| MySQL, MariaDB, `read: resume` | Their binary log | Yes | Yes | Yes |
 | Postgres, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
-| MySQL, MariaDB, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| MySQL, MariaDB, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
+| SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | CSV, JSON, Parquet, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
 
-- **Reading the log** is change data capture. It does not search the tables after the first copy, sees every change, and needs [a few settings in Postgres](postgres.html#follow-changes).
-- **MySQL and MariaDB** have a log too, the binary log. Elver does not read it.
+- **Reading the log** is CDC (change data capture). It does not search the tables after the first copy, and sees every change.
+- **CDC needs a few settings** on the server, in [Postgres](postgres.html#follow-changes) and in [MySQL and MariaDB](mysql.html#follow-changes).
 - **SQLite and DuckDB** keep no log of changes that a program could read.
 - **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
 
@@ -30,8 +32,8 @@ about: full, cursor, resume, append, replace, merge
 | Your data | Read and write |
 |---|---|
 | Small tables | `full` and `replace` |
-| Large Postgres tables | `resume` and `merge`, with `together: true` |
-| Large tables in MySQL, SQLite or DuckDB | `cursor` and `merge` |
+| Large tables in Postgres, MySQL or MariaDB | `resume` and `merge`, with `together: true` |
+| Large tables in SQLite or DuckDB | `cursor` and `merge` |
 | Events that never change | `cursor` and `append` |
 | New files in a folder | `resume` and `append` |
 
@@ -68,8 +70,8 @@ With `append`, rows that share the newest value wait for a later run, because mo
 Continues from where the source itself says the last run ended.
 
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#follow-changes) first.
+- **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#follow-changes) first.
 - **CSV, JSON and Parquet:** the list of files already loaded.
-- **MySQL:** its binary log is not read. Use a cursor.
 - **SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part
@@ -112,5 +114,5 @@ streams:
 |---|---|---|---|
 | `full` | Adds everything again on every run | A fresh copy | Updates and adds. Rows deleted in the source stay |
 | `cursor` | Adds the new rows | Not possible | Updates and adds the new rows |
-| `resume` in Postgres | The history of every change | Not possible | An exact copy, deletes included |
+| `resume` in Postgres, MySQL, MariaDB | The history of every change | Not possible | An exact copy, deletes included |
 | `resume` with files | Adds the rows of new files | Not possible | Updates and adds the rows of new files |

@@ -26,6 +26,7 @@ Paths in the pipeline file start at the directory of that file, wherever Elver i
 | `cursor` | Every few minutes is fine. Add a full load now and then to remove deleted rows |
 | `resume` with files | Every few minutes is fine |
 | `resume` in Postgres | Often. Postgres keeps its log until Elver has read it, so long pauses need disk space there |
+| `resume` in MySQL or MariaDB | Often, and well within the time the server keeps its binary log. After a longer pause, the tables are copied again |
 
 ## With Airflow
 

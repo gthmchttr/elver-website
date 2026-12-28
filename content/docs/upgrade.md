@@ -71,6 +71,8 @@ Your data stays. These are the records Elver keeps next to it:
 | SQLite files you loaded into | `<file>-elver-lock` | Lets one load at a time write |
 | Postgres that you followed | A replication slot and a publication | The place in the change log |
 
+Following changes in MySQL or MariaDB leaves nothing on the server: it keeps no place for Elver.
+
 > **Remove the replication slot in Postgres first.** Postgres keeps its log for it, and that log grows until the disk is full.
 
 Find the slot, then remove it and its publication:

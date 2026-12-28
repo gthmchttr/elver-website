@@ -16,6 +16,7 @@ SERVERS = {
     "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
 }
+FOLLOWED = {"mysql", "postgres"}  # `read: resume` reads their change log.
 TEXT = {"csv", "json"}  # They do not say which types they hold.
 
 FROM = {
@@ -70,8 +71,8 @@ def possible(name, source, to):
         "all": True,
         "changed": not from_files and not to_files,
         "new": not from_files,
-        "follow": source == "postgres" and not to_files,
-        "history": source == "postgres",
+        "follow": source in FOLLOWED and not to_files,
+        "history": source in FOLLOWED,
         "files": from_files,
         "update": from_files and not to_files,
         "one": from_files,

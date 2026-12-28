@@ -40,9 +40,22 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 title: Every change, with deletes
 The first run copies the tables. Each later one loads every insert, update and delete since then, so the copy equals the original.
 
+- **This is CDC:** the changes are read from the log of {{from}}, not found by searching the tables.
+
+@when from=postgres
 - **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#follow-changes).
+
+@when from=mysql
+- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#follow-changes).
+
 - **`together: true`** lets all tables share one place in the log, and commits their changes at once.
+
+@when from=postgres
 - **Set `max_slot_wal_keep_size` in Postgres.** It keeps its log until Elver has read it, so a pipeline that stops running can fill the disk.
+
+@when from=mysql
+- **Keep the binary log long enough.** MySQL deletes it after `binlog_expire_logs_seconds`, whether Elver has read it or not. If more time than that passes between two runs, the tables must be copied again.
+- **Some changes need a new copy,** such as `TRUNCATE`. Elver stops and says why. [Which changes](mysql.html#when-a-table-is-copied-again)
 
 @when to=postgres
 - **For large tables,** create an index on the key: `CREATE UNIQUE INDEX ON orders (id);`
@@ -52,7 +65,13 @@ title: The history of every change
 Each run adds one row for every insert, update and delete since the last one.
 
 - **Two extra columns** describe the change: `_elver_deleted` is true if the row was deleted, and `_elver_seq` puts the changes in order.
+- **This is CDC:** the changes are read from the log of {{from}}.
+
+@when from=postgres
 - **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#follow-changes).
+
+@when from=mysql
+- **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#follow-changes).
 
 # files
 title: Only new files
@@ -175,7 +194,7 @@ Loads the orders for which a condition is true, and all customers. {{from}} appl
 @when to=databases
 - **With `write: merge` or `append`,** a row that no longer matches stays in {{to}}. Only `replace` removes it.
 
-@when from=postgres
+@when from=mysql,postgres
 - **Not with `read: resume`.** Use a cursor, or read everything.
 
 - **Keep secrets out of it.** It is shown in the plan and saved in the destination.

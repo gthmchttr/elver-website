@@ -2,7 +2,7 @@ title: Postgres
 description: Read from and write to Postgres 15 to 19 with Elver: rights, change data capture, locks, types and every setting.
 kind: docs
 lead: Reads from and writes to Postgres 15 to 19, and follows changes through its log.
-about: rights, locks, slots, types
+about: CDC, change data capture, rights, locks, slots, types
 ---
 {{routes}}
 
@@ -51,7 +51,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON orders TO loader;
 
 ## Follow changes
 
-Elver reads them from the write-ahead log of Postgres, through logical replication with the plugin `pgoutput`, which is part of Postgres. With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Prepare the server once:
+This is CDC (change data capture). Elver reads changes from the write-ahead log of Postgres, through logical replication with the plugin `pgoutput`, which is part of Postgres. With `read: resume`, the first run copies the tables, and each later one reads what was inserted, updated and deleted since. Prepare the server once:
 
 ```sql title="As an administrator"
 ALTER SYSTEM SET wal_level = logical;  -- then restart

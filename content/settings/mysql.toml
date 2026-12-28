@@ -7,7 +7,7 @@ accepts = [
   '''`?` and more settings at the end: `sslmode`, `sslrootcert`, `sslcert`, `sslkey`, `connect_timeout` and `allowPublicKeyRetrieval`''',
   '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
 ]
-example = "url: mysql://loader:${MYSQL_PASSWORD}@db.example.com:3306/shop?sslmode=verify-full"
+example = "url: mysql://loader@db.example.com/shop?sslmode=verify-full"
 
 [[both]]
 name = "host"
@@ -126,6 +126,7 @@ accepts = [
   '''A condition in the SQL of the source, as it would stand after `WHERE`''',
   '''Double quotes are for names, single ones for text. A backslash is a character like any other''',
   '''Times are in UTC''',
+  '''Not together with `read: resume`''',
   '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
 ]
 example = '''where: "status = 'paid' AND total > 100"'''

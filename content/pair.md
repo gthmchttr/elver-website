@@ -61,7 +61,7 @@ They go under `to`, next to the name of the connector.
 
 @when from=postgres
 - **Versions:** Postgres 15 to 19.
-- **Deletes** are only noticed by `read: resume`, which reads the change log. A cursor cannot see them.
+- **Deletes** are only noticed by `read: resume`, which is CDC (change data capture): it reads the change log. A cursor cannot see them.
 - **Views** are read by one lane. Tables are read in several parts at once.
 - **Tables cannot be emptied, dropped or altered** while they are read. Reading and writing them is fine.
 - **Infinite dates**, `NaN` in a `numeric` with a precision, and the time `24:00:00` cannot be loaded. Such a row counts as a bad row.
@@ -69,8 +69,9 @@ They go under `to`, next to the name of the connector.
 
 @when from=mysql
 - **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.
-- **Changes are not followed:** `read: resume` is not possible. Use a cursor for new and changed rows, or read everything.
-- **Deletes** are only noticed when the whole table is loaded.
+- **Deletes** are only noticed by `read: resume`, which is CDC (change data capture): it reads the binary log. A cursor cannot see them.
+- **CDC** needs the binary log with whole rows, and a primary key, or a unique index on columns that are `NOT NULL`, on each table. [What it needs](mysql.html#follow-changes).
+- **With `read: resume`,** `where` is not possible, and views are not followed. Neither are tables whose rows a foreign key deletes or updates, before MySQL 9.6 and in MariaDB.
 - **Views, and tables whose primary key does not start with a number or text,** are read by one lane.
 - **Tables cannot be altered, emptied or dropped** while they are read. Reading and writing them is fine.
 - **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.

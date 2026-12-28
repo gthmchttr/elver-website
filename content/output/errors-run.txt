@@ -1,10 +1,10 @@
 $ elver run orders.yaml
-Loaded 1 stream. 2 rows in 0.1 s, 22 rows/s
+Loaded 1 stream. 2 rows in 0.1 s, 21 rows/s
 
 ╭────────┬────────┬──────┬───────┬────────┬──────────╮
 │ stream │ result │ rows │  time │ rows/s │ rejected │
 ├────────┼────────┼──────┼───────┼────────┼──────────┤
-│ orders │ loaded │    2 │ 0.0 s │     61 │        2 │
+│ orders │ loaded │    2 │ 0.0 s │     58 │        2 │
 ╰────────┴────────┴──────┴───────┴────────┴──────────╯
 
 orders: 2 rows rejected

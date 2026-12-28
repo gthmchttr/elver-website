@@ -49,7 +49,7 @@ A rerun neither duplicates nor loses rows in the range being loaded.
 
 ## Changes in a log
 
-With `read: resume` on a database, Elver tells the source after each commit which part of its log it may let go. If the source has already dropped changes that were never loaded, the run stops and says so. It never skips over them.
+With `read: resume` on Postgres, Elver tells the source after each commit which part of its log it may let go. MySQL and MariaDB keep no place for a reader, and delete their log after a set time. If the source has already dropped changes that were never loaded, the run stops and says so. It never skips over them.
 
 ## Large loads
 

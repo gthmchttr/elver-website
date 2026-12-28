@@ -24,11 +24,14 @@ def of(name, source=None, to=None):
              "loaded so far. The column must grow with every new or changed row, such as `updated_at` or a "
              "rising `id`. It does not see deleted rows.")
         if every:
-            line("`resume` from Postgres: reads every change since the last run from its change log, updates and deletes included.")
+            line("`resume` from Postgres, MySQL and MariaDB: reads every change since the last run from the change log, updates and deletes included.")
             line("`resume` from CSV, JSON and Parquet: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
                  "included. [Prepare Postgres](postgres.html#follow-changes) first.")
+        elif source == "mysql":
+            line("`resume`: reads every change since the last run from the binary log, updates and deletes "
+                 "included. [Prepare MySQL](mysql.html#follow-changes) first.")
         elif from_files:
             line("`resume`: reads only files that were not loaded before.")
     elif name == "write":
@@ -38,8 +41,8 @@ def of(name, source=None, to=None):
             line("`append`: adds a new file and leaves the existing ones alone. `path` must be a folder.")
         if merges:
             line("`merge`: updates the rows whose key exists, and adds the others."
-                 + (" After `resume` from Postgres, it also removes rows that were deleted. Not for files." if every
-                    else " With `read: resume`, it also removes rows that were deleted." if source == "postgres" else ""))
+                 + (" After `resume` from Postgres, MySQL or MariaDB, it also removes rows that were deleted. Not for files." if every
+                    else " With `read: resume`, it also removes rows that were deleted." if source in ("mysql", "postgres") else ""))
     elif name == "key":
         line("One column: `key: id`")
         line("Several columns, if only together they identify a row: `key: [order_id, line]`")
@@ -78,7 +81,7 @@ def of(name, source=None, to=None):
         line("`true`: all tables are read as of the same moment and appear at the same moment. If one fails, none is changed.")
     elif name == "profile":
         line("`auto`: a full read is one commit. Reading with a cursor makes several for tables above 10 GB."
-             + (" `resume` always makes several." if every or source in ("postgres", *FILES) else ""))
+             + (" `resume` always makes several." if every or source in ("mysql", "postgres", *FILES) else ""))
         line("`small`: one commit for each table. If the load fails, it starts again.")
         line("`large`: several commits, and a failed load continues after the last one. With `read: full`, "
              "parts of the table are read at different moments.")

@@ -129,7 +129,7 @@ streams:
 - **If you change it,** `write: merge` reads everything again. `write: append` refuses until the old condition is back or the target is dropped. `write: replace` needs nothing.
 - **A row that no longer matches** stays in the destination with `write: merge` or `append`. Only `replace` removes it.
 - **A condition on the current time or on other tables** needs `read: full`. With a cursor, a row that starts to match later would be missed.
-- **Not with `read: resume`** in Postgres.
+- **Not with `read: resume`** in Postgres, MySQL or MariaDB.
 - **Keep secrets out of it.** It is shown in the plan and saved in the destination.
 
 ## columns
@@ -231,10 +231,13 @@ streams:
 
 They follow the source, unless you choose one with `as`:
 
-| In Postgres | To Postgres | To DuckDB | To MySQL | To SQLite | To files |
-|---|---|---|---|---|---|
-| `public.orders` | `public.orders` | `main.orders` | `orders` | `orders` | `public.orders` |
-| `sales.orders` | `sales.orders` | `sales.orders` | `sales.orders` | `sales_orders` | `sales.orders` |
+| Destination | `public.orders` in Postgres | `sales.orders` in Postgres |
+|---|---|---|
+| Postgres | `public.orders` | `sales.orders` |
+| DuckDB | `main.orders` | `sales.orders` |
+| MySQL | `orders` | `sales.orders` |
+| SQLite | `orders` | `sales_orders` |
+| Files | `public.orders` | `sales.orders` |
 
 - **The default schema** of the source becomes the default one of the destination: `public` in Postgres, `main` in DuckDB, and in MySQL the database in the address.
 - **SQLite has no schemas,** so any other schema becomes the start of the name.
