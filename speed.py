@@ -31,6 +31,8 @@ def known(source, to):
 
 def show(source, to):
     runs = DATA["routes"][f"{source}-{to}"]
+    stopped = DATA.get("stopped", {}).get(f"{source}-{to}", {})
+    missing = lambda tool: stopped.get(tool, "over 2.5 min")
     title = f"{scenarios.SHORT[source]} to {scenarios.SHORT[to]}"
     lines = {tool: [(r["rows"], r["wall"]) for r in found] for tool, found in runs.items()}
     last = max(DATA["sizes"])
@@ -75,7 +77,7 @@ def show(source, to):
             places[-1] = HEIGHT - BOTTOM + 2
     for (at, end, tool, _), place in zip(ends, places):
         look = ' class="us"' if tool == "Elver" else ""
-        took = seconds(slowest[tool]) if lines[tool][-1][0] == last else "over 2.5 min"
+        took = seconds(slowest[tool]) if lines[tool][-1][0] == last else missing(tool)
         out.append(f'<path class="lead-line" d="M{end + 6:.1f} {at:.1f}L{WIDTH - RIGHT + 14} {place:.1f}"/>'
                    f'<text{look} x="{WIDTH - RIGHT + 18}" y="{place + 4:.1f}">{tool} <tspan>{took}</tspan></text>')
     edges = [x(0)] + [(x(a) + x(b)) / 2 for a, b in zip(DATA["sizes"], DATA["sizes"][1:])] + [WIDTH - RIGHT + 6]
@@ -92,7 +94,7 @@ def show(source, to):
     full = lambda tool: {r["rows"]: r for r in runs[tool]}
     for tool in sorted(runs, key=lambda t: (last not in full(t), full(t).get(last, runs[t][-1])["wall"])):
         found = full(tool)
-        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else 'over 2.5 min'}</td>" for n in DATA["sizes"])
+        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else missing(tool)}</td>" for n in DATA["sizes"])
         big = found.get(last)
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""
