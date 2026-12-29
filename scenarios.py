@@ -8,36 +8,39 @@ import re
 
 NAMES = {
     "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files", "mysql": "MySQL",
-    "parquet": "Parquet files", "postgres": "Postgres", "sqlite": "SQLite",
+    "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server",
+    "sqlite": "SQLite",
 }
 SHORT = {**NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
 FILES = {"csv", "json", "parquet"}
 SERVERS = {
     "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
+    "sqlserver": ("MSSQL_URL", "sqlserver://user:password@localhost:1433/shop"),
 }
-FOLLOWED = {"mysql", "postgres"}  # `read: resume` reads their change log.
+FOLLOWED = {"mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
 TEXT = {"csv", "json"}  # They do not say which types they hold.
 
 FROM = {
     "csv": "{ path: data }", "json": "{ path: data }", "parquet": "{ path: data }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
-    "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
+    "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
     "csv": "{ path: out }", "json": "{ path: out }", "parquet": "{ path: out }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
-    "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
+    "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
 
 # An example of settings for one table.
 OWN = {
     "csv": 'from: { delimiter: ";" }', "json": "from: { sample_rows: 0 }", "parquet": "from: { nanoseconds: cut }",
-    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlite"], 'from: { where: "total > 100" }'),
+    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlserver", "sqlite"], 'from: { where: "total > 100" }'),
 }
 OWN_TO = {
     **dict.fromkeys(["csv", "json", "parquet"], "to: { partition_by: country }"),
     "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
+    "sqlserver": "to: { lock_timeout: 60 }",
 }
 
 # In the order of the menu: how it is called after "Load from Postgres to DuckDB,".
@@ -63,6 +66,12 @@ LABELS = {
     "skip": "everything but bad rows",
     "save": "everything, with bad rows apart",
 }
+
+
+def label(name, source):
+    if name == "history" and source == "sqlserver":
+        return "the history of changes"
+    return LABELS[name]
 
 
 def possible(name, source, to):
@@ -132,7 +141,7 @@ def pipeline(name, source, to):
             rest = "settings: { together: true }"
     elif name == "move":
         file, rest = "move.yaml", "settings: { together: true }"
-        if to in ("mysql", "sqlite"):
+        if to in ("mysql", "sqlite", "sqlserver"):
             rest = f"settings: {{ write: merge{key}, read: full, together: true }}"
     elif name == "columns":
         streams = (
@@ -202,7 +211,7 @@ def finish(to):
     """The SQL that gives moved tables what Elver does not copy."""
     if to == "sqlite":
         return "CREATE INDEX orders_customer ON orders (customer_id);"
-    if to == "mysql":
+    if to in ("mysql", "sqlserver"):
         return ("ALTER TABLE orders ADD FOREIGN KEY (customer_id)\n  REFERENCES customers (id);"
                 "\nCREATE INDEX orders_updated ON orders (updated_at);")
     keys = "ALTER TABLE customers ADD PRIMARY KEY (id);\nALTER TABLE orders ADD PRIMARY KEY (id);"

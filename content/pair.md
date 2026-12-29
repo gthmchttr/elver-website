@@ -76,6 +76,17 @@ They go under `to`, next to the name of the connector.
 - **Tables cannot be altered, emptied or dropped** while they are read. Reading and writing them is fine.
 - **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.
 
+@when from=sqlserver
+- **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
+- **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
+- **Snapshot isolation** has to be allowed in the database, unless you set `consistency`. [How to](sqlserver.html#before-the-first-load)
+- **Deletes** are only noticed by `read: resume`, which is CDC (change data capture) through Change Tracking. A cursor cannot see them.
+- **CDC** needs change tracking on the database and on each table, and a primary key. [What it needs](sqlserver.html#cdc).
+- **With `read: resume`,** `where` is not possible, and views and tables in memory are not followed.
+- **Views and tables without an index** are read by one lane.
+- **Tables cannot be altered or emptied** while they are read, or the load fails. Writing them is fine.
+- **A time with seven digits after the point** loses the last one. `elver plan` names such columns.
+
 @when from=sqlite
 - **No change log:** `read: resume` is not possible. Use a cursor for new and changed rows.
 - **Deletes** are only noticed when the whole table is loaded.
@@ -126,6 +137,15 @@ They go under `to`, next to the name of the connector.
 - **Exact numbers** can have up to 65 digits, 30 of them after the point. Dates start with the year 1000. There is no `NaN` and no infinity.
 - **Proxies** that hand each transaction to another connection do not work.
 - **Disk space:** a replace holds the old and the new rows for a moment.
+
+@when to=sqlserver
+- **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
+- **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
+- **A table that a foreign key points to** cannot be replaced if that would delete or change rows of other tables. Use `merge`.
+- **Text in a key** can have at most 850 characters. Keys that differ only in trailing spaces, or in case or accents where the column ignores them, make a merge fail.
+- **Computed, `rowversion`, `geometry`, `geography` and encrypted columns** cannot be written.
+- **Dates** go from year 1 to 9999. There is no `NaN` and no infinity.
+- **One load at a time** writes a table. A second one waits.
 
 @when to=postgres
 - **Versions:** Postgres 15 to 19.

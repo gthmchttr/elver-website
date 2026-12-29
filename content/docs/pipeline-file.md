@@ -114,7 +114,7 @@ streams:
 
 ## where
 
-Loads only the rows for which a condition is true. It is a setting of the source, which has to be a database: MySQL, Postgres, SQLite or DuckDB.
+Loads only the rows for which a condition is true. It is a setting of the source, which has to be a database: MySQL, Postgres, SQL Server, SQLite or DuckDB.
 
 ```yaml part
 streams:
@@ -129,7 +129,7 @@ streams:
 - **If you change it,** `write: merge` reads everything again. `write: append` refuses until the old condition is back or the target is dropped. `write: replace` needs nothing.
 - **A row that no longer matches** stays in the destination with `write: merge` or `append`. Only `replace` removes it.
 - **A condition on the current time or on other tables** needs `read: full`. With a cursor, a row that starts to match later would be missed.
-- **Not with `read: resume`** in Postgres, MySQL or MariaDB.
+- **Not with `read: resume`** in Postgres, MySQL, MariaDB or SQL Server.
 - **Keep secrets out of it.** It is shown in the plan and saved in the destination.
 
 ## columns
@@ -236,10 +236,11 @@ They follow the source, unless you choose one with `as`:
 | Postgres | `public.orders` | `sales.orders` |
 | DuckDB | `main.orders` | `sales.orders` |
 | MySQL | `orders` | `sales.orders` |
+| SQL Server | `dbo.orders` | `sales.orders` |
 | SQLite | `orders` | `sales_orders` |
 | Files | `public.orders` | `sales.orders` |
 
-- **The default schema** of the source becomes the default one of the destination: `public` in Postgres, `main` in DuckDB, and in MySQL the database in the address.
+- **The default schema** of the source becomes the default one of the destination: `public` in Postgres, `main` in DuckDB, `dbo` in SQL Server, and in MySQL the database in the address.
 - **SQLite has no schemas,** so any other schema becomes the start of the name.
 - **Files** keep the name you wrote, which `{stream}`, `{schema}` and `{table}` in a `path` can use.
 - **No two tables** can have the same name in the destination.

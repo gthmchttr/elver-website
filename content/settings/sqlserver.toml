@@ -1,0 +1,183 @@
+[[both]]
+name = "url"
+default = "the separate settings below"
+meaning = "Everything in one address. A separate setting wins over the same part of it."
+accepts = [
+  '''`sqlserver://user:password@host:1433/database`, or `mssql://`. Every part can be left out''',
+  '''`?` and more settings at the end: `instance`, `sslmode`, `sslrootcert`, `sslcert`, `sslkey` and `connect_timeout`''',
+  '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
+]
+example = "url: sqlserver://loader@db.example.com/shop?sslmode=verify-full"
+
+[[both]]
+name = "host"
+default = "`localhost`"
+meaning = "Where the server is."
+accepts = [
+  '''A name: `db.example.com`''',
+  '''An address: `10.0.0.5`''',
+  '''Several, with commas between them: Elver tries them in turn''',
+]
+example = "host: db.example.com"
+
+[[both]]
+name = "port"
+default = "`1433`"
+meaning = "The port of the server."
+accepts = [
+  '''A whole number from `1` to `65535`''',
+]
+example = "port: 14330"
+
+[[both]]
+name = "database"
+default = "the one that the server opens for this user"
+meaning = "The database to load from or into."
+accepts = [
+  '''The name of a database that exists''',
+]
+example = "database: shop"
+
+[[both]]
+name = "user"
+default = "`sa`"
+meaning = "Who to log in as, with a login of SQL Server. A user of its own with few rights is safest."
+accepts = [
+  '''The name of a SQL Server login. Windows logins are not supported''',
+]
+example = "user: loader"
+
+[[both]]
+name = "password"
+default = "none"
+meaning = "Keep it in an environment variable. It is never shown in errors or logs."
+accepts = [
+  '''Any text. Put it in quotes if you write it into the file and it is only digits''',
+  '''`${MSSQL_PASSWORD}`: taken from the environment variable''',
+]
+example = "password: ${MSSQL_PASSWORD}"
+
+[[both]]
+name = "sslmode"
+default = "`prefer`: encrypted if the server offers it"
+meaning = "Whether the connection is encrypted, and how the server is checked. The login is always encrypted."
+accepts = [
+  '''`disable`: only the login is encrypted''',
+  '''`prefer`: encrypted if the server offers it, and otherwise only the login''',
+  '''`require`: always encrypted, but does not check who the server is''',
+  '''`verify-ca`: also checks that an authority you trust signed the certificate''',
+  '''`verify-full`: also checks that the certificate is for this host. The only safe choice on a network you do not trust''',
+]
+example = "sslmode: verify-full"
+
+[[both]]
+name = "sslrootcert"
+default = "the authorities the system trusts"
+meaning = "A PEM file with the authority to trust, for servers with a certificate of their own or of a cloud provider."
+accepts = [
+  '''The path of a PEM file. With `sslmode: require`, the certificate is then checked as with `verify-ca`''',
+  '''`system`: the authorities the system trusts, with `verify-full`''',
+]
+example = "sslmode: verify-full\nsslrootcert: /etc/ssl/rds-ca.pem"
+
+[[both]]
+name = "sslcert"
+default = "none"
+meaning = "A PEM file with a client certificate, for servers that ask for one. Needs `sslkey`."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "sslkey"
+default = "none"
+meaning = "A PEM file with the key of the client certificate."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "connect_timeout"
+default = "`10`"
+meaning = "How many seconds to wait for one server."
+accepts = [
+  '''A whole number of seconds, from `1` to `3600`''',
+]
+example = "connect_timeout: 30"
+
+[[both]]
+name = "instance"
+default = "none"
+meaning = "The name of the instance, if the server has several. Its SQL Server Browser, on UDP port 1434, then says which port it has."
+accepts = [
+  '''The name of an instance, such as `SQLEXPRESS`''',
+]
+example = "host: db.example.com\ninstance: SQLEXPRESS"
+
+[[both]]
+name = "access_token"
+default = "none"
+meaning = "An access token of Microsoft Entra ID, used instead of user and password. It needs an encrypted connection."
+accepts = [
+  '''A token as text''',
+  '''`${MSSQL_TOKEN}`: taken from the environment variable''',
+]
+example = "access_token: ${MSSQL_TOKEN}"
+
+[[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''Text stands in single quotes. Names stand in square brackets or double quotes''',
+  '''Not together with `read: resume`''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid' AND total > 100"'''
+
+[[read]]
+name = "types"
+default = "from the type of each column"
+meaning = "Other types for some columns."
+accepts = [
+  '''For the column of every table: `types: { created: timestamptz }`''',
+  '''One of these, where the column allows it:''',
+  '''`text`: any column, as text''',
+  '''`smallint`, `int`, `bigint`: a whole number, as a wider one''',
+  '''`json`: text, as JSON''',
+  '''`timestamptz`: a `datetime2`, `datetime` or `smalldatetime` whose times are in UTC''',
+]
+example = "types: { level: int, created: timestamptz, spent: text }"
+
+[[read]]
+name = "consistency"
+default = "`snapshot`"
+meaning = "How all rows are from one moment."
+accepts = [
+  '''`snapshot`: what was committed at one moment. The database needs `ALLOW_SNAPSHOT_ISOLATION`. Others can write meanwhile''',
+  '''`lock`: keeps others from writing to the tables until they are read''',
+  '''`none`: rows that are written during the load may be missing or be there twice''',
+]
+example = "consistency: lock"
+
+[[read]]
+name = "read_only"
+default = "`false`"
+meaning = "For an availability group: asks for a copy that may only be read."
+accepts = [
+  '''`true`: asks for such a copy''',
+  '''`false`: does not ask''',
+]
+example = "read_only: true"
+
+[[write]]
+name = "lock_timeout"
+default = "`300`"
+meaning = "How many seconds to wait until others release the table."
+accepts = [
+  '''A whole number of seconds, from `1` to `86400`, which is a day''',
+]
+example = "lock_timeout: 60"

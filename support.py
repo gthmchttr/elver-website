@@ -3,8 +3,9 @@
 import html
 
 NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "mysql": "MySQL", "parquet": "Parquet",
-         "postgres": "Postgres", "sqlite": "SQLite"}
-FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "mysql", "postgres", "sqlite")
+         "postgres": "Postgres", "sqlite": "SQLite",
+         "sqlserver": "SQL Server"}
+FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "mysql", "postgres", "sqlite", "sqlserver")
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
 NOTHING = '<span class="none">Not for tables</span>'
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
@@ -23,12 +24,14 @@ READ = [
         **each(FILES, "yes", "new files", "Loads the files that are new since the last run"),
         "postgres": ("yes", "every change", "Every insert, update and delete since the last run"),
         "mysql": ("yes", "every change", "Every insert, update and delete since the last run, from the binary log"),
+        "sqlserver": ("yes", "every change", "Every insert, update and delete since the last run, through Change Tracking"),
         "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
         "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
     }),
     ("Notice deleted rows", "", "", {
         **each(NAMES, "no", "", "Use `read: full` with `write: replace` to drop them"),
         "mysql": ("yes", "with resume", "With `read: resume`"),
+        "sqlserver": ("yes", "with resume", "With `read: resume`"),
         "postgres": ("yes", "with resume", "With `read: resume`"),
     }),
     ("Load only some rows", "where", FILE + "from-and-to", {
@@ -62,7 +65,7 @@ WRITE = [
     }),
     ("Remove deleted rows", "", "", {
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and removed"),
-        **each(TABLES, "yes", "from Postgres, MySQL", "With `write: merge`, from a Postgres, MySQL or MariaDB source read with `resume`"),
+        **each(TABLES, "yes", "after CDC", "With `write: merge`, from a Postgres, MySQL, MariaDB or SQL Server source read with `resume`"),
     }),
     ("Several tables in one commit", "together", FILE + "together", {
         **each(FILES, "no", "", "Each table has its own files, and those change one at a time"),

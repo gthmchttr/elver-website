@@ -29,8 +29,8 @@ Elver itself compares the number of rows sent and received before every commit.
 
 ## Safe connections and few rights
 
-- **Use `sslmode: verify-full`** for Postgres and MySQL on a network you do not trust.
-- **Give Elver a user of its own** with only the rights it needs, in [Postgres](postgres.html#rights) and in [MySQL](mysql.html#rights).
+- **Use `sslmode: verify-full`** for Postgres, MySQL and SQL Server on a network you do not trust.
+- **Give Elver a user of its own** with only the rights it needs, in [Postgres](postgres.html#rights), [MySQL](mysql.html#rights) and [SQL Server](sqlserver.html#rights).
 - **Keep passwords in environment variables,** not in the file.
 
 ## Room for the load
@@ -41,6 +41,7 @@ Elver itself compares the number of rows sent and received before every commit.
 - **Files of SQLite and DuckDB** cannot be written by another program during a load.
 - **If you use CDC with Postgres,** set `max_slot_wal_keep_size`. [Why](postgres.html#cdc).
 - **If you use CDC with MySQL or MariaDB,** set `binlog_expire_logs_seconds` to several days. [Why](mysql.html#cdc).
+- **If you use CDC with SQL Server,** set `CHANGE_RETENTION` to several days. [Why](sqlserver.html#cdc).
 
 ## Tables that exist already
 

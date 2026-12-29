@@ -46,7 +46,9 @@ MYSQL = os.environ["ELVER_RECORD_MYSQL"]
 MYSQL_CLI = shlex.split(os.environ.get("ELVER_RECORD_MYSQL_CLI", "mysql"))
 S3, S3_KEYS = os.environ["ELVER_RECORD_S3"], os.environ["ELVER_RECORD_S3_KEYS"].split(":")
 BUCKET, BUCKET_IN_USE = "acme-lake", threading.Lock()
-ADDRESS = {"postgres": SERVER, "mysql": MYSQL}
+MSSQL = os.environ["ELVER_RECORD_MSSQL"]
+MSSQL_CLI = shlex.split(os.environ["ELVER_RECORD_MSSQL_CLI"])
+ADDRESS = {"postgres": SERVER, "mysql": MYSQL, "sqlserver": MSSQL}
 START = datetime.datetime(2026, 1, 1)
 CUSTOMERS, ORDERS, INVOICES = 1000, 5000, 300
 
@@ -89,6 +91,31 @@ def mysql(sql, database=""):
     if done.returncode:
         raise RuntimeError(done.stderr)
     return done.stdout.strip("\n")
+
+
+def mssql(sql, database="master"):
+    """Rows as text, with tabs between the columns."""
+    done = subprocess.run([*MSSQL_CLI, "-d", database, "-I", "-b", "-h", "-1", "-W", "-s", "\t"],
+                          input="SET NOCOUNT ON\nGO\n" + sql + "\nGO\n", text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stdout + done.stderr)
+    return done.stdout.strip("\n")
+
+
+def mssql_fill(name):
+    """The tables of the examples, in a database that exists."""
+    rows = lambda table, all: "".join(
+        "insert into " + table + " values " + values(all[at:at + 1000]).replace("),(", "),\n(") + ";\n" for at in range(0, len(all), 1000))
+    mssql("create schema billing;", name)
+    mssql(TABLES.format(text="nvarchar(200)", time="datetimeoffset(6)")
+          + "create table billing.invoices(id bigint primary key, order_id bigint, amount decimal(12,2));\n"
+          + rows("billing.invoices", [(i, i, i) for i in range(1, INVOICES + 1)])
+          + rows("orders", orders(1, ORDERS)) + rows("customers", customers()), name)
+
+
+def mssql_drop(name):
+    mssql(f"if db_id('{name}') is not null begin alter database {name} set single_user with rollback "
+          f"immediate; drop database {name}; end")
 
 
 def bucket():
@@ -175,6 +202,21 @@ class Place:
     def database(self, connector, name, full):
         """A new database, with the tables of the examples if it is `full`."""
         self.dbs.append((connector, name))
+        if connector == "sqlserver":
+            mssql_drop(name)
+            mssql(f"create database {name};")
+            if self.name == "save" and not full:  # `elver errors` reads the destination.
+                mssql(f"alter database {name} set allow_snapshot_isolation on;")
+            if full:
+                mssql(f"alter database {name} set allow_snapshot_isolation on;")
+                mssql_fill(name)
+                if self.name in ("follow", "history"):
+                    mssql(f"alter database {name} set change_tracking = on (change_retention = 7 days, "
+                          "auto_cleanup = on);")
+                    mssql("".join(f"alter table {t} enable change_tracking;"
+                                  for t in ("dbo.orders", "dbo.customers", "billing.invoices")), name)
+            scheme, rest = ADDRESS[connector].split("://")
+            return f"{scheme}://{rest}/{name}"
         if connector == "postgres":
             psql(f"drop database if exists {name} with (force)")
             psql(f"create database {name} template {'rec_template' if full else 'template1'}")
@@ -219,7 +261,10 @@ class Place:
             db.execute("insert into orders values " + values(orders(1, ORDERS)))
             db.execute("insert into customers values " + values(customers()))
             db.close()
-        if self.name == "save" and kind not in scenarios.FILES:
+        if self.name == "save" and kind == "sqlserver":
+            self.sql("from", "alter table orders add note nvarchar(20);")
+            self.sql("from", "update orders set note = nchar(55296) where id = 4000;")
+        elif self.name == "save" and kind not in scenarios.FILES:
             wrong = {"sqlite": "total = 'n/a'", "mysql": "updated_at = '0000-00-00'"}.get(kind, "updated_at = 'infinity'")
             self.sql("from", f"update orders set {wrong} where id = 4000")
         self.upload()
@@ -250,7 +295,10 @@ class Place:
             write_file(d / f"data/orders/2026-02.{kind}", ORDER, [ADDED, CHANGED])
             self.upload()
         elif kind in scenarios.SERVERS:
-            (psql if kind == "postgres" else mysql)(";".join(CHANGE), self.dbs[0][1])
+            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql}[kind]
+            # The table may have more columns than the rows that are added, so they are named.
+            named = f"orders ({', '.join(ORDER)}) values"
+            run(";".join(CHANGE).replace("orders values", named), self.dbs[0][1])
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             for sql in CHANGE:
@@ -277,7 +325,8 @@ class Place:
             return total
         sql = f"select count(*) from {table}"
         if self.to in scenarios.SERVERS:
-            return int((psql if self.to == "postgres" else mysql)(sql, self.dbs[-1][1]))
+            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql}[self.to]
+            return int(run(sql, self.dbs[-1][1]))
         if self.to == "sqlite":
             db = sqlite3.connect(self.dir / "copy.db")
         else:
@@ -294,6 +343,9 @@ class Place:
             return found.split("|") if found else None
         if kind == "mysql":
             found = mysql(text, self.dbs[0 if side == "from" else -1][1])
+            return found.split("\t") if found else None
+        if kind == "sqlserver":
+            found = mssql(text, self.dbs[0 if side == "from" else -1][1])
             return found.split("\t") if found else None
         name = dict(sqlite="app.db", duckdb="shop.duckdb") if side == "from" else dict(sqlite="copy.db", duckdb="warehouse.duckdb")
         db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
@@ -317,6 +369,9 @@ class Place:
         if self.s3:
             BUCKET_IN_USE.release()
         for connector, name in self.dbs:
+            if connector == "sqlserver":
+                mssql_drop(name)
+                continue
             if connector == "mysql":
                 mysql(f"drop database {name}" + ("; drop database if exists billing" if self.name == "whole" else ""))
                 continue
@@ -370,7 +425,7 @@ def record(base, name, source, to):
         out = {"check": place.show(f"elver check {file}")}
         if source in scenarios.SERVERS:
             variable = scenarios.SERVERS[source][0]
-            wrong = {variable: place.env[variable].replace(":secret@", ":wrong@")}
+            wrong = {variable: re.sub(r"(://[^:/@]*):[^@]*@", r"\1:wrong@", place.env[variable])}
             out["bad"] = place.show(f"elver check {file}", wrong, (1, 2))
         elif name == "cloud" and source in scenarios.FILES:
             out["bad"] = place.show(f"elver check {file}", {"AWS_SECRET_ACCESS_KEY": "wrong"}, (1, 2))
@@ -384,7 +439,7 @@ def record(base, name, source, to):
         out["run"] = place.show(f"elver run {file}")
         table, first, second = expected(name)
         if name == "whole" and to in scenarios.FILES:
-            table = {"postgres": "public.", "duckdb": "main."}.get(source, "") + table
+            table = {"postgres": "public.", "duckdb": "main.", "sqlserver": "dbo."}.get(source, "") + table
         if source in scenarios.FILES and name in ("all", "folders", "split", "cloud"):
             second = ORDERS + 2
         if source in scenarios.FILES and name == "save":
@@ -510,6 +565,8 @@ def templates():
 
 def main():
     wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures", "output"]
+    one = next((w.removeprefix("with:") for w in wanted if w.startswith("with:")), None)
+    pairs = [p for p in scenarios.pairs() if not one or one in p]
     OUT.mkdir(parents=True, exist_ok=True)
     if "settings" in wanted:
         check_settings()
@@ -523,9 +580,13 @@ def main():
     templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql))
-                    for s, t in scenarios.pairs()}
-            write("types", {key: run.result() for key, run in runs.items()})
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql))
+                    for s, t in pairs}
+            found = {key: run.result() for key, run in runs.items()}
+            if one:
+                found = json.loads((OUT / "types.json").read_text()) | found
+                found = {f"{s}-{t}": found[f"{s}-{t}"] for s, t in scenarios.pairs()}
+            write("types", found)
         if "failures" in wanted:
             runs = {n: pool.submit(in_place, base, n.replace("-", "_"), s, t, make,
                                    f"/tmp/loads-{n}")
@@ -534,7 +595,7 @@ def main():
     if "output" in wanted:
         with tempfile.TemporaryDirectory() as base:
             record_output.record(base, Place, write_file)
-    jobs = [(n, s, t) for s, t in scenarios.pairs() if s in wanted for n in scenarios.scenarios(s, t)]
+    jobs = [(n, s, t) for s, t in pairs if s in wanted or one for n in scenarios.scenarios(s, t)]
     found, failed = {}, 0
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         for job, run in [(j, pool.submit(record, base, *j)) for j in jobs]:

@@ -20,7 +20,7 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 @when to=postgres
 - **For large tables,** create an index on the key: `CREATE UNIQUE INDEX ON orders (id);`
 
-@when to=mysql
+@when to=mysql,sqlserver
 - **A table that Elver creates here** gets `id` as its primary key.
 
 # new
@@ -33,14 +33,18 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 @when from=duckdb
 - **The newest row waits** for the next run, because {{from}} does not say that `id` is unique. No row is loaded twice.
 
-@when from=mysql,postgres,sqlite
+@when from=mysql,postgres,sqlite,sqlserver
 - **Use a unique column.** If several rows can share the newest value, they wait for the next run, so that none is missed.
 
 # follow
 title: Every change, with deletes
 The first run copies the tables. Each later one loads every insert, update and delete since then, so the copy equals the original.
 
+@when from=mysql,postgres
 - **This is CDC:** the changes are read from the log of {{from}}, not found by searching the tables.
+
+@when from=sqlserver
+- **This is CDC,** through Change Tracking: {{from}} says which rows changed, and the tables are not searched for them.
 
 @when from=postgres
 - **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#cdc).
@@ -48,7 +52,14 @@ The first run copies the tables. Each later one loads every insert, update and d
 @when from=mysql
 - **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#cdc).
 
+@when from=sqlserver
+- **It needs** snapshot isolation, change tracking on the database and on each table, and a primary key on each table: [prepare SQL Server](sqlserver.html#cdc).
+
+@when from=mysql,postgres
 - **`together: true`** lets all tables share one place in the log, and commits their changes at once.
+
+@when from=sqlserver
+- **`together: true`** is for tables that belong together: each commit then holds whole transactions.
 
 @when from=postgres
 - **Set `max_slot_wal_keep_size` in Postgres.** It keeps its log until Elver has read it, so a pipeline that stops running can fill the disk.
@@ -57,21 +68,38 @@ The first run copies the tables. Each later one loads every insert, update and d
 - **Keep the binary log long enough.** MySQL deletes it after `binlog_expire_logs_seconds`, whether Elver has read it or not. If more time than that passes between two runs, the tables must be copied again.
 - **Some changes need a new copy,** such as `TRUNCATE`. Elver stops and says why. [Which changes](mysql.html#when-a-table-is-copied-again)
 
+@when from=sqlserver
+- **Keep changes long enough.** SQL Server forgets them after `CHANGE_RETENTION`, whether Elver has read them or not. If more time than that passes between two runs, the tables must be copied again.
+- **Some changes need a new copy,** such as `TRUNCATE TABLE`. Elver stops and says why. [Which changes](sqlserver.html#when-a-table-is-copied-again)
+
 @when to=postgres
 - **For large tables,** create an index on the key: `CREATE UNIQUE INDEX ON orders (id);`
 
 # history
 title: The history of every change
+@when from=mysql,postgres
 Each run adds one row for every insert, update and delete since the last one.
 
+@when from=sqlserver
+Each run adds one row for every row that was inserted, updated or deleted since the last one.
+
 - **Two extra columns** describe the change: `_elver_deleted` is true if the row was deleted, and `_elver_seq` puts the changes in order.
+
+@when from=mysql,postgres
 - **This is CDC:** the changes are read from the log of {{from}}.
+
+@when from=sqlserver
+- **This is CDC,** through Change Tracking.
+- **Not every value is kept.** {{from}} remembers which rows changed. Several changes of one row between two runs arrive as one, with the row as it is then.
 
 @when from=postgres
 - **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#cdc).
 
 @when from=mysql
 - **It needs** the binary log with whole rows, a user with the right to read it, and a key on each table: [prepare MySQL](mysql.html#cdc).
+
+@when from=sqlserver
+- **It needs** snapshot isolation, change tracking on the database and on each table, and a primary key on each table: [prepare SQL Server](sqlserver.html#cdc).
 
 # files
 title: Only new files
@@ -114,6 +142,9 @@ title: The whole database
 @when from=duckdb
 `streams: all` takes every table of every schema. `streams: ["main.*"]` takes one schema.
 
+@when from=sqlserver
+`streams: all` takes every table of every schema of the database. `streams: ["dbo.*"]` takes one schema.
+
 @when from=postgres
 `streams: all` takes every table of every schema. `streams: ["public.*"]` takes one schema.
 
@@ -131,6 +162,30 @@ title: The whole database
 
 @when from=postgres to=mysql
 - **Tables of the schema `public`** arrive in the database of the address. Another schema becomes a database: `billing.invoices` arrives in the database `billing`.
+
+@when from=postgres to=sqlserver
+- **The schema `public` becomes `dbo`,** the default of SQL Server. Others stay: `billing.invoices` arrives as `billing.invoices`.
+
+@when from=duckdb to=sqlserver
+- **The schema `main` becomes `dbo`,** the default of SQL Server. Others stay as they are.
+
+@when from=sqlserver to=postgres
+- **The schema `dbo` becomes `public`,** the default of Postgres. Others stay: `billing.invoices` arrives as `billing.invoices`.
+
+@when from=sqlserver to=duckdb
+- **The schema `dbo` becomes `main`,** the default of DuckDB. Others stay: `billing.invoices` arrives as `billing.invoices`.
+
+@when from=sqlserver to=mysql
+- **Tables of the schema `dbo`** arrive in the database of the address. Another schema becomes a database: `billing.invoices` arrives in the database `billing`.
+
+@when from=sqlserver to=sqlserver
+- **Schemas stay:** `dbo.orders` arrives as `dbo.orders`, and `billing.invoices` as `billing.invoices`.
+
+@when from=sqlserver to=sqlite
+- **SQLite has no schemas.** `dbo.orders` arrives as `orders`, and `billing.invoices` as `billing_invoices`.
+
+@when from=sqlserver to=files
+- **Names keep their schema,** as in `out/dbo.orders`. To choose the folders, write `{schema}` and `{table}` in `path`.
 
 @when from=duckdb to=postgres
 - **The schema `main` becomes `public`,** the default of Postgres. Others stay as they are.
@@ -165,7 +220,7 @@ Copy the tables once, add what Elver does not copy, compare, and point your prog
 @when to=postgres
 3. Add the keys, foreign keys and indexes.
 
-@when to=mysql
+@when to=mysql,sqlserver
 3. Add the foreign keys and indexes. `write: merge` has already created the primary keys.
 
 @when to=duckdb
@@ -194,7 +249,7 @@ Loads the orders for which a condition is true, and all customers. {{from}} appl
 @when to=databases
 - **With `write: merge` or `append`,** a row that no longer matches stays in {{to}}. Only `replace` removes it.
 
-@when from=mysql,postgres
+@when from=mysql,postgres,sqlserver
 - **Not with `read: resume`.** Use a cursor, or read everything.
 
 - **Keep secrets out of it.** It is shown in the plan and saved in the destination.
@@ -283,6 +338,9 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=mysql
 - **Bad here:** an order whose `updated_at` is `0000-00-00`, which is no date.
 
+@when from=sqlserver
+- **Bad here:** an order whose `note` holds half of a character, which `nvarchar` allows and which is not text.
+
 @when from=postgres,duckdb
 - **Bad here:** an order whose `updated_at` is `infinity`, which other systems cannot hold.
 
@@ -297,6 +355,9 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 
 @when to=databases
 - **Both tables change** in the same commit.
+
+@when to=sqlserver
+- **To show the saved rows,** Elver reads them from SQL Server, so that database also needs [snapshot isolation](sqlserver.html#before-the-first-load).
 
 @when to=files
 - **`orders_errors`** is written just before `orders`.

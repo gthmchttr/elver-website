@@ -24,6 +24,7 @@ A table is split into parts that do not overlap, and several parts move at the s
 |---|---|---|
 | Postgres | Ranges of disk blocks | Each lane has its own connection |
 | MySQL | Ranges of the primary key | Each lane has its own connection |
+| SQL Server | Ranges of the first column of an index | Each lane has its own connection |
 | DuckDB | Ranges of row numbers | Lanes fill one staging table together |
 | SQLite | Ranges of row numbers | One lane, because SQLite allows one writer |
 | CSV, JSON | Parts of a large plain file, or several files | Lanes fill one file together |
@@ -45,11 +46,13 @@ MySQL ends a transaction whenever a table is made or changed. New tables and rep
 
 In a database, the receipts live in a small table called `_etl_commits`. Next to files, they live in the folder `.elver`. Keep them: they are how Elver knows what is already there.
 
+SQL Server can change its tables within a transaction, so tables, rows and receipts are committed in one, from staging tables that are filled first.
+
 A rerun neither duplicates nor loses rows in the range being loaded.
 
 ## Changes in a log
 
-With `read: resume` on Postgres, Elver tells the source after each commit which part of its log it may let go. MySQL and MariaDB keep no place for a reader, and delete their log after a set time. If the source has already dropped changes that were never loaded, the run stops and says so. It never skips over them.
+With `read: resume` on Postgres, Elver tells the source after each commit which part of its log it may let go. MySQL, MariaDB and SQL Server keep no place for a reader, and delete their log after a set time. If the source has already dropped changes that were never loaded, the run stops and says so. It never skips over them.
 
 ## Large loads
 

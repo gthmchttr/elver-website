@@ -38,6 +38,17 @@ DB = {
         ("datetime", "'2026-01-31 10:30:00'"), ("timestamp", "'2026-01-31 10:30:00'"), ("year", "2026"),
         ("json", "'{\"a\": 1}'"), ("point", "point(1, 2)"),
     ],
+    "sqlserver": [
+        ("bit", "1"), ("tinyint", "7"), ("smallint", "7"), ("int", "42"), ("bigint", "9007199254740993"),
+        ("real", "1.5"), ("float", "0.1"), ("decimal(12,2)", "2.50"), ("money", "2.50"),
+        ("char(3)", "'Ann'"), ("varchar(20)", "'Ann'"), ("nvarchar(20)", "'Ann'"), ("xml", "'<a/>'"),
+        ("varbinary(20)", "0x00ff"), ("date", "'2026-01-31'"), ("time", "'10:30:00'"),
+        ("datetime", "'2026-01-31 10:30:00'"), ("datetime2", "'2026-01-31 10:30:00'"),
+        ("datetimeoffset", "'2026-01-31 10:30:00+00:00'"),
+        ("uniqueidentifier", "'3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b'"), ("json", "'{\"a\": 1}'"),
+        ("geometry", "geometry::Point(1, 2, 0)"), ("hierarchyid", "'/1/'"),
+        ("sql_variant", "cast(1 as sql_variant)"),
+    ],
     "parquet": [
         ("boolean", "true"), ("int8", "7::tinyint"), ("int32", "42::integer"), ("int64", "9007199254740993"),
         ("uint64", "42::ubigint"), ("float", "1.5::float"), ("double", "0.1::double"),
@@ -105,7 +116,7 @@ def parquet_types(path):
     return out
 
 
-def record(place, psql, mysql):
+def record(place, psql, mysql, mssql):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in DB:
@@ -119,6 +130,8 @@ def record(place, psql, mysql):
             psql("create type mood as enum ('happy', 'sad');" + made, place.dbs[0][1])
         elif source == "mysql":
             mysql(made, place.dbs[0][1])
+        elif source == "sqlserver":
+            mssql(made, place.dbs[0][1])
         else:
             name = {"sqlite": "app.db", "duckdb": "shop.duckdb"}[source]
             db = (sqlite3 if source == "sqlite" else duckdb).connect(str(place.dir / name))
@@ -167,6 +180,16 @@ def record(place, psql, mysql):
         result = mysql("select column_type from information_schema.columns where table_schema = database() "
                        "and table_name = 'types' and column_name <> '_elver_row' order by ordinal_position",
                        place.dbs[-1][1]).split("\n")
+    elif to == "sqlserver":
+        result = mssql(
+            "select t.name + case when t.name = 'decimal' then concat('(', c.precision, ',', c.scale, ')') "
+            "when t.name in ('nvarchar', 'varchar', 'varbinary') then concat('(', case when c.max_length = -1 "
+            "then 'max' when t.name = 'nvarchar' then cast(c.max_length / 2 as varchar(9)) "
+            "else cast(c.max_length as varchar(9)) end, ')') "
+            "when t.name in ('time', 'datetime2', 'datetimeoffset') then concat('(', c.scale, ')') else '' end "
+            "from sys.columns c join sys.types t on t.user_type_id = c.user_type_id "
+            "where c.object_id = object_id('dbo.types') and c.name <> '_elver_row' order by c.column_id",
+            place.dbs[-1][1]).split("\n")
     elif to == "sqlite":
         db = sqlite3.connect(place.dir / "copy.db")
         result = [r[2] for r in db.execute("pragma table_info(types)")]

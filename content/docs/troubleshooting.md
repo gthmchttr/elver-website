@@ -117,6 +117,16 @@ The table has to be copied again from the beginning. Do what the message says.
 
 @failure truncate
 
+## SQL Server does not allow reading one moment
+
+A load from SQL Server stops until the database allows snapshot isolation. Run this once, as an administrator:
+
+```sql title="In SQL Server"
+ALTER DATABASE shop SET ALLOW_SNAPSHOT_ISOLATION ON;
+```
+
+[Before the first load](sqlserver.html#before-the-first-load) says what else is possible.
+
 ## The DuckDB file is in use
 
 DuckDB lets one program at a time change a file. Close the other one, often a notebook or the `duckdb` command.

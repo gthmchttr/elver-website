@@ -26,7 +26,7 @@ DIST = HERE / "dist"
 # In reading order. The menu and the previous and next links follow it.
 GROUPS = {
     "Start": ["index", "install", "upgrade"],
-    "Connectors": ["csv", "duckdb", "json", "mysql", "parquet", "postgres", "sqlite", "cloud"],
+    "Connectors": ["csv", "duckdb", "json", "mysql", "parquet", "postgres", "sqlite", "sqlserver", "cloud"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
     "Running it": ["schedule", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
@@ -215,7 +215,7 @@ def terminal(text):
 SETS = {
     "files": ["csv", "json", "parquet"],
     "text": ["csv", "json"],
-    "databases": ["duckdb", "mysql", "postgres", "sqlite"],
+    "databases": ["duckdb", "mysql", "postgres", "sqlite", "sqlserver"],
 }
 
 
@@ -378,13 +378,18 @@ def guide(source, to):
     out.append(("wide", f'<ul class="others">{links}</ul>'))
     for n in names:
         title, body = texts[n]
+        if n == "history" and source == "sqlserver":
+            title = "The history of changes"
         out.append(("h3", f'<h3 id="{n}">{title}</h3>'))
         out += render(for_route(body, source, to))[0]
         shown = pipeline_code(n, source, to)
         if n == "move":
             shown += code(f'sql title="In {SHORT[to]}"', scenarios.finish(to))
             shown += code('sql title="On both sides"', scenarios.COMPARE)
-        run = runs[n]
+        run = runs.get(n)
+        if not run:
+            out.append(("code", shown))
+            continue
         parts = f"<p>The first run</p>{terminal(run['run'])}"
         if "files" in run:
             parts += f"<p>What is in the folder of <code>orders</code></p>{terminal(run['files'])}"
@@ -791,7 +796,7 @@ def main():
         }
         blocks, headings = render(text, (source, to))
         write_page(f"{source}-to-{to}", meta, picker(source, to) + arrange(blocks), headings, "", source)
-        ways = ", ".join(scenarios.LABELS[n] for n in scenarios.scenarios(source, to))
+        ways = ", ".join(scenarios.label(n, source) for n in scenarios.scenarios(source, to))
         if source in scenarios.FOLLOWED:
             ways += ". CDC (change data capture)"
         index.append([route(source, to), title, "", f"Example, settings, speed, limits and guide: {ways}."])

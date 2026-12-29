@@ -1,5 +1,5 @@
 title: Speed
-description: How fast Elver loads 6 million rows between CSV, JSON, Parquet, MySQL, Postgres, SQLite and DuckDB, compared with other tools.
+description: How fast Elver loads 6 million rows between CSV, JSON, Parquet, MySQL, Postgres, SQL Server, SQLite and DuckDB, compared with other tools.
 kind: docs
 lead: The time to load 6 million rows with Elver, next to the fastest other tool on the same route.
 about: every route, and how it was measured

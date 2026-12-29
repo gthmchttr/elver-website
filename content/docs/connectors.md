@@ -16,8 +16,10 @@ about: full, cursor, resume, append, replace, merge, change data capture, CDC
 |---|---|---|---|---|
 | Postgres, `read: resume` | Its write-ahead log, by logical replication | Yes | Yes | Yes |
 | MySQL, MariaDB, `read: resume` | Their binary log | Yes | Yes | Yes |
+| SQL Server, `read: resume` | Change Tracking | Yes | Yes | Yes |
 | Postgres, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | MySQL, MariaDB, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
+| SQL Server, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | CSV, JSON, Parquet, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |

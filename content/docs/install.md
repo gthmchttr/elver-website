@@ -20,7 +20,7 @@ curl -fsSLO \
 sh install.sh csv duckdb
 ```
 
-- **The connectors** are `csv`, `json`, `parquet`, `duckdb`, `mysql`, `postgres` and `sqlite`. `mysql` is also for MariaDB.
+- **The connectors** are `csv`, `json`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB.
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
 - **A certain version:** `sh install.sh --version 0.1.0 csv@0.1.0`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.
@@ -73,13 +73,13 @@ You need:
 - Git, `curl`, `tar`, and a C and C++ compiler. On a Mac, `xcode-select --install` brings them
 - An internet connection: the DuckDB connector downloads the official DuckDB library while it builds
 
-This builds the command and all seven connectors. Leave out the ones you do not need.
+This builds the command and all eight connectors. Leave out the ones you do not need.
 
 ```sh title="In your shell"
 git clone https://github.com/gthmchttr/elver
 cd elver
 (cd core && cargo build --release --locked)
-for c in csv json parquet duckdb mysql postgres sqlite; do
+for c in csv json parquet duckdb mysql postgres sqlite sqlserver; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```
@@ -91,7 +91,7 @@ mkdir -p ~/.local/bin
 cp core/target/release/elver ~/.local/bin/
 cp connectors/*/target/release/elver-connector-{csv,json,parquet,duckdb} \
   ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{mysql,postgres,sqlite} \
+cp connectors/*/target/release/elver-connector-{mysql,postgres,sqlite,sqlserver} \
   ~/.local/bin/
 ```
 
@@ -110,7 +110,7 @@ All images are at `ghcr.io/gthmchttr/elver`, for x86-64 and ARM64. One holds the
 | Tag | What is in it |
 |---|---|
 | `0.1.0`, `0.1`, `latest` | Elver |
-| `csv-0.1.0`, `csv-0.1`, `csv` | The connector for CSV, and the same for `json`, `parquet`, `duckdb`, `mysql`, `postgres` and `sqlite` |
+| `csv-0.1.0`, `csv-0.1`, `csv` | The connector for CSV, and the same for `json`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlite` and `sqlserver` |
 
 Put together an image with what your pipelines need:
 
