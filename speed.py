@@ -123,7 +123,9 @@ def show(source, to):
     for tool in sorted(runs, key=lambda t: (last not in full(t), full(t).get(last, runs[t][-1])["wall"])):
         found = full(tool)
         absent = lambda n: "not measured" if n < min(found) else missing(tool)
-        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else f'<small>{absent(n)}</small>'}</td>" for n in sizes)
+        # A load of up to 30 seconds is measured three times. A number from fewer runs says so.
+        runs_of = lambda r: f" <small>{r['runs']} run{'s' if r['runs'] > 1 else ''}</small>" if r.get("runs", 3) < 3 and r["wall"] <= 30 else ""
+        times = "".join(f"<td>{seconds(found[n]['wall']) + runs_of(found[n]) if n in found else f'<small>{absent(n)}</small>'}</td>" for n in sizes)
         big = found.get(last)
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""

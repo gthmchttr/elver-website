@@ -18,7 +18,8 @@ Each route has a graph with all tools and table sizes on its own page.
 - **Settings of the others:** the faster ones where there is a choice. `mysql`, `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections. `mysql` writes a CSV file with tabs. `bcp` reads and writes tab-separated rows, so a second program reads or writes the files. A CSV file goes into SQL Server with `BULK INSERT`.
 - **Parquet:** files are written with zstd by every tool.
 - **Arrow and Avro:** Arrow files are written with LZ4 and Avro files with Snappy by every tool.
-- **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has, or than SQL Server may use. The tables say which it was.
+- **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has, or than SQL Server may use. The tables say which it was. A table also says if a number of a shorter load comes from fewer than three runs.
+- **Arrow, Avro and Excel files:** many tools other than Elver and DuckDB were not measured with 100 thousand rows. openpyxl and Sling take more than 2.5 minutes from Excel files to Excel files with 1 million rows, and are not in that table.
 - **CPU:** the processor time of the tool and of the database servers together.
 - **Memory:** the most that the tool used at one time, without the database servers. With `BULK INSERT`, the server does the work, so only the program that asks for it is counted.
 - **Check:** after each load, the number of rows, two sums and the earliest date were compared with the source.

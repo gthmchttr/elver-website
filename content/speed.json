@@ -14,7 +14,7 @@
   [
    "DuckDB",
    "2.0.1",
-   "`CREATE TABLE \u2026 AS`, or `COPY`, from Python"
+   "`CREATE TABLE \u2026 AS`, or `COPY`, from Python; Arrow files through pyarrow. 2.0.0 on routes with Avro and Excel files"
   ],
   [
    "psql",
@@ -57,9 +57,24 @@
    "Reads into memory, then writes with ADBC, DuckDB or, into MySQL and SQL Server, SQLAlchemy (into SQL Server with pyodbc and `fast_executemany`); reads SQL Server with ConnectorX"
   ],
   [
+   "pyarrow",
+   "27.0.0",
+   "Reads and writes in batches; Postgres with ADBC"
+  ],
+  [
+   "fastavro",
+   "1.15.0",
+   "One row at a time, from Python"
+  ],
+  [
+   "openpyxl",
+   "3.1.5",
+   "One row at a time, with `read_only` and `write_only`"
+  ],
+  [
    "pandas",
    "3.1.2",
-   "Reads and writes in parts of 100,000 rows"
+   "Reads and writes in parts of 100,000 rows; a sheet of Excel in one piece, read with calamine and written with XlsxWriter"
   ],
   [
    "dlt",
@@ -5871,6 +5886,2643 @@
      "wall": 39.71,
      "cpu": 50.7,
      "peak": 3300,
+     "runs": 1
+    }
+   ]
+  },
+  "csv-arrow": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.07,
+     "cpu": 0.1,
+     "peak": 43,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.26,
+     "cpu": 0.7,
+     "peak": 146,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.67,
+     "cpu": 2.0,
+     "peak": 171,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.19,
+     "cpu": 3.9,
+     "peak": 171,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.29,
+     "cpu": 0.6,
+     "peak": 171,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.62,
+     "cpu": 1.5,
+     "peak": 517,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.25,
+     "cpu": 3.4,
+     "peak": 956,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.29,
+     "cpu": 5.9,
+     "peak": 1640,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.22,
+     "cpu": 0.2,
+     "peak": 98,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.46,
+     "cpu": 1.0,
+     "peak": 486,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.03,
+     "cpu": 2.5,
+     "peak": 1145,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.92,
+     "cpu": 5.0,
+     "peak": 1749,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 100000,
+     "wall": 0.19,
+     "cpu": 0.5,
+     "peak": 116,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.92,
+     "cpu": 1.3,
+     "peak": 173,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.5,
+     "cpu": 3.2,
+     "peak": 179,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.02,
+     "cpu": 6.2,
+     "peak": 175,
+     "runs": 3
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 100000,
+     "wall": 0.54,
+     "cpu": 0.8,
+     "peak": 147,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.54,
+     "cpu": 6.3,
+     "peak": 151,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 10.09,
+     "cpu": 17.6,
+     "peak": 152,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 20.67,
+     "cpu": 36.1,
+     "peak": 151,
+     "runs": 3
+    }
+   ]
+  },
+  "csv-avro": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.07,
+     "cpu": 0.1,
+     "peak": 45,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.33,
+     "cpu": 0.9,
+     "peak": 202,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.83,
+     "cpu": 2.7,
+     "peak": 330,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.04,
+     "cpu": 6.9,
+     "peak": 358,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.34,
+     "cpu": 0.4,
+     "peak": 75,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.65,
+     "cpu": 1.7,
+     "peak": 190,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 4.66,
+     "cpu": 4.7,
+     "peak": 316,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.03,
+     "cpu": 9.2,
+     "peak": 351,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.26,
+     "cpu": 0.3,
+     "peak": 98,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.0,
+     "cpu": 1.3,
+     "peak": 399,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.61,
+     "cpu": 3.5,
+     "peak": 1063,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.26,
+     "cpu": 7.0,
+     "peak": 1661,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 100000,
+     "wall": 1.1,
+     "cpu": 1.1,
+     "peak": 17,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 10.61,
+     "cpu": 10.6,
+     "peak": 17,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 31.74,
+     "cpu": 31.7,
+     "peak": 17,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 63.7,
+     "cpu": 63.7,
+     "peak": 17,
+     "runs": 1
+    }
+   ]
+  },
+  "csv-excel": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.4,
+     "cpu": 0.4,
+     "peak": 41,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.46,
+     "cpu": 3.8,
+     "peak": 205,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 1.48,
+     "cpu": 1.5,
+     "peak": 75,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 13.47,
+     "cpu": 13.5,
+     "peak": 189,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 8.76,
+     "cpu": 8.6,
+     "peak": 558,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 93.5,
+     "cpu": 84.8,
+     "peak": 4630,
+     "runs": 1
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 100000,
+     "wall": 14.07,
+     "cpu": 14.1,
+     "peak": 334,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 136.68,
+     "cpu": 130.8,
+     "peak": 2484,
+     "runs": 1
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 100000,
+     "wall": 13.45,
+     "cpu": 13.7,
+     "peak": 30,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 130.67,
+     "cpu": 130.8,
+     "peak": 30,
+     "runs": 1
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 100000,
+     "wall": 4.46,
+     "cpu": 5.4,
+     "peak": 1089,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 57.82,
+     "cpu": 52.4,
+     "peak": 10596,
+     "runs": 1
+    }
+   ]
+  },
+  "parquet-arrow": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.05,
+     "cpu": 0.1,
+     "peak": 56,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.18,
+     "cpu": 0.5,
+     "peak": 218,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.45,
+     "cpu": 1.3,
+     "peak": 312,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 0.86,
+     "cpu": 2.6,
+     "peak": 328,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.24,
+     "cpu": 0.5,
+     "peak": 171,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.47,
+     "cpu": 1.0,
+     "peak": 494,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.87,
+     "cpu": 2.0,
+     "peak": 1010,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.47,
+     "cpu": 3.6,
+     "peak": 1581,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.19,
+     "cpu": 0.2,
+     "peak": 87,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.32,
+     "cpu": 0.6,
+     "peak": 323,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.61,
+     "cpu": 1.5,
+     "peak": 708,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.05,
+     "cpu": 2.9,
+     "peak": 1288,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 100000,
+     "wall": 0.15,
+     "cpu": 0.4,
+     "peak": 140,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.33,
+     "cpu": 0.8,
+     "peak": 222,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.68,
+     "cpu": 1.4,
+     "peak": 302,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.2,
+     "cpu": 2.5,
+     "peak": 367,
+     "runs": 3
+    }
+   ]
+  },
+  "parquet-avro": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.06,
+     "cpu": 0.1,
+     "peak": 47,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.24,
+     "cpu": 0.7,
+     "peak": 220,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.66,
+     "cpu": 2.0,
+     "peak": 394,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.21,
+     "cpu": 4.0,
+     "peak": 443,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.26,
+     "cpu": 0.3,
+     "peak": 69,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.26,
+     "cpu": 1.3,
+     "peak": 155,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.4,
+     "cpu": 3.4,
+     "peak": 240,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.69,
+     "cpu": 6.7,
+     "peak": 247,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.24,
+     "cpu": 0.3,
+     "peak": 124,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.87,
+     "cpu": 1.0,
+     "peak": 348,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.27,
+     "cpu": 2.6,
+     "peak": 728,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 4.42,
+     "cpu": 5.0,
+     "peak": 1301,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 100000,
+     "wall": 1.18,
+     "cpu": 1.5,
+     "peak": 155,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 10.85,
+     "cpu": 11.2,
+     "peak": 227,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 32.3,
+     "cpu": 32.7,
+     "peak": 283,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 63.24,
+     "cpu": 63.9,
+     "peak": 364,
+     "runs": 1
+    }
+   ]
+  },
+  "parquet-excel": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.38,
+     "cpu": 0.4,
+     "peak": 62,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.4,
+     "cpu": 3.5,
+     "peak": 225,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 1.41,
+     "cpu": 1.4,
+     "peak": 69,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 12.86,
+     "cpu": 12.9,
+     "peak": 152,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 8.35,
+     "cpu": 8.2,
+     "peak": 557,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 96.5,
+     "cpu": 88.3,
+     "peak": 4621,
+     "runs": 1
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 100000,
+     "wall": 12.12,
+     "cpu": 12.3,
+     "peak": 410,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 121.32,
+     "cpu": 118.1,
+     "peak": 2716,
+     "runs": 1
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 100000,
+     "wall": 13.26,
+     "cpu": 13.5,
+     "peak": 157,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 131.72,
+     "cpu": 131.9,
+     "peak": 229,
+     "runs": 1
+    }
+   ]
+  },
+  "arrow-parquet": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.07,
+     "cpu": 0.1,
+     "peak": 63,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.24,
+     "cpu": 0.7,
+     "peak": 232,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.61,
+     "cpu": 1.8,
+     "peak": 359,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.14,
+     "cpu": 3.7,
+     "peak": 408,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.46,
+     "cpu": 0.8,
+     "peak": 201,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.67,
+     "cpu": 1.4,
+     "peak": 562,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.06,
+     "cpu": 2.8,
+     "peak": 879,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.69,
+     "cpu": 5.0,
+     "peak": 1397,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 0.36,
+     "cpu": 0.8,
+     "peak": 310,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.72,
+     "cpu": 2.0,
+     "peak": 862,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.28,
+     "cpu": 3.8,
+     "peak": 1650,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 1000000,
+     "wall": 0.72,
+     "cpu": 1.0,
+     "peak": 162,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.83,
+     "cpu": 2.2,
+     "peak": 160,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 3.62,
+     "cpu": 4.1,
+     "peak": 153,
+     "runs": 3
+    }
+   ]
+  },
+  "arrow-csv": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.07,
+     "cpu": 0.1,
+     "peak": 42,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.27,
+     "cpu": 0.7,
+     "peak": 156,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.71,
+     "cpu": 1.9,
+     "peak": 212,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.34,
+     "cpu": 3.8,
+     "peak": 249,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.45,
+     "cpu": 0.8,
+     "peak": 159,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.72,
+     "cpu": 1.6,
+     "peak": 336,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.25,
+     "cpu": 3.5,
+     "peak": 694,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.16,
+     "cpu": 6.5,
+     "peak": 1201,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 0.4,
+     "cpu": 0.8,
+     "peak": 289,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.89,
+     "cpu": 2.0,
+     "peak": 846,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.61,
+     "cpu": 4.0,
+     "peak": 1632,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 1000000,
+     "wall": 0.57,
+     "cpu": 0.9,
+     "peak": 109,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.52,
+     "cpu": 1.9,
+     "peak": 111,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.92,
+     "cpu": 3.3,
+     "peak": 113,
+     "runs": 3
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 4.96,
+     "cpu": 8.5,
+     "peak": 184,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 14.17,
+     "cpu": 24.9,
+     "peak": 188,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 28.12,
+     "cpu": 49.8,
+     "peak": 189,
+     "runs": 3
+    }
+   ]
+  },
+  "arrow-arrow": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.06,
+     "cpu": 0.1,
+     "peak": 39,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.18,
+     "cpu": 0.4,
+     "peak": 170,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.44,
+     "cpu": 1.2,
+     "peak": 279,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 0.78,
+     "cpu": 2.3,
+     "peak": 303,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.43,
+     "cpu": 0.7,
+     "peak": 202,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.62,
+     "cpu": 1.2,
+     "peak": 614,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.06,
+     "cpu": 2.3,
+     "peak": 1319,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.68,
+     "cpu": 3.9,
+     "peak": 2235,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 0.35,
+     "cpu": 0.7,
+     "peak": 389,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.68,
+     "cpu": 1.8,
+     "peak": 811,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.22,
+     "cpu": 3.4,
+     "peak": 1564,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 1000000,
+     "wall": 0.28,
+     "cpu": 0.7,
+     "peak": 179,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.57,
+     "cpu": 1.2,
+     "peak": 198,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 0.98,
+     "cpu": 2.0,
+     "peak": 198,
+     "runs": 3
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 1.76,
+     "cpu": 3.6,
+     "peak": 183,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.08,
+     "cpu": 11.0,
+     "peak": 188,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.76,
+     "cpu": 21.1,
+     "peak": 190,
+     "runs": 3
+    }
+   ]
+  },
+  "arrow-postgres": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.13,
+     "cpu": 0.2,
+     "peak": 52,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.52,
+     "cpu": 1.3,
+     "peak": 203,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.47,
+     "cpu": 3.9,
+     "peak": 296,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.82,
+     "cpu": 7.7,
+     "peak": 327,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.53,
+     "cpu": 1.0,
+     "peak": 181,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.96,
+     "cpu": 3.4,
+     "peak": 479,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.25,
+     "cpu": 9.1,
+     "peak": 1003,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.99,
+     "cpu": 20.9,
+     "peak": 1514,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 2.09,
+     "cpu": 2.5,
+     "peak": 679,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.32,
+     "cpu": 6.1,
+     "peak": 1303,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.92,
+     "cpu": 11.2,
+     "peak": 2440,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 1000000,
+     "wall": 1.36,
+     "cpu": 2.2,
+     "peak": 215,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.18,
+     "cpu": 5.5,
+     "peak": 211,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.58,
+     "cpu": 9.9,
+     "peak": 223,
+     "runs": 3
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 3.06,
+     "cpu": 6.1,
+     "peak": 184,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 9.18,
+     "cpu": 18.6,
+     "peak": 188,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 20.67,
+     "cpu": 38.9,
+     "peak": 189,
+     "runs": 3
+    }
+   ]
+  },
+  "arrow-duckdb": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.22,
+     "cpu": 0.3,
+     "peak": 112,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.59,
+     "cpu": 1.5,
+     "peak": 345,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.38,
+     "cpu": 4.2,
+     "peak": 794,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.64,
+     "cpu": 8.2,
+     "peak": 977,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.54,
+     "cpu": 0.8,
+     "peak": 201,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.92,
+     "cpu": 1.9,
+     "peak": 568,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.32,
+     "cpu": 3.6,
+     "peak": 1147,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.21,
+     "cpu": 6.2,
+     "peak": 1643,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.29,
+     "cpu": 1.8,
+     "peak": 645,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.24,
+     "cpu": 4.4,
+     "peak": 1523,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.01,
+     "cpu": 8.2,
+     "peak": 2814,
+     "runs": 3
+    }
+   ]
+  },
+  "avro-parquet": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.06,
+     "cpu": 0.1,
+     "peak": 66,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.35,
+     "cpu": 1.0,
+     "peak": 227,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.87,
+     "cpu": 2.9,
+     "peak": 307,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.71,
+     "cpu": 5.8,
+     "peak": 333,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.25,
+     "cpu": 0.4,
+     "peak": 119,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.75,
+     "cpu": 2.2,
+     "peak": 400,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.89,
+     "cpu": 6.1,
+     "peak": 663,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 3.58,
+     "cpu": 12.0,
+     "peak": 704,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.07,
+     "cpu": 1.5,
+     "peak": 498,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.91,
+     "cpu": 4.2,
+     "peak": 1294,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.74,
+     "cpu": 8.4,
+     "peak": 2476,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 1000000,
+     "wall": 11.72,
+     "cpu": 12.0,
+     "peak": 319,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 35.04,
+     "cpu": 35.2,
+     "peak": 319,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 69.53,
+     "cpu": 69.6,
+     "peak": 319,
+     "runs": 1
+    }
+   ]
+  },
+  "avro-csv": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.07,
+     "cpu": 0.1,
+     "peak": 39,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.34,
+     "cpu": 1.0,
+     "peak": 141,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.93,
+     "cpu": 2.9,
+     "peak": 176,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.81,
+     "cpu": 5.8,
+     "peak": 194,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.21,
+     "cpu": 0.4,
+     "peak": 82,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.79,
+     "cpu": 2.5,
+     "peak": 185,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.05,
+     "cpu": 6.9,
+     "peak": 412,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 4.12,
+     "cpu": 13.7,
+     "peak": 701,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.14,
+     "cpu": 1.5,
+     "peak": 456,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.05,
+     "cpu": 4.3,
+     "peak": 1243,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.18,
+     "cpu": 8.8,
+     "peak": 2424,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 1000000,
+     "wall": 12.28,
+     "cpu": 12.3,
+     "peak": 16,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 37.0,
+     "cpu": 37.0,
+     "peak": 16,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 73.64,
+     "cpu": 73.6,
+     "peak": 16,
+     "runs": 1
+    }
+   ]
+  },
+  "avro-avro": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.06,
+     "cpu": 0.1,
+     "peak": 37,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.33,
+     "cpu": 1.0,
+     "peak": 195,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.91,
+     "cpu": 2.9,
+     "peak": 327,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.79,
+     "cpu": 6.0,
+     "peak": 350,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.38,
+     "cpu": 0.4,
+     "peak": 75,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.5,
+     "cpu": 2.5,
+     "peak": 177,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 7.19,
+     "cpu": 7.2,
+     "peak": 403,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 14.54,
+     "cpu": 14.4,
+     "peak": 714,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.65,
+     "cpu": 1.8,
+     "peak": 905,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 4.69,
+     "cpu": 5.3,
+     "peak": 2444,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.31,
+     "cpu": 10.6,
+     "peak": 3428,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 1000000,
+     "wall": 18.08,
+     "cpu": 18.1,
+     "peak": 17,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 53.04,
+     "cpu": 53.0,
+     "peak": 17,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 107.22,
+     "cpu": 107.2,
+     "peak": 16,
+     "runs": 1
+    }
+   ]
+  },
+  "avro-postgres": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.12,
+     "cpu": 0.2,
+     "peak": 50,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.58,
+     "cpu": 1.7,
+     "peak": 162,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.64,
+     "cpu": 4.8,
+     "peak": 229,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 3.27,
+     "cpu": 9.7,
+     "peak": 235,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.35,
+     "cpu": 0.6,
+     "peak": 107,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.89,
+     "cpu": 4.2,
+     "peak": 286,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.18,
+     "cpu": 12.4,
+     "peak": 523,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 10.25,
+     "cpu": 25.8,
+     "peak": 744,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 2.77,
+     "cpu": 3.1,
+     "peak": 592,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 7.41,
+     "cpu": 8.1,
+     "peak": 1329,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 14.63,
+     "cpu": 15.7,
+     "peak": 2511,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 1000000,
+     "wall": 11.81,
+     "cpu": 13.3,
+     "peak": 40,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 35.09,
+     "cpu": 39.6,
+     "peak": 40,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 69.7,
+     "cpu": 78.8,
+     "peak": 40,
+     "runs": 1
+    }
+   ]
+  },
+  "avro-duckdb": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.23,
+     "cpu": 0.3,
+     "peak": 117,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.8,
+     "cpu": 2.2,
+     "peak": 334,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.61,
+     "cpu": 5.2,
+     "peak": 715,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 3.12,
+     "cpu": 10.3,
+     "peak": 851,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.33,
+     "cpu": 0.5,
+     "peak": 122,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.98,
+     "cpu": 2.7,
+     "peak": 427,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.11,
+     "cpu": 6.7,
+     "peak": 887,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 4.02,
+     "cpu": 13.0,
+     "peak": 1000,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.41,
+     "cpu": 2.3,
+     "peak": 714,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.64,
+     "cpu": 6.1,
+     "peak": 1665,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.93,
+     "cpu": 11.7,
+     "peak": 3051,
+     "runs": 3
+    }
+   ]
+  },
+  "excel-parquet": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.69,
+     "cpu": 0.9,
+     "peak": 83,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.39,
+     "cpu": 8.5,
+     "peak": 219,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.82,
+     "cpu": 0.9,
+     "peak": 125,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 7.04,
+     "cpu": 7.1,
+     "peak": 228,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 5.83,
+     "cpu": 6.4,
+     "peak": 1256,
+     "runs": 3
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 17.54,
+     "cpu": 16.8,
+     "peak": 2495,
+     "runs": 3
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 1000000,
+     "wall": 57.94,
+     "cpu": 58.1,
+     "peak": 456,
+     "runs": 1
+    }
+   ]
+  },
+  "excel-csv": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.67,
+     "cpu": 0.8,
+     "peak": 66,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.27,
+     "cpu": 8.3,
+     "peak": 178,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.86,
+     "cpu": 0.9,
+     "peak": 79,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 7.68,
+     "cpu": 7.7,
+     "peak": 159,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 5.96,
+     "cpu": 6.5,
+     "peak": 1256,
+     "runs": 3
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 20.59,
+     "cpu": 19.4,
+     "peak": 2496,
+     "runs": 3
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 1000000,
+     "wall": 61.05,
+     "cpu": 61.3,
+     "peak": 192,
+     "runs": 1
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 113.26,
+     "cpu": 128.7,
+     "peak": 1912,
+     "runs": 1
+    }
+   ]
+  },
+  "excel-excel": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.9,
+     "cpu": 1.1,
+     "peak": 69,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 7.62,
+     "cpu": 11.6,
+     "peak": 289,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 2.06,
+     "cpu": 2.1,
+     "peak": 79,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 19.85,
+     "cpu": 19.9,
+     "peak": 158,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 98.56,
+     "cpu": 91.3,
+     "peak": 4711,
+     "runs": 1
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 100000,
+     "wall": 14.62,
+     "cpu": 14.8,
+     "peak": 338,
+     "runs": 1
+    }
+   ]
+  },
+  "excel-postgres": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.73,
+     "cpu": 1.0,
+     "peak": 66,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.48,
+     "cpu": 9.2,
+     "peak": 181,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.89,
+     "cpu": 1.1,
+     "peak": 105,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 7.81,
+     "cpu": 9.8,
+     "peak": 200,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 7.76,
+     "cpu": 7.9,
+     "peak": 1256,
+     "runs": 3
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 68.73,
+     "cpu": 66.1,
+     "peak": 2496,
+     "runs": 1
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 1000000,
+     "wall": 61.67,
+     "cpu": 63.9,
+     "peak": 216,
+     "runs": 1
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 117.25,
+     "cpu": 135.5,
+     "peak": 1745,
+     "runs": 1
+    }
+   ]
+  },
+  "excel-duckdb": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.86,
+     "cpu": 1.1,
+     "peak": 124,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.89,
+     "cpu": 9.4,
+     "peak": 368,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.91,
+     "cpu": 0.9,
+     "peak": 122,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 7.44,
+     "cpu": 7.4,
+     "peak": 303,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 6.27,
+     "cpu": 7.2,
+     "peak": 1256,
+     "runs": 3
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 18.58,
+     "cpu": 17.5,
+     "peak": 2496,
+     "runs": 3
+    }
+   ]
+  },
+  "duckdb-arrow": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.15,
+     "cpu": 0.2,
+     "peak": 122,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.34,
+     "cpu": 0.8,
+     "peak": 316,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.7,
+     "cpu": 1.9,
+     "peak": 452,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.28,
+     "cpu": 3.7,
+     "peak": 516,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.25,
+     "cpu": 0.5,
+     "peak": 168,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.45,
+     "cpu": 1.0,
+     "peak": 464,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.88,
+     "cpu": 2.0,
+     "peak": 937,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.53,
+     "cpu": 3.4,
+     "peak": 1615,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 0.6,
+     "cpu": 1.2,
+     "peak": 561,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.1,
+     "cpu": 2.6,
+     "peak": 1346,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.98,
+     "cpu": 4.7,
+     "peak": 2703,
+     "runs": 3
+    }
+   ]
+  },
+  "duckdb-avro": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.16,
+     "cpu": 0.3,
+     "peak": 113,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.39,
+     "cpu": 1.0,
+     "peak": 360,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 0.94,
+     "cpu": 2.7,
+     "peak": 587,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 1.71,
+     "cpu": 5.3,
+     "peak": 710,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.28,
+     "cpu": 0.3,
+     "peak": 77,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.21,
+     "cpu": 1.3,
+     "peak": 107,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.36,
+     "cpu": 3.4,
+     "peak": 168,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.63,
+     "cpu": 6.6,
+     "peak": 259,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.15,
+     "cpu": 1.6,
+     "peak": 495,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.77,
+     "cpu": 3.7,
+     "peak": 1330,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.33,
+     "cpu": 6.9,
+     "peak": 2728,
+     "runs": 3
+    }
+   ]
+  },
+  "duckdb-excel": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.47,
+     "cpu": 0.5,
+     "peak": 110,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.59,
+     "cpu": 4.0,
+     "peak": 342,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 1.4,
+     "cpu": 1.4,
+     "peak": 77,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 13.16,
+     "cpu": 13.2,
+     "peak": 106,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 97.69,
+     "cpu": 87.7,
+     "peak": 4712,
+     "runs": 1
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 137.96,
+     "cpu": 133.4,
+     "peak": 2566,
+     "runs": 1
+    }
+   ]
+  },
+  "postgres-arrow": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.12,
+     "cpu": 0.2,
+     "peak": 39,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.49,
+     "cpu": 1.4,
+     "peak": 146,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.3,
+     "cpu": 4.0,
+     "peak": 156,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 2.63,
+     "cpu": 7.9,
+     "peak": 155,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.37,
+     "cpu": 0.7,
+     "peak": 170,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.77,
+     "cpu": 2.8,
+     "peak": 500,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 4.64,
+     "cpu": 7.3,
+     "peak": 965,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.32,
+     "cpu": 14.0,
+     "peak": 1620,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.21,
+     "cpu": 3.3,
+     "peak": 581,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 2.86,
+     "cpu": 8.9,
+     "peak": 1365,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.32,
+     "cpu": 17.0,
+     "peak": 2512,
+     "runs": 3
+    }
+   ],
+   "pyarrow": [
+    {
+     "rows": 1000000,
+     "wall": 1.52,
+     "cpu": 2.7,
+     "peak": 285,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.42,
+     "cpu": 6.4,
+     "peak": 291,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.87,
+     "cpu": 11.7,
+     "peak": 284,
+     "runs": 3
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 3.52,
+     "cpu": 6.2,
+     "peak": 149,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 9.81,
+     "cpu": 17.3,
+     "peak": 149,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 19.46,
+     "cpu": 34.7,
+     "peak": 151,
+     "runs": 3
+    }
+   ]
+  },
+  "postgres-avro": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.12,
+     "cpu": 0.2,
+     "peak": 43,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 0.58,
+     "cpu": 1.7,
+     "peak": 203,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 1.58,
+     "cpu": 4.8,
+     "peak": 316,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 3.05,
+     "cpu": 9.4,
+     "peak": 353,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.41,
+     "cpu": 0.6,
+     "peak": 88,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.37,
+     "cpu": 3.0,
+     "peak": 207,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 6.54,
+     "cpu": 8.5,
+     "peak": 279,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 12.96,
+     "cpu": 16.9,
+     "peak": 279,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 1.74,
+     "cpu": 3.6,
+     "peak": 968,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 4.86,
+     "cpu": 10.0,
+     "peak": 2570,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.2,
+     "cpu": 19.7,
+     "peak": 4308,
+     "runs": 3
+    }
+   ],
+   "fastavro": [
+    {
+     "rows": 1000000,
+     "wall": 11.58,
+     "cpu": 12.3,
+     "peak": 43,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 33.89,
+     "cpu": 36.0,
+     "peak": 42,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 69.34,
+     "cpu": 73.6,
+     "peak": 43,
+     "runs": 1
+    }
+   ]
+  },
+  "postgres-excel": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.43,
+     "cpu": 0.5,
+     "peak": 38,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.65,
+     "cpu": 4.5,
+     "peak": 202,
+     "runs": 3
+    }
+   ],
+   "DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 1.55,
+     "cpu": 1.7,
+     "peak": 88,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 13.89,
+     "cpu": 14.7,
+     "peak": 204,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 1000000,
+     "wall": 102.91,
+     "cpu": 93.5,
+     "peak": 4769,
+     "runs": 1
+    }
+   ],
+   "pandas": [
+    {
+     "rows": 1000000,
+     "wall": 131.43,
+     "cpu": 126.1,
+     "peak": 2646,
+     "runs": 1
+    }
+   ],
+   "openpyxl": [
+    {
+     "rows": 1000000,
+     "wall": 135.3,
+     "cpu": 136.2,
+     "peak": 53,
+     "runs": 1
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 1000000,
+     "wall": 50.66,
+     "cpu": 48.5,
+     "peak": 10272,
      "runs": 1
     }
    ]
