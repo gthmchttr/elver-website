@@ -101,7 +101,7 @@ to:
     max_file_size: 256MB
 ```
 
-This writes files such as `out/public/orders/country=IN/day_month=2026-01/public.orders-000001.arrow`. DuckDB, Spark and others read such folders, and so does Elver.
+This writes files such as `out/public/orders/country=IN/day_month=2026-01/public.orders-000001.arrow`. Polars, pyarrow and others read such folders, and so does Elver.
 
 | `partition_by` | Folder | Columns it takes |
 |---|---|---|

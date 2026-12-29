@@ -133,8 +133,13 @@ def one(connector, inline):
 def all_of_them():
     # What only files have is explained on the page of one of them.
     page = lambda link: f"csv.html{link}" if link.startswith("#") else link
-    rows = lambda table: [(label(*r[:2], page(r[2])), [mark(*r[3][c][:2]) if c in r[3] else NOTHING for c in NAMES])
-                          for r in table]
-    head = [f'<a href="{c}.html">{n}</a>' for c, n in NAMES.items()]
-    return draw("all", "What each connector supports", head,
-                [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
+
+    def table(name, connectors):
+        rows = lambda table: [
+            (label(*r[:2], page(r[2])), [mark(*r[3][c][:2]) if c in r[3] else NOTHING for c in connectors])
+            for r in table if any(c in r[3] for c in connectors)]
+        head = [f'<a href="{c}.html">{NAMES[c]}</a>' for c in connectors]
+        return f"<h3>{name}</h3>" + draw("all", f"What connectors for {name.lower()} support", head,
+                                         [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
+
+    return table("Files", FILES) + table("Databases", TABLES)

@@ -125,7 +125,7 @@ Numbers, true and false, decimals, dates and times are written as cells of those
 
 Without `types`, such cells are read back as text. With `types: { at: timestamptz }`, a time is the same moment again. Empty text stays empty text, and is not the same as no value.
 
-The files are about a sixth larger than Excel would make them.
+The files are compressed lightly, which makes them about a sixth larger and saves more than half of the time.
 
 ## Folders for values, and several files
 

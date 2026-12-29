@@ -420,13 +420,11 @@ NEXT = {
 
 
 def matrix():
-    """Links to all routes: sources down, destinations across."""
-    body = "".join(
-        f'<tr><th scope="row">From {SHORT[s]}</th>'
-        + "".join(f'<td><a href="{route(s, t)}" aria-label="{route_title(s, t)}">to {SHORT[t]}</a></td>' for t in scenarios.NAMES)
-        + "</tr>" for s in scenarios.NAMES)
-    return ('<div class="table matrix" tabindex="0" role="region" aria-label="Sources and destinations">'
-            f'<table><tbody>{body}</tbody></table></div>')
+    """Links to all routes, a line for each source."""
+    links = lambda s: "".join(
+        f'<li><a href="{route(s, t)}" aria-label="{route_title(s, t)}">{SHORT[t]}</a></li>' for t in scenarios.NAMES)
+    return ('<div class="matrix">'
+            + "".join(f"<p>From {SHORT[s]} to</p><ul>{links(s)}</ul>" for s in scenarios.NAMES) + "</div>")
 
 
 def routes(name):
