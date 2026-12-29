@@ -2,7 +2,7 @@ title: Parquet
 description: Read and write Parquet files with Elver: folders, types, compression and every setting.
 kind: docs
 lead: Reads and writes Parquet files. They hold their own types, so nothing has to be guessed.
-about: folders, types, row groups
+about: GeoParquet, geometry, WKB, maps, folders, types, row groups
 ---
 {{routes}}
 
@@ -45,6 +45,23 @@ about: folders, types, row groups
 ## Types when writing
 
 Each column keeps its type, and JSON and UUIDs are marked as such. `numeric` without a precision is written as text, because Parquet decimals have a fixed one. Elver reads it back as `numeric`.
+
+## GeoParquet
+
+> **Newer than version 0.1.0.** Until the next release, [build the connector from source](install.html#build-from-source).
+
+Name the column that holds geometries, and the files are [GeoParquet](https://geoparquet.org) 1.1. GeoPandas, GDAL and other programs then find the geometries and the area they cover.
+
+```yaml part
+to:
+  parquet:
+    path: places
+    geometry: geometry
+```
+
+- **The column has to be binary, with geometries as WKB.** In PostGIS, `ST_AsBinary` makes them. EWKB is refused. If a value is no geometry, the load fails.
+- **Coordinates are longitude and latitude** unless you set [`crs`](#write-crs). Elver does not convert them.
+- **Reading GeoParquet** gives the geometries as they are stored: WKB as bytes, other kinds as JSON. The coordinate system is not passed on. Set `geometry` and `crs` again to write another GeoParquet file.
 
 ## Only new files
 

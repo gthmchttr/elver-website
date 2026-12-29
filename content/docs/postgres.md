@@ -111,6 +111,8 @@ Some changes leave no trace in the log. Elver notices them, stops and says why. 
 - A partition that was attached with rows in it, or dropped
 - A slot that is gone, and a server restored from a backup
 
+**A history starts over with that,** if you load with `write: append`. Rename the old table first to keep it. Rows deleted before the new copy have no delete mark in the new table.
+
 New columns without a default, dropped columns and new partitions are followed.
 
 ## Locks and other programs

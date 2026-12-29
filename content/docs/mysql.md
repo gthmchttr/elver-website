@@ -70,6 +70,8 @@ Some changes leave no trace in the log. Elver notices them, stops and says why. 
 - A session that wrote something else to the log than whole rows (`binlog_format`, `binlog_row_image`), or changed columns without writing it there (`sql_log_bin = 0`)
 - A log that is gone, was reset or lost its end, and a server restored from a backup
 
+**A history starts over with that,** if you load with `write: append`. Rename the old table first to keep it. Rows deleted before the new copy have no delete mark in the new table.
+
 New columns that allow `NULL`, dropped and moved columns, indexes and partitions are followed.
 
 > **Rows that an administrator changes with `sql_log_bin = 0` are missed,** because the log does not know of them.

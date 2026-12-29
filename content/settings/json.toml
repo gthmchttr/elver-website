@@ -3,7 +3,7 @@ name = "path"
 meaning = "Which files to read."
 accepts = [
   '''A file: `data/orders.json`''',
-  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.json`, `.jsonl` or `.ndjson`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.json`, `.jsonl` or `.ndjson`, and after version 0.1.0 also in `.geojson`''',
   '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
   '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
   '''Files that end in `.gz` or `.zst` after that are decompressed''',
@@ -103,6 +103,34 @@ accepts = [
 example = "key: id"
 sample = '{"id": 1, "total": 2.50}'
 
+[[read]]
+name = "format"
+default = "`auto`"
+meaning = "What the files hold. Newer than version 0.1.0."
+accepts = [
+  '''`auto`: GeoJSON in files that end in `.geojson`, records in all others''',
+  '''`json`: records in every file. `lines` and `array` insist on one of the two''',
+  '''`geojson`: [features](json.html#geojson) in every file''',
+]
+example = "format: geojson"
+file = "data/places.json"
+sample = '''{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"name": "Harbour"},
+   "geometry": {"type": "Point", "coordinates": [4.48, 51.92]}}]}'''
+
+[[read]]
+name = "geometry"
+default = "`geometry`"
+meaning = "The name of the column for the geometry of GeoJSON features. Newer than version 0.1.0."
+accepts = [
+  '''Any name that no property has''',
+]
+example = "geometry: shape"
+file = "data/places.geojson"
+sample = '''{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"name": "Harbour"},
+   "geometry": {"type": "Point", "coordinates": [4.48, 51.92]}}]}'''
+
 [[write]]
 name = "path"
 meaning = "Where to write."
@@ -157,8 +185,18 @@ meaning = "How the objects are arranged in the file."
 accepts = [
   '''`lines`: one object on each line, so programs can read them one at a time''',
   '''`array`: one list of objects, as many programs expect''',
+  '''`geojson`: features with a geometry. [GeoJSON](json.html#geojson), newer than version 0.1.0''',
 ]
 example = "format: array"
+
+[[write]]
+name = "geometry"
+default = "`geometry`"
+meaning = "Which column holds the geometry, with `format: geojson`. Newer than version 0.1.0."
+accepts = [
+  '''The name of a column with GeoJSON geometries, as JSON or text''',
+]
+example = "geometry: shape"
 
 [[write]]
 name = "compression"

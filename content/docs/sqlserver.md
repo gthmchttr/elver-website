@@ -118,6 +118,8 @@ Some changes cannot be followed. Elver notices them, stops and says why. The tab
 - A database that was restored or replaced
 - Changes that the server has forgotten
 
+**A history starts over with that,** if you load with `write: append`. Rename the old table first to keep it. Rows deleted before the new copy have no delete mark in the new table.
+
 New columns that are empty, dropped columns and indexes are followed.
 
 ## More about CDC

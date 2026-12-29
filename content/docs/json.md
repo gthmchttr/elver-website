@@ -1,8 +1,8 @@
 title: JSON
-description: Read and write JSON Lines and JSON arrays with Elver: nested objects, types and every setting.
+description: Read and write JSON Lines and JSON arrays with Elver: GeoJSON, nested objects, types and every setting.
 kind: docs
-lead: Reads and writes JSON files: one object on each line, or an array of objects. Plain, or compressed with gzip or zstd.
-about: lines, arrays, nested objects
+lead: Reads and writes JSON files: one object on each line, an array of objects, or GeoJSON. Plain, or compressed with gzip or zstd.
+about: lines, arrays, nested objects, GeoJSON, geometry, maps
 ---
 {{routes}}
 
@@ -39,6 +39,32 @@ from:
     path: answer.json
     records: data.items
 ```
+
+## GeoJSON
+
+> **Newer than version 0.1.0.** Until the next release, [build the connector from source](install.html#build-from-source).
+
+A file that ends in `.geojson` is read as GeoJSON. Any other file is with `format: geojson`. Each feature becomes a row:
+
+- **`properties`** become the columns.
+- **`geometry`** becomes a column with JSON, as it is in the file. Set `geometry` to give the column another name.
+- **`id`** becomes the column `id`, if features have one.
+
+```yaml part
+from:
+  json: { path: places.geojson }
+```
+
+A geometry with a wrong type or shape is a [bad row](bad-rows.html). Elver does not check whether rings are closed, or whether coordinates are longitude and latitude. The old member `crs` is left out, so coordinates are loaded as they are.
+
+To write GeoJSON, set the format. The column `geometry` must hold GeoJSON geometries, as JSON or text:
+
+```yaml part
+to:
+  json: { path: "out/{stream}.geojson", format: geojson }
+```
+
+A column `id` becomes the id of the feature, and all other columns its properties.
 
 ## Types
 
