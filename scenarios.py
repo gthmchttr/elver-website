@@ -8,35 +8,37 @@ import re
 
 NAMES = {
     "arrow": "Arrow files", "avro": "Avro files", "csv": "CSV files", "duckdb": "DuckDB",
-    "excel": "Excel files", "json": "JSON files", "mysql": "MySQL", "parquet": "Parquet files",
+    "excel": "Excel files", "json": "JSON files", "lines": "Fixed-width and logfmt", "mysql": "MySQL", "parquet": "Parquet files",
     "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
-SHORT = {name: called.removesuffix(" files") for name, called in NAMES.items()}
-FILES = {"arrow", "avro", "csv", "excel", "json", "parquet"}
+SHORT = {name: called.removesuffix(" files") for name, called in NAMES.items()} | {"lines": "Lines"}
+FILES = {"arrow", "avro", "csv", "excel", "json", "lines", "parquet"}
 SERVERS = {
     "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
     "sqlserver": ("MSSQL_URL", "sqlserver://user:password@localhost:1433/shop"),
 }
 FOLLOWED = {"mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
-TEXT = {"csv", "json"}  # Their files are text, and do not say which types they hold.
+TEXT = {"csv", "json", "lines"}  # Their files are text, and do not say which types they hold.
 GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
 TYPED = FILES - GUESSED  # Their files say which types they hold.
-NEWER = {"arrow", "avro", "excel", "sqlserver"}  # No download yet.
+NEWER = {"arrow", "avro", "excel", "lines", "sqlserver"}  # No download yet.
 
 
 def ending(connector):
     """What the name of one of its files ends in."""
-    return "xlsx" if connector == "excel" else connector
+    return {"excel": "xlsx", "lines": "logfmt"}.get(connector, connector)
 
 
 FROM = {
     **dict.fromkeys(FILES, "{ path: data }"),
+    "lines": "{ path: data, format: logfmt }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
     **dict.fromkeys(FILES, "{ path: out }"),
+    "lines": "{ path: out, format: logfmt }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
@@ -45,6 +47,7 @@ TO = {
 OWN = {
     **dict.fromkeys(["arrow", "avro", "parquet"], "from: { nanoseconds: cut }"),
     "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
+    "lines": "from: { duplicate_keys: last }",
     **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
 }
 OWN_TO = {
@@ -114,6 +117,11 @@ def scenarios(source, to):
     return [name for name in LABELS if possible(name, source, to)]
 
 
+def folder(connector, path="data"):
+    """The settings that name a folder of files."""
+    return [f"path: {path}"] + (["format: logfmt"] if connector == "lines" else [])
+
+
 def pipeline(name, source, to):
     """The name of the pipeline file, and its text."""
     keyless = source in FILES or source == "duckdb"
@@ -123,7 +131,7 @@ def pipeline(name, source, to):
 
     if name in ("update", "keep", "skip", "save") and source in FILES:
         settings = None
-        lines = ["path: data"]
+        lines = folder(source)
         if name in ("skip", "save") and source in GUESSED:
             lines.append('types: { orders: { total: "decimal(12,2)" } }')
         else:
@@ -164,7 +172,7 @@ def pipeline(name, source, to):
         )
     elif name == "values":
         file, settings, streams = "visits.yaml", None, "streams: [visits]"
-        lines = ["path: data"]
+        lines = folder(source)
     elif name == "large":
         streams, rest = "streams: [orders]", "settings: { profile: large }"
         if source == "duckdb":
@@ -182,14 +190,14 @@ def pipeline(name, source, to):
     if source == to and source in SERVERS:
         target = "{ url: ${TARGET_URL} }"
     if name == "folders":
-        target = "\n    path: out\n    partition_by: month(updated_at)"
+        target = "\n    " + "\n    ".join(folder(to, "out") + ["partition_by: month(updated_at)"])
     elif name == "split":
-        target = "\n    path: out\n    max_file_rows: 2000"
+        target = "\n    " + "\n    ".join(folder(to, "out") + ["max_file_rows: 2000"])
     elif name == "cloud":
         if source in FILES:
-            settings = "{ path: s3://acme-lake/raw }"
+            settings = FROM[source].replace("data", "s3://acme-lake/raw")
         if to in FILES:
-            target = "{ path: s3://acme-lake/shop }"
+            target = TO[to].replace("out", "s3://acme-lake/shop")
         rest = "storage:\n  s3://acme-lake: { region: eu-central-1 }"
     if settings:
         top = f"from: {{ {source}: {settings} }}"

@@ -235,7 +235,8 @@ def fits(text, source, to):
 
 def holds(condition, source, to):
     measured = speed.known(source, to)
-    known = {"other": source != to, "measured": measured, "unmeasured": not measured}
+    speaks = "lines" not in (source, to)  # Of these, only the connector page has numbers.
+    known = {"other": source != to, "measured": measured, "unmeasured": not measured and speaks, "speed": measured or speaks}
     return known[condition] if condition in known else fits(condition, source, to)
 
 
@@ -792,14 +793,14 @@ def main():
         title = route_title(source, to)
         meta = {
             "title": title, "kind": "docs",
-            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, every setting, speed, limits and a guide.",
+            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, every setting, {'' if 'lines' in (source, to) else 'speed, '}limits and a guide.",
         }
         blocks, headings = render(text, (source, to))
         write_page(f"{source}-to-{to}", meta, picker(source, to) + arrange(blocks), headings, "", source)
         ways = ", ".join(scenarios.label(n, source) for n in scenarios.scenarios(source, to))
         if source in scenarios.FOLLOWED:
             ways += ". CDC (change data capture)"
-        index.append([route(source, to), title, "", f"Example, settings, speed, limits and guide: {ways}."])
+        index.append([route(source, to), title, "", f"Example, settings, {'' if 'lines' in (source, to) else 'speed, '}limits and guide: {ways}."])
 
     write_search(index)
 

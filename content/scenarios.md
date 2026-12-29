@@ -344,11 +344,14 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=postgres,duckdb
 - **Bad here:** an order whose `updated_at` is `infinity`, which other systems cannot hold.
 
-@when from=text
+@when from=csv,json
 - **Each bad row is kept** exactly as it stands in the file, with the file, the line and the reason.
 
 @when from=typed
 - **Each bad row is kept** as a JSON object, with the file, the row and the reason.
+
+@when from=lines
+- **Each bad row is kept** in a logfmt file, with the file, the line and the reason.
 
 @when from=excel
 - **Each bad row is kept** as a JSON object of its cells, with the file, the row and the reason.

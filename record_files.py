@@ -330,3 +330,17 @@ def excel_read(path):
                     found.append((kinds[int(c.get("s", 0))], value))
             out.append(found)
         return out
+
+
+def logfmt_line(names, row):
+    """One row in logfmt. A null leaves its key out."""
+    def text(value):
+        value = str(value)
+        return json.dumps(value, ensure_ascii=False) if not value or re.search(r'[\s"=]', value) else value
+    return " ".join(f"{n}={text(v)}" for n, v in zip(names, row) if v is not None)
+
+
+def logfmt_read(line):
+    """The values of a line that Elver wrote."""
+    found = re.findall(r'([^\s=]+)=("(?:[^"\\]|\\.)*"|\S*)', line)
+    return {key: json.loads(value) if value.startswith('"') else value for key, value in found}

@@ -170,6 +170,9 @@ def write_file(path, names, rows):
             out = csv.writer(f, lineterminator="\n")
             out.writerow(names)
             out.writerows(rows)
+        elif path.suffix in (".fwf", ".logfmt"):
+            for row in rows:
+                f.write(record_files.logfmt_line(names, row) + "\n")
         else:
             for row in rows:
                 record = dict(zip(names, row))
@@ -528,7 +531,7 @@ def record_setting(base, connector, side, s):
                     path.write_text(sample.strip("\n") + "\n")
             (place.dir / "orders.yaml").write_text(text + "\nstreams: all\nsettings: { parallelism: 1 }\n")
             if side == "read":
-                out[name] = place.show(f"elver {s.get('command', 'preview')} orders.yaml", codes=(0, 1))
+                out[name] = place.show(f"elver {s.get('command', 'preview')} orders.yaml", codes=(0, 1, 2) if connector == "lines" else (0, 1))
             else:
                 place.show("elver run orders.yaml")
                 look = "ls -R out"

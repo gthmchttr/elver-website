@@ -27,7 +27,7 @@ kind: landing
 <p><a id="guide" href="{{route}}">{{routename}}: focused guide</a></p>
 </div>
 <p class="go"><a class="button" href="docs/index.html">Read the docs</a> <a href="docs/install.html">Install</a> <button id="pause" type="button" hidden>Pause animation</button></p>
-<div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all eleven connectors work. Elver runs on Linux and macOS. <a href="docs/install.html">Download it, or build it from source</a>.</p></div>
+<div class="status"><p><strong>Version 0.1.0, an early version.</strong> The <code>elver</code> command and all twelve connectors work. Elver runs on Linux and macOS. <a href="docs/install.html">Download it, or build it from source</a>.</p></div>
 {{routes}}
 <script src="assets/landing.js" defer></script>
 </section>
@@ -122,7 +122,7 @@ orders.yaml:7:13: unknown setting "profil", did you mean "profile"?
 
 <section class="ends">
 <h2 id="connects">What it connects to</h2>
-<p>Each connector works in both directions, so any of the eleven can be the source or the destination.</p>
+<p>Each connector works in both directions, so any of the twelve can be the source or the destination.</p>
 <div class="table" tabindex="0" role="region" aria-label="Connectors">
 <table>
 <thead><tr><th scope="col">Connector</th><th scope="col">As a source</th><th scope="col">As a destination</th></tr></thead>
@@ -132,6 +132,7 @@ orders.yaml:7:13: unknown setting "profil", did you mean "profile"?
 <tr><th scope="row">Parquet</th><td>Many files at once, with their own types</td><td>Append, replace</td></tr>
 <tr><th scope="row">Arrow</th><td>Many files at once, with their own types</td><td>Append, replace</td></tr>
 <tr><th scope="row">Avro</th><td>Many files at once, with their own types</td><td>Append, replace</td></tr>
+<tr><th scope="row">Fixed-width and logfmt</th><td>Plain files are read in parts, many at a time</td><td>Append, replace</td></tr>
 <tr><th scope="row">Excel</th><td>Many workbooks at once: Excel and OpenDocument</td><td>Append, replace</td></tr>
 <tr><th scope="row">MySQL, MariaDB</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td></tr>
 <tr><th scope="row">Postgres</th><td>Tables, new rows, or every change</td><td>Append, replace, merge</td></tr>
@@ -141,7 +142,7 @@ orders.yaml:7:13: unknown setting "profil", did you mean "profile"?
 </tbody>
 </table>
 </div>
-<p>Arrow, Avro, CSV, Excel, JSON and Parquet files can also be in <a href="docs/cloud.html">RustFS or MinIO, and as beta in Amazon S3, Google Cloud Storage or Azure, or on the web</a>.</p>
+<p>Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt files can also be in <a href="docs/cloud.html">RustFS or MinIO, and as beta in Amazon S3, Google Cloud Storage or Azure, or on the web</a>.</p>
 <p>There is an SDK for <a href="docs/building-a-connector.html">building a connector</a> of your own.</p>
 </section>
 

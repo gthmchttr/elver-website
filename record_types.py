@@ -287,12 +287,15 @@ def record(place, psql, mysql, mssql):
                 out = csv.writer(f)
                 out.writerow([f"c{i}" for i in range(len(FILE))])
                 out.writerow([v for v, _ in FILE])
+        elif source == "lines":
+            path = place.dir / "types.logfmt"
+            path.write_text(record_files.logfmt_line([f"c{i}" for i in range(len(FILE))], [v for v, _ in FILE]) + "\n")
         else:
             path.write_text("{" + ", ".join(
                 f'"c{i}": {v if v in BARE else json.dumps(v)}' for i, (v, _) in enumerate(FILE)) + "}\n")
         types = {f"c{i}": t for i, (_, t) in enumerate(FILE) if t}
-        settings = f"{{ path: types.{source}, types: {json.dumps(types)} }}"
-        shown = [(v if source == "csv" or v in BARE else json.dumps(v), t or "") for v, t in FILE]
+        settings = f"{{ path: {path.name}, types: {json.dumps(types)} }}"
+        shown = [(v if source in ("csv", "lines") or v in BARE else json.dumps(v), t or "") for v, t in FILE]
     target = scenarios.TO[to] if source != to or source not in scenarios.SERVERS else "{ url: ${TARGET_URL} }"
     if to in scenarios.FILES:
         target = f'{{ path: "{{stream}}-out.{scenarios.ending(to)}" }}'
@@ -305,6 +308,9 @@ def record(place, psql, mysql, mssql):
     elif to == "json":
         row = json.loads((place.dir / "types-out.json").read_text(), parse_float=Number)
         result = [text(row[f"c{i}"]) for i in range(len(shown))]
+    elif to == "lines":
+        row = record_files.logfmt_read((place.dir / "types-out.logfmt").read_text())
+        result = [row[f"c{i}"] for i in range(len(shown))]
     elif to == "parquet":
         result = parquet_types(place.dir / "types-out.parquet")
     elif to == "arrow":

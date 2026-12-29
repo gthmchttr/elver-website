@@ -75,7 +75,7 @@ Without a type, Elver looks at the first 10,000 rows. The cells decide:
 | Text | As in CSV: a type only if nothing is lost. `007` and `1.10` stay text |
 | Numbers and words in one column | `text` |
 
-Set `decimal` for money, and `text` for codes that look like numbers. [All types you can set](types.html#types-you-can-set-for-csv-json-and-excel).
+Set `decimal` for money, and `text` for codes that look like numbers. [All types you can set](types.html#types-you-can-set-for-text-files-and-excel).
 
 A later value that does not fit is never rounded, cut or turned into nothing. Its row is a bad row, and the file, the row and the column are named. Saved bad rows are JSON objects of their cells.
 

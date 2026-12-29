@@ -318,5 +318,97 @@
  "sqlite.read.where": {
   "without": "$ elver preview orders.yaml\n╭────────────┬────────╮\n│         id │ status │\n│ int64, key │ text   │\n├────────────┼────────┤\n│          1 │ paid   │\n│          2 │ open   │\n╰────────────┴────────╯\n\nAll 2 rows in orders. Nothing was written.",
   "with": "$ elver preview orders.yaml\n╭────────────┬────────╮\n│         id │ status │\n│ int64, key │ text   │\n├────────────┼────────┤\n│          1 │ paid   │\n╰────────────┴────────╯\n\nAll 1 row in orders. Nothing was written."
+ },
+ "lines.read.path": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.",
+  "with": "$ elver preview orders.yaml\nfailed: source lines: set format: fixed or logfmt; only the endings .fwf and .logfmt say it\n  next: correct `from` in the pipeline file and try again"
+ },
+ "lines.read.format": {
+  "without": "$ elver preview orders.yaml\nfailed: source lines: set format: fixed or logfmt; only the endings .fwf and .logfmt say it\n  next: correct `from` in the pipeline file and try again",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in orders. Nothing was written."
+ },
+ "lines.read.columns": {
+  "without": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│    id │ name │   total │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     1 │ Ann  │     2.5 │\n│     2 │ Bob  │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.header": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source lines: orders.fwf, line 1: the line ends inside column \"total\"; set short_rows: keep if\nits last column is not filled with blanks\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With\n  `errors: true`, skipped rows are saved",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 2 rows in 0.1 s, 25 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    2 │ 0.0 s │     79 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.skip_rows": {
+  "without": "$ elver run orders.yaml\nLoaded 1 stream. 2 rows in 0.1 s, 22 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    2 │ 0.0 s │     68 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 1 row in 0.1 s, 12 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    1 │ 0.0 s │     40 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.trim": {
+  "without": "$ elver preview orders.yaml\n╭───────┬──────┬─────────╮\n│    id │ name │   total │\n│ int64 │ text │ float64 │\n├───────┼──────┼─────────┤\n│     1 │ Ann  │     2.5 │\n│     2 │ Bob  │     4.0 │\n╰───────┴──────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────────┬─────────╮\n│    id │ name     │   total │\n│ int64 │ text     │ float64 │\n├───────┼──────────┼─────────┤\n│     1 │ Ann      │     2.5 │\n│     2 │ Bob      │     4.0 │\n╰───────┴──────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.null": {
+  "without": "$ elver preview orders.yaml\n╭───────┬───────╮\n│    id │ total │\n│ int64 │ text  │\n├───────┼───────┤\n│     1 │ -     │\n│     2 │ 4.00  │\n╰───────┴───────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │    null │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.short_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source lines: orders.fwf, line 3: the line ends inside column \"total\"; set short_rows: keep if\nits last column is not filled with blanks\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With\n  `errors: true`, skipped rows are saved",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 3 rows in 0.1 s, 38 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    3 │ 0.0 s │    139 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.long_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source lines: orders.fwf, line 3: something follows the last column\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With\n  `errors: true`, skipped rows are saved",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 3 rows in 0.1 s, 33 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    3 │ 0.0 s │    109 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.duplicate_keys": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source lines: orders.logfmt, line 2: the key \"total\" is there twice; set duplicate_keys: last to\ntake the last\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With\n  `errors: true`, skipped rows are saved",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 2 rows in 0.1 s, 27 rows/s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ loaded │    2 │ 0.0 s │     93 │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.stream": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n╰───────┴─────────╯\n\nAll 1 row in 2026-01. Nothing was written.\nOther streams to preview: 2026-02",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.partitions": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬─────────┬─────────╮\n│    id │   total │ country │\n│ int64 │ float64 │ text    │\n├───────┼─────────┼─────────┤\n│     1 │     2.5 │ IN      │\n│     2 │     4.0 │ NL      │\n╰───────┴─────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.types": {
+  "without": "$ elver preview orders.yaml\n╭───────┬───────┬─────────╮\n│    id │  code │   total │\n│ int64 │ int64 │ float64 │\n├───────┼───────┼─────────┤\n│     1 │    10 │     2.5 │\n│     2 │    20 │     4.0 │\n╰───────┴───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭───────┬──────┬───────────────╮\n│    id │ code │         total │\n│ int64 │ text │ decimal(12,2) │\n├───────┼──────┼───────────────┤\n│     1 │ 10   │          2.50 │\n│     2 │ 20   │          4.00 │\n╰───────┴──────┴───────────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.infer_types": {
+  "without": "$ elver preview orders.yaml\n╭───────┬────────────┬─────────╮\n│    id │ day        │   total │\n│ int64 │ date       │ float64 │\n├───────┼────────────┼─────────┤\n│     1 │ 2026-01-03 │     2.5 │\n│     2 │ 2026-01-09 │     4.0 │\n╰───────┴────────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭──────┬────────────┬───────╮\n│ id   │ day        │ total │\n│ text │ text       │ text  │\n├──────┼────────────┼───────┤\n│ 1    │ 2026-01-03 │ 2.50  │\n│ 2    │ 2026-01-09 │ 4.00  │\n╰──────┴────────────┴───────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.read.sample_rows": {
+  "without": "$ elver run orders.yaml\nFailed: 0 of 1 stream loaded. 0 rows in 0.1 s\n\n╭────────┬────────┬──────┬───────┬────────┬──────────╮\n│ stream │ result │ rows │  time │ rows/s │ rejected │\n├────────┼────────┼──────┼───────┼────────┼──────────┤\n│ orders │ failed │    0 │ 0.0 s │      - │        - │\n╰────────┴────────┴──────┴───────┴────────┴──────────╯\n\nfailed: orders: source lines: orders.logfmt, line 12001, column \"code\": not a whole number; its type was worked\nout from the first rows, use types to set another\n  destination changed: no, nothing was committed\n  next: correct the data in the source, or raise `max_rejected` to skip rows like this one. With\n  `errors: true`, skipped rows are saved",
+  "with": "$ elver run orders.yaml\nLoaded 1 stream. 12,001 rows in 0.1 s, 130k rows/s\n\n╭────────┬────────┬────────┬───────┬────────┬──────────╮\n│ stream │ result │   rows │  time │ rows/s │ rejected │\n├────────┼────────┼────────┼───────┼────────┼──────────┤\n│ orders │ loaded │ 12,001 │ 0.0 s │   450k │        - │\n╰────────┴────────┴────────┴───────┴────────┴──────────╯"
+ },
+ "lines.read.key": {
+  "without": "$ elver preview orders.yaml\n╭───────┬─────────╮\n│    id │   total │\n│ int64 │ float64 │\n├───────┼─────────┤\n│     1 │     2.5 │\n│     2 │     4.0 │\n╰───────┴─────────╯\n\nAll 2 rows in orders. Nothing was written.",
+  "with": "$ elver preview orders.yaml\n╭────────────┬─────────╮\n│         id │   total │\n│ int64, key │ float64 │\n├────────────┼─────────┤\n│          1 │     2.5 │\n│          2 │     4.0 │\n╰────────────┴─────────╯\n\nAll 2 rows in orders. Nothing was written."
+ },
+ "lines.write.path": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt",
+  "with": "$ ls -R out\nout:\norders.logfmt"
+ },
+ "lines.write.header": {
+  "without": "$ cat out/orders/orders-000001.fwf\n   1Ann             2.50\n   2Smith, Bob          ",
+  "with": "$ cat out/orders/orders-000001.fwf\n  idname           total\n   1Ann             2.50\n   2Smith, Bob          "
+ },
+ "lines.write.null": {
+  "without": "$ cat out/orders/orders-000001.fwf\n   1Ann             2.50\n   2Smith, Bob          ",
+  "with": "$ cat out/orders/orders-000001.fwf\n   1Ann             2.50\n   2Smith, Bob         -"
+ },
+ "lines.write.partition_by": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt",
+  "with": "$ ls -R out\nout:\norders\n\nout/orders:\n'name=Ann'  'name=Smith, Bob'\n\n'out/orders/name=Ann':\norders-000001.logfmt\n\n'out/orders/name=Smith, Bob':\norders-000002.logfmt"
+ },
+ "lines.write.max_file_rows": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt",
+  "with": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt  orders-000002.logfmt"
+ },
+ "lines.write.max_file_size": {
+  "without": "$ cat out/orders/orders-000001.logfmt\nid=1 name=Ann total=2.50\nid=2 name=\"Smith, Bob\"",
+  "with": "$ cat out/orders/orders-000001.logfmt\nid=1 name=Ann total=2.50\nid=2 name=\"Smith, Bob\""
+ },
+ "lines.write.compression": {
+  "without": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt",
+  "with": "$ ls -R out\nout:\norders\n\nout/orders:\norders-000001.logfmt.gz"
  }
 }

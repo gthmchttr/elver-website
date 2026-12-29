@@ -44,6 +44,7 @@ READ = [
     ("Read one table in parallel", "parallelism", FILE + "parallelism", {
         "csv": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
         "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
+        "lines": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
         "parquet": ("yes", "", "Row groups are read at the same time"),
         "arrow": ("yes", "", "Batches are read at the same time"),
         "avro": ("part", "plain files", "Blocks are read at the same time. A file compressed as a whole is read by one lane"),

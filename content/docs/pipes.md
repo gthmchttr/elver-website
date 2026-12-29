@@ -6,7 +6,7 @@ about: stdin, stdout, standard input and output, gzip, curl, path "-"
 ---
 > **Newer than version 0.1.0.** Until the next release, [build Elver and its connectors from source](install.html#build-from-source).
 
-Set `path: "-"`, with the quotes. It works with every connector for files: Arrow, Avro, CSV, Excel, JSON and Parquet.
+Set `path: "-"`, with the quotes. It works with every connector for files: Arrow, Avro, CSV, Excel, fixed-width and logfmt, JSON and Parquet. For fixed-width and logfmt, set `format`.
 
 ## Load from a pipe
 

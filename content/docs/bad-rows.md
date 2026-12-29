@@ -45,9 +45,10 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 | `source`, `line` | The file or table, and the line in it if there is one |
 | `column_name`, `reason` | What is wrong |
 | `raw` | The row as it was |
-| `format`, `header` | `csv` or `json`, and the header of the CSV file |
+| `format`, `header` | `csv`, `json` or `logfmt`, and the header of the CSV file |
 
 - **CSV and JSON rows** are kept exactly as they stand in the file.
+- **Rows of fixed-width and logfmt files** are saved in logfmt files.
 - **Rows of Arrow, Avro, Excel and Parquet files, and of databases,** are kept as JSON objects.
 
 ## Correct and load them

@@ -44,6 +44,7 @@ They go under `to`, next to the name of the connector.
 
 @options to
 
+@when speed
 ## Speed
 
 @when measured
@@ -140,6 +141,16 @@ They go under `to`, next to the name of the connector.
 - **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
 - **No keys:** name them with `key` if you want to merge.
 
+@when from=lines
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A file needs `format`** unless its name ends in `.fwf` or `.logfmt`. All tables of one side have the same format.
+- **Files must be UTF-8.** A line can have up to 128 MB.
+- **Fixed-width files need `columns`.** Widths are characters, not bytes.
+- **A key that is not among the first rows** of logfmt rejects its row. Set its type, or `sample_rows: 0`.
+- **A compressed file is read by one lane.** Several smaller ones are faster than a large one.
+- **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
+- **No keys:** name them with `key` if you want to merge.
+
 @when from=json
 - **Files must be UTF-8.** One record can have up to 128 MB.
 - **A list or a compressed file is read by one lane.** One object on each line is faster.
@@ -216,6 +227,13 @@ They go under `to`, next to the name of the connector.
 - **A column name** with other characters than letters, digits and `_` is written in another form. Elver reads the name back.
 - **`zstd`** is not read by DuckDB and Polars. The default, `snappy`, is.
 - **A new column** is only in new files. Some programs need to be told to read files with different columns together.
+
+@when to=lines
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A value that would read back as something else** fails the load. Nothing is ever cut.
+- **Fixed-width:** `text`, `json`, `binary` and `numeric` have no widest value, so such a table needs `columns`.
+- **logfmt:** a null leaves the key out.
+- **A new column** is only in new files.
 
 @when to=excel
 - **No download yet:** [build this connector from source](install.html#build-from-source).
