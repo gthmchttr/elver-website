@@ -197,6 +197,7 @@ accepts = [
   '''The name of a column with GeoJSON geometries, as JSON or text''',
 ]
 example = "geometry: shape"
+base = "path: out\nformat: geojson"
 
 [[write]]
 name = "compression"

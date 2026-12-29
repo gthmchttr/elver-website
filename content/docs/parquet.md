@@ -60,7 +60,7 @@ to:
 ```
 
 - **The column has to be binary, with geometries as WKB.** In PostGIS, `ST_AsBinary` makes them. EWKB is refused. If a value is no geometry, the load fails.
-- **Coordinates are longitude and latitude** unless you set [`crs`](#write-crs). Elver does not convert them.
+- **Coordinates are longitude and latitude** unless you set [`crs`](#write-crs) to the whole definition of another system. JSON can go into the pipeline file as it is, and `python3 -c "import pyproj; print(pyproj.CRS('EPSG:27700').to_json())"` prints it. Elver does not convert coordinates.
 - **Reading GeoParquet** gives the geometries as they are stored: WKB as bytes, other kinds as JSON. The coordinate system is not passed on. Set `geometry` and `crs` again to write another GeoParquet file.
 
 ## Only new files

@@ -148,6 +148,27 @@ name = "crs"
 default = "longitude and latitude"
 meaning = "The coordinate system of the geometries. Newer than version 0.1.0."
 accepts = [
-  '''A system as PROJJSON, the object that GeoPandas writes''',
+  '''The whole definition as PROJJSON. Other programs refuse a part of it''',
 ]
-example = 'crs: { type: ProjectedCRS, name: "British National Grid", id: { authority: EPSG, code: 27700 } }'
+example = '''crs:
+  type: GeographicCRS
+  name: ETRS89
+  datum:
+    type: GeodeticReferenceFrame
+    name: European Terrestrial Reference System 1989
+    ellipsoid:
+      name: GRS 1980
+      semi_major_axis: 6378137
+      inverse_flattening: 298.257222101
+  coordinate_system:
+    subtype: ellipsoidal
+    axis:
+      - name: Longitude
+        abbreviation: lon
+        direction: east
+        unit: degree
+      - name: Latitude
+        abbreviation: lat
+        direction: north
+        unit: degree'''
+base = "path: out\ngeometry: shape"
