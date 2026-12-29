@@ -66,9 +66,9 @@ GRANT SELECT ON SCHEMA::dbo TO loader;
 GRANT CREATE TABLE TO loader;
 GRANT SELECT, INSERT, UPDATE, DELETE, ALTER
   ON SCHEMA::dbo TO loader;
--- For `replace` of a table that exists
-GRANT SELECT ON sys.sql_expression_dependencies TO loader;
 ```
+
+These are enough for every way of writing. For the fastest `replace` of a table that exists, the user also needs `CONTROL` on the table and `SELECT` on `sys.sql_expression_dependencies`.
 
 For CDC, the user also needs `VIEW CHANGE TRACKING` on each table: [what the server needs](#what-the-server-needs).
 
@@ -158,7 +158,7 @@ settings: { read: { cursor: updated_at }, write: merge }
 ## How rows arrive
 
 - **Rows go to a staging table** next to the target first. One transaction then changes the tables, saves the position and writes the receipt.
-- **`replace` swaps the table,** if it has no indexes, keys, triggers, defaults, checks, grants, descriptions, compression or change tracking, and the same columns. Otherwise it is emptied and filled again in the same transaction, which is slower.
+- **`replace` gives the table all its new rows in one step,** and readers see the old ones or the new ones. This works if it has no indexes, keys, triggers, defaults, checks, grants, descriptions, compression or change tracking, and the same columns. Otherwise it is emptied and filled again in the same transaction, which is slower.
 - **A replace is refused** if a foreign key would delete or change rows of other tables. Use `merge`.
 - **A value that does not fit your own column** makes the load fail. It is never rounded or cut.
 - **A commit waits for the disk,** also in a database set to `DELAYED_DURABILITY = FORCED`.
