@@ -7,6 +7,7 @@ accepts = [
   '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.xlsx`, `.xlsm`, `.xlsb`, `.xls` or `.ods`''',
   '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
   '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''`"-"`: standard input, newer than version 0.1.0. [Shell pipes](pipes.html)''',
   '''Files that end in `.gz` or `.zst` after that are decompressed''',
 ]
 example = '''path: data'''
@@ -177,6 +178,7 @@ accepts = [
   '''One file for each table: `out/{stream}.xlsx`''',
   '''One file: `out/orders.xlsx`, if you load a single table''',
   '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''`"-"`: standard output, newer than version 0.1.0. [Shell pipes](pipes.html)''',
   '''The name of a file ends in `.xlsx` or `.ods`. It cannot end in `.gz` or `.zst`, as a workbook is compressed already''',
 ]
 example = '''path: "out/{stream}.xlsx"'''
