@@ -93,6 +93,10 @@ A later value that does not fit is never rounded, cut or turned into nothing. It
 - **Its bytes are held in memory,** with the texts that its cells share. In `.xlsx` and `.ods` files, memory does not grow with the number of rows.
 - **Files that are too large are refused:** a workbook over 1 GB, shared texts and styles that unpack to more than 2 GB, a text over 16 MB or a row with more than 64 MB of text, an `.xls` with more than 32 million cells, and a table of more than 100 million cells that is almost empty.
 
+@speed excel
+
+[How it was measured](speed.html).
+
 ## Where files are written
 
 | `path` | Result |

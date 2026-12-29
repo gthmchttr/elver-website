@@ -106,6 +106,10 @@ streams:
 - **Tables are read in several parts at once.** Views and `WITHOUT ROWID` tables are read by one lane.
 - **The file keeps its size** after a load. `VACUUM` gives unused space back.
 
+@speed sqlite
+
+[How it was measured](speed.html).
+
 ## Settings for reading
 
 @settings sqlite read

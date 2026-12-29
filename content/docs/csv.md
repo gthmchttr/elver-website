@@ -120,6 +120,10 @@ This writes files such as `out/public/orders/country=IN/day_month=2026-01/public
 
 One large plain file is read in several parts at once. A compressed file is read from start to end, so several smaller ones are faster than a large one.
 
+@speed csv
+
+[How it was measured](speed.html).
+
 ## Settings for reading
 
 Each with an example and what it changes.

@@ -234,9 +234,7 @@ def fits(text, source, to):
 
 
 def holds(condition, source, to):
-    measured = speed.known(source, to)
-    speaks = "lines" not in (source, to)  # Of these, only the connector page has numbers.
-    known = {"other": source != to, "measured": measured, "unmeasured": not measured and speaks, "speed": measured or speaks}
+    known = {"other": source != to}
     return known[condition] if condition in known else fits(condition, source, to)
 
 
@@ -504,8 +502,10 @@ def render(text, pair=None):
             out += guide(*pair)
         elif part := re.fullmatch(r"@example (\w+)", block):
             out.append(("code", of_route(part[1], "postgres", "duckdb")))
-        elif block == "@speeds":
-            out.append(("wide", speed.overview(route)))
+        elif part := re.fullmatch(r"@speeds (read|write)", block):
+            out.append(("wide", speed.overview(part[1])))
+        elif part := re.fullmatch(r"@speed (\w+)", block):
+            out.append(("wide", speed.connector(part[1])))
         elif failed := re.fullmatch(r"@failure ([\w-]+)", block):
             out.append(("code", failure(failed[1])))
         elif part := re.fullmatch(r"@support (\w+)", block):
@@ -793,14 +793,14 @@ def main():
         title = route_title(source, to)
         meta = {
             "title": title, "kind": "docs",
-            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, every setting, {'' if 'lines' in (source, to) else 'speed, '}limits and a guide.",
+            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, every setting, speed, limits and a guide.",
         }
         blocks, headings = render(text, (source, to))
         write_page(f"{source}-to-{to}", meta, picker(source, to) + arrange(blocks), headings, "", source)
         ways = ", ".join(scenarios.label(n, source) for n in scenarios.scenarios(source, to))
         if source in scenarios.FOLLOWED:
             ways += ". CDC (change data capture)"
-        index.append([route(source, to), title, "", f"Example, settings, {'' if 'lines' in (source, to) else 'speed, '}limits and guide: {ways}."])
+        index.append([route(source, to), title, "", f"Example, settings, speed, limits and guide: {ways}."])
 
     write_search(index)
 

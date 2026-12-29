@@ -44,17 +44,11 @@ They go under `to`, next to the name of the connector.
 
 @options to
 
-@when speed
 ## Speed
 
-@when measured
 @pair speed
 
-@when measured
 [How it was measured](speed.html), and what makes a load faster.
-
-@when unmeasured
-[What makes a load faster](speed.html#make-it-faster).
 
 ## Limits
 

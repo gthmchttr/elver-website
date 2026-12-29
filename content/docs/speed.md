@@ -1,36 +1,32 @@
 title: Speed
-description: How fast Elver loads 6 million rows between Arrow, Avro, CSV, Excel, JSON, Parquet, MySQL, Postgres, SQL Server, SQLite and DuckDB, compared with other tools.
+description: How fast Elver reads and writes Arrow, Avro, CSV, DuckDB, Excel, JSON, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
 kind: docs
-lead: The time to load 6 million rows with Elver, next to the fastest other tool on the same route. Routes with Excel files have 1 million rows.
-about: every route, and how it was measured
+lead: How fast each connector reads and writes 6 million rows, next to other tools that do the same work. Excel files have 1 million rows. The tables show where another tool is faster.
+about: every connector, and how it was measured
 ---
-## All routes
+## Reading
 
-@speeds
+@speeds read
 
-Each route has a graph with all tools and table sizes on its own page.
+## Writing
+
+@speeds write
 
 ## How it was measured
 
-- **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns, from 100 thousand to 6 million rows. As CSV, 6 million rows are 766 MB. A sheet of Excel holds 1,048,576 rows, so routes with Excel files stop at 1 million rows.
-- **Machine:** 4 processor cores and 16 GB of memory, with source, destination and tool on the same one. Postgres 18, MySQL 8.4 and SQL Server 2025 (CU11, Developer edition) run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), with `wal_level = logical`, MySQL allows `LOAD DATA LOCAL`, and SQL Server may use 6 GB of memory and its source database allows snapshot isolation.
-- **Settings of Elver:** all defaults. The pipeline names a source, a destination and a table, and nothing else, so the types of CSV and JSON are worked out as part of the time.
-- **Settings of the others:** the faster ones where there is a choice. `mysql`, `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections. `mysql` writes a CSV file with tabs. `bcp` reads and writes tab-separated rows, so a second program reads or writes the files. A CSV file goes into SQL Server with `BULK INSERT`.
-- **Parquet:** files are written with zstd by every tool.
-- **Arrow and Avro:** Arrow files are written with LZ4 and Avro files with Snappy by every tool.
-- **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has, or than SQL Server may use. The tables say which it was. A table also says if a number of a shorter load comes from fewer than three runs.
-- **Arrow, Avro and Excel files:** many tools other than Elver and DuckDB were not measured with 100 thousand rows. openpyxl and Sling take more than 2.5 minutes from Excel files to Excel files with 1 million rows, and are not in that table.
-- **CPU:** the processor time of the tool and of the database servers together.
-- **Memory:** the most that the tool used at one time, without the database servers. With `BULK INSERT`, the server does the work, so only the program that asks for it is counted.
-- **Check:** after each load, the number of rows, two sums and the earliest date were compared with the source.
-
-`mysql`, `mysqldump`, `bcp`, `psql` and `sqlite3` use one processor core. Elver, DuckDB, mysqlsh and Polars use all of them. Elver also saves where the load ended, checks that every row arrived, and shows a table only when it is complete.
+- **Reading** is from the source into nothing. Elver passes the rows to a test program that counts and drops them. A library keeps them all in memory, and a database program writes them to `/dev/null`.
+- **Writing** is from memory into the destination. For Elver, a test program sends an uncompressed Arrow file from memory. A library starts from an Arrow table in memory, and a database program from a CSV or tab-separated file in memory.
+- **Time** of a command is from its start to its end, and Elver is timed as a whole command, with its start-up. A library is timed for the call alone, without start-up and loading the library. It is the median of three runs. A run that takes longer than 2.5 minutes, or needs more memory than the machine has, is stopped.
+- **CPU** is the processor time of the tool and of the database server.
+- **Memory** is the most used at one time, without the database server. For writing, the rows to be written are not counted.
+- **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns. Fixed-width files have no blanks at the ends of its comments, because Elver does not write such a value into them.
+- **Machine:** 4 processor cores and 16 GB of memory, with databases and tools on the same one. Postgres 18, MySQL 8.4 and SQL Server 2025 (CU11, Developer edition) run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), MySQL allows `LOAD DATA LOCAL`, and the source database of SQL Server allows snapshot isolation.
+- **Settings:** Elver has its defaults. The others have the faster settings where there is a choice: DuckDB may ignore the order of rows, and Polars reads databases over four connections. Parquet files are written with zstd, Arrow files with LZ4 and Avro files with Snappy by every tool.
+- **Check:** the number of rows and the sum of one column. A database program that writes to `/dev/null` is not checked, except `bcp`, which says how many rows it copied.
 
 Your data and your machine will give other numbers.
 
 @tools
-
-pandas, dlt, Sling and ingestr were measured on some routes only. A graph shows every tool that was measured on that route.
 
 ## Make it faster
 

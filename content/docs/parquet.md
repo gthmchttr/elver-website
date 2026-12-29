@@ -128,6 +128,10 @@ Row groups are read at the same time, and a large one is divided between lanes. 
 
 While writing, each lane keeps one row group in memory. Set [`row_group_rows`](#write-row-group-rows) lower to use less.
 
+@speed parquet
+
+[How it was measured](speed.html).
+
 ## Compression
 
 Files compressed with snappy, zstd, gzip, brotli or lz4 can be read. Encrypted ones cannot.

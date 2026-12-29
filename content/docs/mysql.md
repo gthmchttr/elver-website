@@ -234,6 +234,10 @@ Dates without a month or a day, such as `0000-00-00`, make a [bad row](bad-rows.
 
 Large tables are read in several parts at once, by ranges of the first column of their primary key, if that is a number or text. Views, and tables without such a key, are read by one lane.
 
+@speed mysql
+
+[How it was measured](speed.html).
+
 ## Settings for the connection
 
 They are the same for a source and a destination.

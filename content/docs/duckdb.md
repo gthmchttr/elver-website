@@ -78,6 +78,12 @@ streams:
 - **A table that a foreign key points to** cannot be replaced. Use `merge`.
 - **The order of rows is not kept.**
 
+## Speed
+
+@speed duckdb
+
+[How it was measured](speed.html).
+
 ## Settings for the file
 
 They are the same for a source and a destination.

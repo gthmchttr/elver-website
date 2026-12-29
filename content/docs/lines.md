@@ -115,18 +115,9 @@ With `header`, a column is at least as wide as its name. The load fails for a va
 - **A line** can have up to 128 MB. Files must be UTF-8.
 - **Large plain files** are read in several parts at a time. A compressed file is read by one lane.
 
-10 million rows, best of three runs:
+@speed lines
 
-| Route | Tool | Time | CPU | Memory |
-|---|---|---|---|---|
-| Fixed-width to Parquet | **Elver** | 1.37 s | 4.9 s | 163 MB |
-| | DuckDB | 3.26 s | 12.1 s | 673 MB |
-| logfmt to Parquet | **Elver** | 1.10 s | 4.1 s | 160 MB |
-| | DuckDB | 10.75 s | 42.0 s | 499 MB |
-| Parquet to fixed-width | **Elver** | 1.06 s | 3.0 s | 194 MB |
-| | DuckDB | 2.92 s | 10.1 s | 753 MB |
-| Parquet to logfmt | **Elver** | 1.00 s | 2.6 s | 190 MB |
-| | DuckDB | 2.26 s | 7.4 s | 968 MB |
+[How it was measured](speed.html).
 
 ## Only new files
 

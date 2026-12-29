@@ -143,6 +143,12 @@ New columns without a default, dropped columns and new partitions are followed.
 | Domains | Their base type |
 | `interval`, `timetz`, ranges, network and geometric types, and all others | Text, as Postgres writes it |
 
+## Speed
+
+@speed postgres
+
+[How it was measured](speed.html).
+
 ## Settings for the connection
 
 They are the same for a source and a destination.

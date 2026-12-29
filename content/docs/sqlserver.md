@@ -213,6 +213,10 @@ The server keeps a seventh digit after the point of a time. It is cut, and `elve
 
 Large tables are read in several parts at once, by ranges of the first column of an index. Views and tables without an index are read by one lane.
 
+@speed sqlserver
+
+[How it was measured](speed.html).
+
 ## Settings for the connection
 
 They are the same for a source and a destination.

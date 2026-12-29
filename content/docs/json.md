@@ -154,6 +154,10 @@ This writes files such as `out/public/orders/country=IN/day_month=2026-01/public
 
 A large file with one object on each line is read in several parts at once. A list, or a compressed file, is read from start to end. One record can have up to 128 MB.
 
+@speed json
+
+[How it was measured](speed.html).
+
 ## Settings for reading
 
 Each with an example and what it changes.

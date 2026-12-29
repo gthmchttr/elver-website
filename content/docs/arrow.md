@@ -128,6 +128,10 @@ Batches are read at the same time, in both forms. Only the columns you load are 
 
 A file that is compressed as a whole, such as `orders.arrow.gz`, is refused. Arrow compresses the batches inside the file, and every form of that is read.
 
+@speed arrow
+
+[How it was measured](speed.html).
+
 ## Settings for reading
 
 Each with an example and what it changes.

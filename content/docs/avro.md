@@ -150,6 +150,10 @@ Blocks are read and written by several lanes at the same time. Avro keeps rows t
 
 While writing, each lane keeps one block in memory. Set [`block_rows`](#write-block-rows) lower to use less.
 
+@speed avro
+
+[How it was measured](speed.html).
+
 ## Settings for reading
 
 Each with an example and what it changes.
