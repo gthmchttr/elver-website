@@ -1,4 +1,2502 @@
 {
+ "arrow-arrow": [
+  [
+   "bool",
+   "true",
+   "bool"
+  ],
+  [
+   "int8",
+   "7",
+   "int16"
+  ],
+  [
+   "int32",
+   "42",
+   "int32"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal128(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "string"
+  ]
+ ],
+ "arrow-avro": [
+  [
+   "bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "int"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "bytes"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "string"
+  ]
+ ],
+ "arrow-csv": [
+  [
+   "bool",
+   "true",
+   "true"
+  ],
+  [
+   "int8",
+   "7",
+   "7"
+  ],
+  [
+   "int32",
+   "42",
+   "42"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "uint64",
+   "42",
+   "42"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "string",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "happy"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "\\x00ff"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "2026-01-31 10:30:00Z"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "PT93600S"
+  ]
+ ],
+ "arrow-duckdb": [
+  [
+   "bool",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "int32",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "BIGINT"
+  ],
+  [
+   "uint64",
+   "42",
+   "DECIMAL(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "VARCHAR"
+  ],
+  [
+   "string",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "VARCHAR"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMP WITH TIME ZONE"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "JSON"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "JSON"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "VARCHAR"
+  ]
+ ],
+ "arrow-excel": [
+  [
+   "bool",
+   "true",
+   "true/false"
+  ],
+  [
+   "int8",
+   "7",
+   "number"
+  ],
+  [
+   "int32",
+   "42",
+   "number"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "uint64",
+   "42",
+   "number"
+  ],
+  [
+   "float",
+   "1.5",
+   "number"
+  ],
+  [
+   "double",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "number"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "text"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "text"
+  ]
+ ],
+ "arrow-json": [
+  [
+   "bool",
+   "true",
+   "true"
+  ],
+  [
+   "int8",
+   "7",
+   "7"
+  ],
+  [
+   "int32",
+   "42",
+   "42"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "uint64",
+   "42",
+   "42"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "string",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "dictionary",
+   "happy",
+   "\"happy\""
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "\"\\\\x00ff\""
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "\"10:30:00\""
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "\"2026-01-31T10:30:00Z\""
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\""
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "[1, 2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "\"PT93600S\""
+  ]
+ ],
+ "arrow-mysql": [
+  [
+   "bool",
+   "true",
+   "tinyint(1)"
+  ],
+  [
+   "int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "int"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "decimal(65,30)"
+  ],
+  [
+   "string",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "longtext"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "longblob"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time(6)"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "datetime(6)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "char(36)"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "longtext"
+  ]
+ ],
+ "arrow-parquet": [
+  [
+   "bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "int16"
+  ],
+  [
+   "int32",
+   "42",
+   "int32"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "string"
+  ]
+ ],
+ "arrow-postgres": [
+  [
+   "bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "integer"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "uint64",
+   "42",
+   "numeric(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "bytea"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time without time zone"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "timestamp with time zone"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "text"
+  ]
+ ],
+ "arrow-sqlserver": [
+  [
+   "bool",
+   "true",
+   "bit"
+  ],
+  [
+   "int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "int"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "float"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "varchar(max)"
+  ],
+  [
+   "string",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "nvarchar(max)"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "varbinary(max)"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "time(7)"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "datetime2(6)"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "datetimeoffset(7)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uniqueidentifier"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "nvarchar(max)"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "nvarchar(max)"
+  ]
+ ],
+ "arrow-sqlite": [
+  [
+   "bool",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "int32",
+   "42",
+   "INT4"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "INTEGER"
+  ],
+  [
+   "uint64",
+   "42",
+   "DECIMAL_TEXT(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT4"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "NUMERIC_TEXT"
+  ],
+  [
+   "string",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "TEXT"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMPTZ"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID_TEXT"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "JSON_TEXT"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "TEXT"
+  ]
+ ],
+ "avro-arrow": [
+  [
+   "boolean",
+   "true",
+   "bool"
+  ],
+  [
+   "int",
+   "42",
+   "int32"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "avro-avro": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "string, marked json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "avro-csv": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "int",
+   "42",
+   "42"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "string",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "enum",
+   "happy",
+   "happy"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "\\x00ff"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "2026-01-31 10:30:00Z"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "42"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "P1DT7200S"
+  ]
+ ],
+ "avro-duckdb": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "BIGINT"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "VARCHAR"
+  ],
+  [
+   "string",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "enum",
+   "happy",
+   "VARCHAR"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMP WITH TIME ZONE"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "JSON"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "JSON"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "VARCHAR"
+  ]
+ ],
+ "avro-excel": [
+  [
+   "boolean",
+   "true",
+   "true/false"
+  ],
+  [
+   "int",
+   "42",
+   "number"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "float",
+   "1.5",
+   "number"
+  ],
+  [
+   "double",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "number"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "enum",
+   "happy",
+   "text"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "text"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "text"
+  ]
+ ],
+ "avro-json": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "int",
+   "42",
+   "42"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "string",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "enum",
+   "happy",
+   "\"happy\""
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "\"\\\\x00ff\""
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "\"10:30:00\""
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "\"2026-01-31T10:30:00Z\""
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\""
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "[1, 2]"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "42"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "\"P1DT7200S\""
+  ]
+ ],
+ "avro-mysql": [
+  [
+   "boolean",
+   "true",
+   "tinyint(1)"
+  ],
+  [
+   "int",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "decimal(65,30)"
+  ],
+  [
+   "string",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "enum",
+   "happy",
+   "longtext"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "longblob"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time(6)"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "datetime(6)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "char(36)"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "longtext"
+  ]
+ ],
+ "avro-parquet": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int",
+   "42",
+   "int32"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "avro-postgres": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int",
+   "42",
+   "integer"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "enum",
+   "happy",
+   "text"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "bytea"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time without time zone"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "timestamp with time zone"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "text"
+  ]
+ ],
+ "avro-sqlserver": [
+  [
+   "boolean",
+   "true",
+   "bit"
+  ],
+  [
+   "int",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "float"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "varchar(max)"
+  ],
+  [
+   "string",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "enum",
+   "happy",
+   "nvarchar(max)"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "varbinary(max)"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "time(7)"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "datetime2(6)"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "datetimeoffset(7)"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uniqueidentifier"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "nvarchar(max)"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "nvarchar(max)"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "nvarchar(max)"
+  ]
+ ],
+ "avro-sqlite": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "int",
+   "42",
+   "INT4"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "INTEGER"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT4"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "NUMERIC_TEXT"
+  ],
+  [
+   "string",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "enum",
+   "happy",
+   "TEXT"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMPTZ"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID_TEXT"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "JSON_TEXT"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "JSON_TEXT"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "TEXT"
+  ]
+ ],
+ "csv-arrow": [
+  [
+   "true",
+   "",
+   "bool"
+  ],
+  [
+   "42",
+   "",
+   "int64"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal128(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string"
+  ],
+  [
+   "Ann",
+   "",
+   "string"
+  ],
+  [
+   "007",
+   "",
+   "string"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date32"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "time64[us]"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "timestamp[us]"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "binary"
+  ]
+ ],
+ "csv-avro": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "long"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string, marked numeric"
+  ],
+  [
+   "Ann",
+   "",
+   "string"
+  ],
+  [
+   "007",
+   "",
+   "string"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "time-micros"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "local-timestamp-micros"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "timestamp-micros"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "string, marked json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "bytes"
+  ]
+ ],
  "csv-csv": [
   [
    "true",
@@ -141,6 +2639,78 @@
    "\\x00ff",
    "binary",
    "BLOB"
+  ]
+ ],
+ "csv-excel": [
+  [
+   "true",
+   "",
+   "true/false"
+  ],
+  [
+   "42",
+   "",
+   "number"
+  ],
+  [
+   "0.1",
+   "",
+   "number"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "number"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "number"
+  ],
+  [
+   "Ann",
+   "",
+   "text"
+  ],
+  [
+   "007",
+   "",
+   "text"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "time"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "date and time"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "date and time"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "text"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "text"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "text"
   ]
  ],
  "csv-json": [
@@ -575,6 +3145,230 @@
    "BLOB"
   ]
  ],
+ "duckdb-arrow": [
+  [
+   "BOOLEAN",
+   "true",
+   "bool"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "int16"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int16"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "int32"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "decimal128(20,0)"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "string"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "float"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "string"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "duckdb-avro": [
+  [
+   "BOOLEAN",
+   "true",
+   "boolean"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "int"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "string, marked numeric"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "float"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "string"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "bytes"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
  "duckdb-csv": [
   [
    "BOOLEAN",
@@ -797,6 +3591,118 @@
    "INTERVAL",
    "1 day 2 hours",
    "VARCHAR"
+  ]
+ ],
+ "duckdb-excel": [
+  [
+   "BOOLEAN",
+   "true",
+   "true/false"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "number"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "number"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "number"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "number"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "number"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "number"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "number"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "text"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "text"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "text"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "text"
   ]
  ],
  "duckdb-json": [
@@ -1471,6 +4377,1052 @@
    "TEXT"
   ]
  ],
+ "excel-arrow": [
+  [
+   "true/false",
+   "true",
+   "bool"
+  ],
+  [
+   "number",
+   "42",
+   "int64"
+  ],
+  [
+   "number",
+   "0.1",
+   "double"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "int64"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "007",
+   "string"
+  ],
+  [
+   "text",
+   "123.456",
+   "double"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "string"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "string"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "timestamp[us, UTC]"
+  ]
+ ],
+ "excel-avro": [
+  [
+   "true/false",
+   "true",
+   "boolean"
+  ],
+  [
+   "number",
+   "42",
+   "long"
+  ],
+  [
+   "number",
+   "0.1",
+   "double"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "long"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "007",
+   "string"
+  ],
+  [
+   "text",
+   "123.456",
+   "double"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "string"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "timestamp-micros"
+  ]
+ ],
+ "excel-csv": [
+  [
+   "true/false",
+   "true",
+   "true"
+  ],
+  [
+   "number",
+   "42",
+   "42"
+  ],
+  [
+   "number",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "9007199254740992"
+  ],
+  [
+   "text",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "text",
+   "007",
+   "007"
+  ],
+  [
+   "text",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "49:30:00"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00Z"
+  ]
+ ],
+ "excel-duckdb": [
+  [
+   "true/false",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "number",
+   "42",
+   "BIGINT"
+  ],
+  [
+   "number",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "BIGINT"
+  ],
+  [
+   "text",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "text",
+   "007",
+   "VARCHAR"
+  ],
+  [
+   "text",
+   "123.456",
+   "DOUBLE"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "VARCHAR"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "VARCHAR"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "JSON"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP WITH TIME ZONE"
+  ]
+ ],
+ "excel-excel": [
+  [
+   "true/false",
+   "true",
+   "true/false"
+  ],
+  [
+   "number",
+   "42",
+   "number"
+  ],
+  [
+   "number",
+   "0.1",
+   "number"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "number"
+  ],
+  [
+   "text",
+   "Ann",
+   "text"
+  ],
+  [
+   "text",
+   "007",
+   "text"
+  ],
+  [
+   "text",
+   "123.456",
+   "number"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "text"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "number"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ]
+ ],
+ "excel-json": [
+  [
+   "true/false",
+   "true",
+   "true"
+  ],
+  [
+   "number",
+   "42",
+   "42"
+  ],
+  [
+   "number",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "9007199254740992"
+  ],
+  [
+   "text",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "text",
+   "007",
+   "\"007\""
+  ],
+  [
+   "text",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "time",
+   "10:30:00",
+   "\"10:30:00\""
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "\"49:30:00\""
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\""
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00Z\""
+  ]
+ ],
+ "excel-mysql": [
+  [
+   "true/false",
+   "true",
+   "tinyint(1)"
+  ],
+  [
+   "number",
+   "42",
+   "bigint"
+  ],
+  [
+   "number",
+   "0.1",
+   "double"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "bigint"
+  ],
+  [
+   "text",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "text",
+   "007",
+   "longtext"
+  ],
+  [
+   "text",
+   "123.456",
+   "double"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time(6)"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "longtext"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "decimal(65,30)"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "char(36)"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ]
+ ],
+ "excel-parquet": [
+  [
+   "true/false",
+   "true",
+   "boolean"
+  ],
+  [
+   "number",
+   "42",
+   "int64"
+  ],
+  [
+   "number",
+   "0.1",
+   "double"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "int64"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "007",
+   "string"
+  ],
+  [
+   "text",
+   "123.456",
+   "double"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "string"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "string"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "timestamp (UTC)"
+  ]
+ ],
+ "excel-postgres": [
+  [
+   "true/false",
+   "true",
+   "boolean"
+  ],
+  [
+   "number",
+   "42",
+   "bigint"
+  ],
+  [
+   "number",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "bigint"
+  ],
+  [
+   "text",
+   "Ann",
+   "text"
+  ],
+  [
+   "text",
+   "007",
+   "text"
+  ],
+  [
+   "text",
+   "123.456",
+   "double precision"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time without time zone"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "text"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "numeric"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "timestamp with time zone"
+  ]
+ ],
+ "excel-sqlserver": [
+  [
+   "true/false",
+   "true",
+   "bit"
+  ],
+  [
+   "number",
+   "42",
+   "bigint"
+  ],
+  [
+   "number",
+   "0.1",
+   "float"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "bigint"
+  ],
+  [
+   "text",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "text",
+   "007",
+   "nvarchar(max)"
+  ],
+  [
+   "text",
+   "123.456",
+   "float"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "datetime2(6)"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time(7)"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "nvarchar(max)"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "varchar(max)"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uniqueidentifier"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "datetimeoffset(7)"
+  ]
+ ],
+ "excel-sqlite": [
+  [
+   "true/false",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "number",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "number",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "INTEGER"
+  ],
+  [
+   "text",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "text",
+   "007",
+   "TEXT"
+  ],
+  [
+   "text",
+   "123.456",
+   "DOUBLE"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "TEXT"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "NUMERIC_TEXT"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID_TEXT"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "TIMESTAMPTZ"
+  ]
+ ],
+ "json-arrow": [
+  [
+   "true",
+   "",
+   "bool"
+  ],
+  [
+   "42",
+   "",
+   "int64"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal128(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "string"
+  ],
+  [
+   "\"007\"",
+   "",
+   "string"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "date32"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "time64[us]"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "timestamp[us]"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "json"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "binary"
+  ]
+ ],
+ "json-avro": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "long"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string, marked numeric"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "string"
+  ],
+  [
+   "\"007\"",
+   "",
+   "string"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "date"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "time-micros"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "local-timestamp-micros"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "timestamp-micros"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "string, marked json"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "bytes"
+  ]
+ ],
  "json-csv": [
   [
    "true",
@@ -1613,6 +5565,78 @@
    "\"\\\\x00ff\"",
    "binary",
    "BLOB"
+  ]
+ ],
+ "json-excel": [
+  [
+   "true",
+   "",
+   "true/false"
+  ],
+  [
+   "42",
+   "",
+   "number"
+  ],
+  [
+   "0.1",
+   "",
+   "number"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "number"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "number"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "text"
+  ],
+  [
+   "\"007\"",
+   "",
+   "text"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "date"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "time"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "date and time"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "date and time"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "text"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "text"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "text"
   ]
  ],
  "json-json": [
@@ -2047,6 +6071,250 @@
    "BLOB"
   ]
  ],
+ "mysql-arrow": [
+  [
+   "tinyint(1)",
+   "1",
+   "bool"
+  ],
+  [
+   "tinyint",
+   "7",
+   "int16"
+  ],
+  [
+   "smallint",
+   "7",
+   "int16"
+  ],
+  [
+   "int",
+   "42",
+   "int32"
+  ],
+  [
+   "int unsigned",
+   "42",
+   "int64"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "bigint unsigned",
+   "42",
+   "decimal128(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum('happy','sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "set('a','b')",
+   "a,b",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "00ff",
+   "binary"
+  ],
+  [
+   "blob",
+   "00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "year",
+   "2026",
+   "int16"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "point",
+   "point(1, 2)",
+   "binary"
+  ]
+ ],
+ "mysql-avro": [
+  [
+   "tinyint(1)",
+   "1",
+   "boolean"
+  ],
+  [
+   "tinyint",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "smallint",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "int",
+   "42",
+   "int"
+  ],
+  [
+   "int unsigned",
+   "42",
+   "long"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "bigint unsigned",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum('happy','sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "set('a','b')",
+   "a,b",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "00ff",
+   "bytes"
+  ],
+  [
+   "blob",
+   "00ff",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp-micros"
+  ],
+  [
+   "year",
+   "2026",
+   "int, marked smallint"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "point",
+   "point(1, 2)",
+   "bytes"
+  ]
+ ],
  "mysql-csv": [
   [
    "tinyint(1)",
@@ -2289,6 +6557,128 @@
    "point",
    "point(1, 2)",
    "BLOB"
+  ]
+ ],
+ "mysql-excel": [
+  [
+   "tinyint(1)",
+   "1",
+   "true/false"
+  ],
+  [
+   "tinyint",
+   "7",
+   "number"
+  ],
+  [
+   "smallint",
+   "7",
+   "number"
+  ],
+  [
+   "int",
+   "42",
+   "number"
+  ],
+  [
+   "int unsigned",
+   "42",
+   "number"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "bigint unsigned",
+   "42",
+   "number"
+  ],
+  [
+   "float",
+   "1.5",
+   "number"
+  ],
+  [
+   "double",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "number"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "text"
+  ],
+  [
+   "text",
+   "Ann",
+   "text"
+  ],
+  [
+   "enum('happy','sad')",
+   "happy",
+   "text"
+  ],
+  [
+   "set('a','b')",
+   "a,b",
+   "text"
+  ],
+  [
+   "varbinary(20)",
+   "00ff",
+   "text"
+  ],
+  [
+   "blob",
+   "00ff",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "year",
+   "2026",
+   "number"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "point",
+   "point(1, 2)",
+   "text"
   ]
  ],
  "mysql-json": [
@@ -3023,6 +7413,210 @@
    "BLOB"
   ]
  ],
+ "parquet-arrow": [
+  [
+   "boolean",
+   "true",
+   "bool"
+  ],
+  [
+   "int8",
+   "7",
+   "int16"
+  ],
+  [
+   "int32",
+   "42",
+   "int32"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal128(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
+ "parquet-avro": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "int32",
+   "42",
+   "int"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
  "parquet-csv": [
   [
    "boolean",
@@ -3225,6 +7819,108 @@
    "interval",
    "1 day 2 hours",
    "VARCHAR"
+  ]
+ ],
+ "parquet-excel": [
+  [
+   "boolean",
+   "true",
+   "true/false"
+  ],
+  [
+   "int8",
+   "7",
+   "number"
+  ],
+  [
+   "int32",
+   "42",
+   "number"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "uint64",
+   "42",
+   "number"
+  ],
+  [
+   "float",
+   "1.5",
+   "number"
+  ],
+  [
+   "double",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "text"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "text"
   ]
  ],
  "parquet-json": [
@@ -3839,6 +8535,230 @@
    "TEXT"
   ]
  ],
+ "postgres-arrow": [
+  [
+   "boolean",
+   "true",
+   "bool"
+  ],
+  [
+   "smallint",
+   "7",
+   "int16"
+  ],
+  [
+   "integer",
+   "42",
+   "int32"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "double"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "string"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "string"
+  ]
+ ],
+ "postgres-avro": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "smallint",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "integer",
+   "42",
+   "int"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "double"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "string, marked json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "string"
+  ]
+ ],
  "postgres-csv": [
   [
    "boolean",
@@ -4061,6 +8981,118 @@
    "inet",
    "10.0.0.1",
    "VARCHAR"
+  ]
+ ],
+ "postgres-excel": [
+  [
+   "boolean",
+   "true",
+   "true/false"
+  ],
+  [
+   "smallint",
+   "7",
+   "number"
+  ],
+  [
+   "integer",
+   "42",
+   "number"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "real",
+   "1.5",
+   "number"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "number"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "number"
+  ],
+  [
+   "text",
+   "Ann",
+   "text"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "text"
+  ],
+  [
+   "enum",
+   "happy",
+   "text"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "text"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "text"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "text"
   ]
  ],
  "postgres-json": [
@@ -4735,6 +9767,250 @@
    "TEXT"
   ]
  ],
+ "sqlserver-arrow": [
+  [
+   "bit",
+   "1",
+   "bool"
+  ],
+  [
+   "tinyint",
+   "7",
+   "int16"
+  ],
+  [
+   "smallint",
+   "7",
+   "int16"
+  ],
+  [
+   "int",
+   "42",
+   "int32"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "float",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "money",
+   "2.50",
+   "decimal128(19,4)"
+  ],
+  [
+   "char(3)",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "nvarchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "xml",
+   "<a/>",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "0x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "datetime2",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "datetimeoffset",
+   "2026-01-31 10:30:00+00:00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "uniqueidentifier",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "json"
+  ],
+  [
+   "geometry",
+   "geometry::Point(1, 2, 0)",
+   "binary"
+  ],
+  [
+   "hierarchyid",
+   "/1/",
+   "string"
+  ],
+  [
+   "sql_variant",
+   "cast(1 as sql_variant)",
+   "string"
+  ]
+ ],
+ "sqlserver-avro": [
+  [
+   "bit",
+   "1",
+   "boolean"
+  ],
+  [
+   "tinyint",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "smallint",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "int",
+   "42",
+   "int"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "float",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "money",
+   "2.50",
+   "decimal(19,4)"
+  ],
+  [
+   "char(3)",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "nvarchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "xml",
+   "<a/>",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "0x00ff",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "datetime2",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "datetimeoffset",
+   "2026-01-31 10:30:00+00:00",
+   "timestamp-micros"
+  ],
+  [
+   "uniqueidentifier",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "geometry",
+   "geometry::Point(1, 2, 0)",
+   "bytes"
+  ],
+  [
+   "hierarchyid",
+   "/1/",
+   "string"
+  ],
+  [
+   "sql_variant",
+   "cast(1 as sql_variant)",
+   "string"
+  ]
+ ],
  "sqlserver-csv": [
   [
    "bit",
@@ -4977,6 +10253,128 @@
    "sql_variant",
    "cast(1 as sql_variant)",
    "VARCHAR"
+  ]
+ ],
+ "sqlserver-excel": [
+  [
+   "bit",
+   "1",
+   "true/false"
+  ],
+  [
+   "tinyint",
+   "7",
+   "number"
+  ],
+  [
+   "smallint",
+   "7",
+   "number"
+  ],
+  [
+   "int",
+   "42",
+   "number"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "real",
+   "1.5",
+   "number"
+  ],
+  [
+   "float",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "money",
+   "2.50",
+   "number"
+  ],
+  [
+   "char(3)",
+   "Ann",
+   "text"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "text"
+  ],
+  [
+   "nvarchar(20)",
+   "Ann",
+   "text"
+  ],
+  [
+   "xml",
+   "<a/>",
+   "text"
+  ],
+  [
+   "varbinary(20)",
+   "0x00ff",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "datetime2",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "datetimeoffset",
+   "2026-01-31 10:30:00+00:00",
+   "date and time"
+  ],
+  [
+   "uniqueidentifier",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "text"
+  ],
+  [
+   "geometry",
+   "geometry::Point(1, 2, 0)",
+   "text"
+  ],
+  [
+   "hierarchyid",
+   "/1/",
+   "text"
+  ],
+  [
+   "sql_variant",
+   "cast(1 as sql_variant)",
+   "text"
   ]
  ],
  "sqlserver-json": [
@@ -5711,6 +11109,150 @@
    "TEXT"
   ]
  ],
+ "sqlite-arrow": [
+  [
+   "BOOLEAN",
+   "1",
+   "bool"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int16"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "decimal128(12,2)"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "string"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "string"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ]
+ ],
+ "sqlite-avro": [
+  [
+   "BOOLEAN",
+   "1",
+   "boolean"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "decimal(12,2)"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "string"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "bytes"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "timestamp-micros"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
+  ]
+ ],
  "sqlite-csv": [
   [
    "BOOLEAN",
@@ -5853,6 +11395,78 @@
    "JSON",
    "{\"a\": 1}",
    "JSON"
+  ]
+ ],
+ "sqlite-excel": [
+  [
+   "BOOLEAN",
+   "1",
+   "true/false"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "number"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "number"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "number"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "number"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "text"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "text"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "date and time"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "text"
   ]
  ],
  "sqlite-json": [
