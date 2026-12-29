@@ -26,7 +26,7 @@ DIST = HERE / "dist"
 # In reading order. The menu and the previous and next links follow it.
 GROUPS = {
     "Start": ["index", "install", "upgrade"],
-    "Connectors": ["csv", "duckdb", "json", "mysql", "parquet", "postgres", "sqlite", "sqlserver", "cloud"],
+    "Connectors": [*sorted(scenarios.NAMES), "cloud"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
     "Running it": ["schedule", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
@@ -213,9 +213,11 @@ def terminal(text):
 # What depends on the source and the destination
 
 SETS = {
-    "files": ["csv", "json", "parquet"],
-    "text": ["csv", "json"],
-    "databases": ["duckdb", "mysql", "postgres", "sqlite", "sqlserver"],
+    "files": sorted(scenarios.FILES),
+    "text": sorted(scenarios.TEXT),
+    "guessed": sorted(scenarios.GUESSED),
+    "typed": sorted(scenarios.TYPED),
+    "databases": sorted(set(scenarios.NAMES) - scenarios.FILES),
 }
 
 
@@ -266,7 +268,9 @@ def types_table(source, to):
     from_file, to_file = source in scenarios.TEXT, to in scenarios.TEXT
     names = SHORT
     head = ["Value in " + names[source], "Type set"] if from_file else ["Type in " + names[source], "Value"]
-    head.append(("Written to " if to_file else "Type in ") + names[to])
+    if source == "excel":
+        head = ["Cell in Excel", "Value"]
+    head.append(("Written to " if to_file else "Cell written to " if to == "excel" else "Type in ") + names[to])
     tick = lambda t: f"`{t}`".replace("|", "\\|") if t else ""
     lines = ["| " + " | ".join(head) + " |", "|---|---|---|"]
     lines += ["| " + " | ".join(map(tick, row)) + " |" for row in rows]
@@ -448,7 +452,8 @@ def example(connector, side, s):
     body = code("yaml part", settings.block(connector, side, s["with"]))
     if runs:
         before = "" if "file" not in s else code(
-            {"sqlite": 'sql title="In app.db"', "parquet": f'sql title="The rows of {s["file"]}"'}.get(
+            {"sqlite": 'sql title="In app.db"', "excel": f'text title="The cells of {s["file"]}"',
+             **dict.fromkeys(scenarios.TYPED, f'sql title="The rows of {s["file"]}"')}.get(
                 connector, f'text title="{s["file"]}"'), s["sample"])
         body += (
             f'<details class="try"><summary>See what it changes</summary>{before}'

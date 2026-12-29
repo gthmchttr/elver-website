@@ -76,7 +76,7 @@ A column `id` becomes the id of the feature, and all other columns its propertie
 | Text | `date`, `timestamp` or `timestamptz` if all values are, or else `text` |
 | Objects, lists and mixed kinds | `json` |
 
-Set `decimal` for money. [All types you can set](types.html#types-you-can-set-for-csv-and-json).
+Set `decimal` for money. [All types you can set](types.html#types-you-can-set-for-csv-json-and-excel).
 
 ```yaml part
 from:

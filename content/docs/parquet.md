@@ -41,6 +41,7 @@ about: GeoParquet, geometry, WKB, maps, folders, types, row groups
 - **Times finer than a microsecond** make a bad row, unless you set [`nanoseconds`](#read-nanoseconds).
 - **Times of the old type `INT96`** are read to the microsecond.
 - **`NaN` and infinity** inside a list, struct or map make a bad row, because JSON has no such numbers.
+- **Bytes inside a list, struct or map** become `\x` and hex, as text in the JSON.
 
 ## Types when writing
 

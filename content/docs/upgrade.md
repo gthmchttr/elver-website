@@ -25,7 +25,8 @@ Get the new source, build it, and copy the programs over the old ones, as in [In
 ```sh title="In the directory elver"
 git pull
 (cd core && cargo build --release --locked)
-for c in csv json parquet duckdb mysql postgres sqlite sqlserver; do
+for c in arrow avro csv excel json parquet duckdb mysql postgres \
+  sqlite sqlserver; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```

@@ -29,6 +29,9 @@ A table is split into parts that do not overlap, and several parts move at the s
 | SQLite | Ranges of row numbers | One lane, because SQLite allows one writer |
 | CSV, JSON | Parts of a large plain file, or several files | Lanes fill one file together |
 | Parquet | Row groups | Lanes fill one file together |
+| Arrow | Batches | Lanes fill one file together |
+| Avro | Blocks | Lanes fill one file together |
+| Excel | Several workbooks | Lanes write a workbook one after another |
 
 All lanes read the same moment, so changes made during a load cause no missing or repeated rows. The order of rows is not kept. Set `parallelism: 1` if it matters.
 

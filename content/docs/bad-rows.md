@@ -7,6 +7,7 @@ about: limits, saved rows, corrections
 ## What makes a row bad
 
 - **A value that does not fit its column,** such as `n/a` where a number is expected.
+- **A cell with an error,** such as `#DIV/0!` in an Excel sheet, unless [`error_cells`](excel.html#read-error-cells) says otherwise.
 - **A row of a CSV file with too few or too many fields.** `short_rows: "null"` [fills the missing ones](csv.html#read-short-rows) instead.
 - **No value** where the destination or the key needs one.
 - **A value that no other system can hold,** such as the date `infinity` in Postgres, `0000-00-00` in MySQL or a text in SQL Server that is not valid UTF-16.
@@ -47,7 +48,7 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 | `format`, `header` | `csv` or `json`, and the header of the CSV file |
 
 - **CSV and JSON rows** are kept exactly as they stand in the file.
-- **Rows of Parquet files and databases** are kept as JSON objects.
+- **Rows of Arrow, Avro, Excel and Parquet files, and of databases,** are kept as JSON objects.
 
 ## Correct and load them
 

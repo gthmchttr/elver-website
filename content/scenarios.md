@@ -326,10 +326,10 @@ Leaves out up to 10 rows of each table that cannot be read, lists them, and load
 title: Everything, with bad rows apart
 Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders_errors`. Up to 1,000 bad rows of each table are allowed, unless `max_rejected` says otherwise.
 
-@when from=text
+@when from=guessed
 - **Bad here:** an order whose `total` is not a number.
 
-@when from=parquet
+@when from=typed
 - **Bad here:** an order without the `id` that `key` asks for.
 
 @when from=sqlite
@@ -347,8 +347,11 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=text
 - **Each bad row is kept** exactly as it stands in the file, with the file, the line and the reason.
 
-@when from=parquet
+@when from=typed
 - **Each bad row is kept** as a JSON object, with the file, the row and the reason.
+
+@when from=excel
+- **Each bad row is kept** as a JSON object of its cells, with the file, the row and the reason.
 
 @when from=databases
 - **Each bad row is kept** as a JSON object, with the table and the reason.

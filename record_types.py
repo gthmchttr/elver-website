@@ -1,12 +1,16 @@
 """Loads one table with a column of every type and records what each destination makes of it."""
 
 import csv
+import datetime
+import decimal
 import json
 import re
 import sqlite3
+import struct
 
 import duckdb
 
+import record_files
 import scenarios
 
 DB = {
@@ -60,6 +64,23 @@ DB = {
         ("list", "[1, 2]"), ("struct", "{'a': 1}"), ("map", "map {'a': 1}"),
         ("interval", "'1 day 2 hours'::interval"),
     ],
+    "arrow": [
+        ("bool", "true"), ("int8", "7"), ("int32", "42"), ("int64", "9007199254740993"), ("uint64", "42"),
+        ("float", "1.5"), ("double", "0.1"), ("decimal128(12,2)", "2.50"), ("decimal256(60,3)", "123.456"),
+        ("string", "Ann"), ("dictionary", "happy"), ("binary", r"\x00ff"), ("date32", "2026-01-31"),
+        ("time64[us]", "10:30:00"), ("timestamp[us]", "2026-01-31 10:30:00"),
+        ("timestamp[us, UTC]", "2026-01-31 10:30:00+00"), ("uuid", "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"),
+        ("json", '{"a": 1}'), ("list", "[1, 2]"), ("struct", "{'a': 1}"), ("map", "{'a': 1}"),
+        ("duration[s]", "93600"),
+    ],
+    "avro": [
+        ("boolean", "true"), ("int", "42"), ("long", "9007199254740993"), ("float", "1.5"), ("double", "0.1"),
+        ("decimal(12,2)", "2.50"), ("decimal(60,3)", "123.456"), ("string", "Ann"), ("enum", "happy"),
+        ("bytes", r"\x00ff"), ("date", "2026-01-31"), ("time-micros", "10:30:00"),
+        ("local-timestamp-micros", "2026-01-31 10:30:00"), ("timestamp-micros", "2026-01-31 10:30:00+00"),
+        ("uuid", "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"), ("array", "[1, 2]"), ("record", "{'a': 1}"),
+        ("map", "{'a': 1}"), ("union of int and string", "42"), ("duration", "1 day 2 hours"),
+    ],
     "sqlite": [
         ("BOOLEAN", "1"), ("SMALLINT", "7"), ("INTEGER", "9007199254740993"), ("REAL", "0.1"),
         ("DECIMAL(12,2)", "2.5"), ("DECIMAL", "'123.456'"), ("TEXT", "'Ann'"), ("BLOB", "x'00ff'"),
@@ -76,6 +97,97 @@ FILE = [
     ("3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b", "uuid"), ('{"a": 1}', "json"), (r"\x00ff", "binary"),
 ]
 BARE = {"true", "42", "0.1", "2.50", "123.456", '{"a": 1}'}
+
+
+# A cell of a sheet, its value as it is shown, what is in the cell, and the type that is set, if any.
+CELLS = [
+    ("true/false", "true", True, None), ("number", "42", 42, None), ("number", "0.1", 0.1, None),
+    ("number", "9007199254740992", 9007199254740992, None), ("text", "Ann", "Ann", None),
+    ("text", "007", "007", None), ("text", "123.456", "123.456", None), ("date", "2026-01-31", datetime.date(2026, 1, 31), None),
+    ("date and time", "2026-01-31 10:30:00", datetime.datetime(2026, 1, 31, 10, 30), None),
+    ("time", "10:30:00", datetime.time(10, 30), None),
+    ("duration", "49:30:00", datetime.timedelta(hours=49, minutes=30), None),
+    ("number, set to decimal(12,2)", "2.50", 2.5, "decimal(12,2)"),
+    ("text, set to numeric", "123.456", "123.456", "numeric"),
+    ("text, set to uuid", "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b", "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b", "uuid"),
+    ("text, set to json", '{"a": 1}', '{"a": 1}', "json"),
+    ("date and time, set to timestamptz", "2026-01-31 10:30:00", datetime.datetime(2026, 1, 31, 10, 30), "timestamptz"),
+]
+
+
+def arrow_column(name, value):
+    import pyarrow as pa
+
+    moment = datetime.datetime(2026, 1, 31, 10, 30)
+    plain = {
+        "bool": (pa.bool_(), True), "int8": (pa.int8(), 7), "int32": (pa.int32(), 42),
+        "int64": (pa.int64(), 9007199254740993), "uint64": (pa.uint64(), 42),
+        "float": (pa.float32(), 1.5), "double": (pa.float64(), 0.1),
+        "decimal128(12,2)": (pa.decimal128(12, 2), decimal.Decimal("2.50")),
+        "decimal256(60,3)": (pa.decimal256(60, 3), decimal.Decimal("123.456")),
+        "string": (pa.string(), "Ann"), "binary": (pa.binary(), b"\x00\xff"),
+        "date32": (pa.date32(), moment.date()), "time64[us]": (pa.time64("us"), moment.time()),
+        "timestamp[us]": (pa.timestamp("us"), moment),
+        "timestamp[us, UTC]": (pa.timestamp("us", "UTC"), moment.replace(tzinfo=datetime.timezone.utc)),
+        "list": (pa.list_(pa.int32()), [1, 2]), "struct": (pa.struct([("a", pa.int32())]), {"a": 1}),
+        "map": (pa.map_(pa.string(), pa.int32()), [("a", 1)]), "duration[s]": (pa.duration("s"), 93600),
+    }
+    if name == "dictionary":
+        return pa.array(["happy"]).dictionary_encode()
+    if name == "uuid":
+        return pa.ExtensionArray.from_storage(pa.uuid(), pa.array([bytes.fromhex(value.replace("-", ""))], pa.binary(16)))
+    if name == "json":
+        return pa.ExtensionArray.from_storage(pa.json_(), pa.array([value]))
+    kind, made = plain[name]
+    return pa.array([made], kind)
+
+
+def avro_field(at, name, value):
+    """The schema of a type, and the value as it is stored."""
+    logical = lambda kind, logical, **more: {"type": kind, "logicalType": logical, **more}
+    micros = 1_769_855_400_000_000  # 2026-01-31 10:30:00 UTC
+    decimals = lambda p, s: logical("bytes", "decimal", precision=p, scale=s)
+    return {
+        "boolean": ("boolean", True), "int": ("int", 42), "long": ("long", 9007199254740993),
+        "float": ("float", 1.5), "double": ("double", 0.1), "decimal(12,2)": (decimals(12, 2), 250),
+        "decimal(60,3)": (decimals(60, 3), 123456), "string": ("string", "Ann"),
+        "enum": ({"type": "enum", "name": f"e{at}", "symbols": ["happy", "sad"]}, "happy"),
+        "bytes": ("bytes", b"\x00\xff"), "date": (logical("int", "date"), 20484),
+        "time-micros": (logical("long", "time-micros"), 37_800_000_000),
+        "local-timestamp-micros": (logical("long", "local-timestamp-micros"), micros),
+        "timestamp-micros": (logical("long", "timestamp-micros"), micros),
+        "uuid": (logical("string", "uuid"), value),
+        "array": ({"type": "array", "items": "int"}, [1, 2]),
+        "record": ({"type": "record", "name": f"r{at}", "fields": [{"name": "a", "type": "int"}]}, {"a": 1}),
+        "map": ({"type": "map", "values": "int"}, {"a": 1}), "union of int and string": (["int", "string"], 42),
+        "duration": (logical("fixed", "duration", name=f"d{at}", size=12),
+                     struct.pack("<III", 0, 1, 7_200_000)),
+    }[name]
+
+
+def avro_types(path):
+    """The type of each column, as the schema of the file says it."""
+    out = []
+    for field in record_files.avro_read(path)[0]["fields"]:
+        kind = field["type"]
+        if isinstance(kind, list):
+            kind = next(k for k in kind if k != "null")
+        kind = kind if isinstance(kind, dict) else {"type": kind}
+        name = kind.get("logicalType", kind["type"])
+        if name == "decimal":
+            name = f"decimal({kind['precision']},{kind['scale']})"
+        mark = kind.get("elver.type") or field.get("elver.type")
+        out.append(f"{name}, marked {mark}" if mark else name)
+    return out
+
+
+def arrow_types(path):
+    words = []
+    for kind in record_files.arrow_read(path).schema.types:
+        word = str(kind)
+        word = re.sub(r"extension<arrow\.(\w+)[^>]*>+", r"\1", word)
+        words.append(word.replace(", ", ",").replace(",tz=", ", ").removesuffix("[day]"))
+    return words
 
 
 class Number(str):
@@ -119,7 +231,29 @@ def parquet_types(path):
 def record(place, psql, mysql, mssql):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
-    if source in DB:
+    if source in ("arrow", "avro"):
+        types = DB[source]
+        path = place.dir / f"types.{source}"
+        if source == "arrow":
+            import pyarrow as pa
+
+            record_files.arrow_write(path, pa.table({f"c{i}": arrow_column(*t) for i, t in enumerate(types)}))
+        else:
+            fields, row = [], []
+            for i, (name, value) in enumerate(types):
+                schema, made = avro_field(i, name, value)
+                fields.append((f"c{i}", schema))
+                row.append(made)
+            record_files.avro_write(path, fields, [row])
+        shown = types
+        settings = f"{{ path: types.{source} }}"
+    elif source == "excel":
+        record_files.excel_write(place.dir / "types.xlsx", [("Sheet1", [
+            [f"c{i}" for i in range(len(CELLS))], [cell for _, _, cell, _ in CELLS]])])
+        types = {f"c{i}": t for i, (*_, t) in enumerate(CELLS) if t}
+        settings = f"{{ path: types.xlsx, types: {json.dumps(types)} }}"
+        shown = [(kind, value) for kind, value, *_ in CELLS]
+    elif source in DB:
         types = DB[source]
         made = "create table types(" + ",".join(f"c{i} {t}" for i, (t, _) in enumerate(types)) + ");"
         made += "insert into types values(" + ",".join(v for _, v in types) + ")"
@@ -161,7 +295,7 @@ def record(place, psql, mysql, mssql):
         shown = [(v if source == "csv" or v in BARE else json.dumps(v), t or "") for v, t in FILE]
     target = scenarios.TO[to] if source != to or source not in scenarios.SERVERS else "{ url: ${TARGET_URL} }"
     if to in scenarios.FILES:
-        target = f'{{ path: "{{stream}}-out.{to}" }}'
+        target = f'{{ path: "{{stream}}-out.{scenarios.ending(to)}" }}'
     (place.dir / "types.yaml").write_text(
         f"from: {{ {source}: {settings} }}\nto: {{ {to}: {target} }}\nstreams: [types]\n")
     place.show("elver run types.yaml")
@@ -173,6 +307,12 @@ def record(place, psql, mysql, mssql):
         result = [text(row[f"c{i}"]) for i in range(len(shown))]
     elif to == "parquet":
         result = parquet_types(place.dir / "types-out.parquet")
+    elif to == "arrow":
+        result = arrow_types(place.dir / "types-out.arrow")
+    elif to == "avro":
+        result = avro_types(place.dir / "types-out.avro")
+    elif to == "excel":
+        result = [kind for kind, _ in record_files.excel_read(place.dir / "types-out.xlsx")[1]]
     elif to == "postgres":
         result = psql("select format_type(atttypid, atttypmod) from pg_attribute where attrelid = "
                       "'types'::regclass and attnum > 0 order by attnum", place.dbs[-1][1]).split("\n")

@@ -7,38 +7,48 @@ file that was not run.
 import re
 
 NAMES = {
-    "csv": "CSV files", "duckdb": "DuckDB", "json": "JSON files", "mysql": "MySQL",
-    "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server",
-    "sqlite": "SQLite",
+    "arrow": "Arrow files", "avro": "Avro files", "csv": "CSV files", "duckdb": "DuckDB",
+    "excel": "Excel files", "json": "JSON files", "mysql": "MySQL", "parquet": "Parquet files",
+    "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
-SHORT = {**NAMES, "csv": "CSV", "json": "JSON", "parquet": "Parquet"}
-FILES = {"csv", "json", "parquet"}
+SHORT = {name: called.removesuffix(" files") for name, called in NAMES.items()}
+FILES = {"arrow", "avro", "csv", "excel", "json", "parquet"}
 SERVERS = {
     "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
     "sqlserver": ("MSSQL_URL", "sqlserver://user:password@localhost:1433/shop"),
 }
 FOLLOWED = {"mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
-TEXT = {"csv", "json"}  # They do not say which types they hold.
+TEXT = {"csv", "json"}  # Their files are text, and do not say which types they hold.
+GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
+TYPED = FILES - GUESSED  # Their files say which types they hold.
+NEWER = {"arrow", "avro", "excel", "sqlserver"}  # No download yet.
+
+
+def ending(connector):
+    """What the name of one of its files ends in."""
+    return "xlsx" if connector == "excel" else connector
+
 
 FROM = {
-    "csv": "{ path: data }", "json": "{ path: data }", "parquet": "{ path: data }",
+    **dict.fromkeys(FILES, "{ path: data }"),
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
-    "csv": "{ path: out }", "json": "{ path: out }", "parquet": "{ path: out }",
+    **dict.fromkeys(FILES, "{ path: out }"),
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
 
 # An example of settings for one table.
 OWN = {
-    "csv": 'from: { delimiter: ";" }', "json": "from: { sample_rows: 0 }", "parquet": "from: { nanoseconds: cut }",
-    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlserver", "sqlite"], 'from: { where: "total > 100" }'),
+    **dict.fromkeys(["arrow", "avro", "parquet"], "from: { nanoseconds: cut }"),
+    "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
+    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
 }
 OWN_TO = {
-    **dict.fromkeys(["csv", "json", "parquet"], "to: { partition_by: country }"),
+    **dict.fromkeys(FILES, "to: { partition_by: country }"),
     "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
     "sqlserver": "to: { lock_timeout: 60 }",
 }
@@ -95,7 +105,7 @@ def possible(name, source, to):
         "folders": to_files,
         "split": to_files,
         "cloud": from_files or to_files,
-        "skip": source in TEXT,
+        "skip": source in GUESSED,
         "save": True,
     }[name]
 
@@ -114,14 +124,14 @@ def pipeline(name, source, to):
     if name in ("update", "keep", "skip", "save") and source in FILES:
         settings = None
         lines = ["path: data"]
-        if name in ("skip", "save") and source in TEXT:
+        if name in ("skip", "save") and source in GUESSED:
             lines.append('types: { orders: { total: "decimal(12,2)" } }')
         else:
             lines.append("key: id")
             key = ""
     if name == "one":
         file, settings, streams = "sales.yaml", None, "streams: [sales]"
-        lines = [f'path: "sales/*.{source}"', "stream: sales"]
+        lines = [f'path: "sales/*.{ending(source)}"', "stream: sales"]
 
     if name == "changed":
         rest = f"settings: {{ read: {{ cursor: updated_at }}, write: merge{key} }}"

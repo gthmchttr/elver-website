@@ -1,0 +1,141 @@
+# Each setting with an example. record.py runs it with and without the setting.
+[[read]]
+name = "path"
+meaning = '''Which files to read.'''
+accepts = [
+  '''A file: `data/orders.avro`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.avro`, also with `.gz` or `.zst` after it''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+  '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''Files that end in `.gz` or `.zst` after that are decompressed''',
+]
+example = '''path: data'''
+base = "path: data/2026-01.avro"
+label = "One file"
+file = "data/2026-01.avro"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.avro" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "stream"
+default = '''each file, and each subfolder, is a table of its own'''
+meaning = '''Loads everything that `path` finds as one table with this name.'''
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
+example = '''stream: orders'''
+base = "path: \"data/*.avro\""
+file = "data/2026-01.avro"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.avro" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "partitions"
+default = '''`true`'''
+meaning = '''Whether folders such as `country=IN` are values of a column.'''
+accepts = [
+  '''`true`: the files below belong to one table, with a column `country`. Its type is worked out from the names''',
+  '''`false`: such a folder is like any other, and its name is not loaded''',
+]
+example = '''partitions: true'''
+base = "path: data\npartitions: false"
+label = "With `false`"
+file = "data/orders/country=IN/1.avro"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/orders/country=NL/1.avro" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "key"
+default = '''none'''
+meaning = '''The column or columns that identify a row. `write: merge` needs it.'''
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
+example = '''key: id'''
+sample = "SELECT 1 AS id, 2.50 AS total"
+
+[[read]]
+name = "nanoseconds"
+default = '''`error`'''
+meaning = '''What to do with times that are finer than a microsecond, the finest that Elver holds.'''
+accepts = [
+  '''`error`: such a row is a bad row''',
+  '''`cut`: drops the digits after the microsecond''',
+  '''`text`: loads every time of such a column as text, with all its digits''',
+]
+example = '''nanoseconds: text'''
+base = "path: data/orders.avro\nnanoseconds: cut"
+label = "With `cut`"
+sample = "SELECT 1 AS id, TIMESTAMP_NS '2026-01-31 10:30:00.123456789' AS at"
+
+[[write]]
+name = "path"
+meaning = '''Where to write.'''
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''A folder with places for names: `out/{schema}/{table}`. `{stream}` stands for the whole name, such as `public.orders`, `{schema}` for `public` and `{table}` for `orders`''',
+  '''One file for each table: `out/{stream}.avro`''',
+  '''One file: `out/orders.avro`, if you load a single table''',
+  '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''The name of a file cannot end in `.gz` or `.zst`: Avro compresses inside the file''',
+]
+example = '''path: "out/{stream}.avro"'''
+base = "path: out"
+label = "A folder"
+command = "files"
+
+[[write]]
+name = "partition_by"
+default = '''no folders for values'''
+meaning = '''Columns whose values get a folder each.'''
+accepts = [
+  '''A column: `partition_by: country` writes to `country=IN`. The column is in the name of the folder and not in the files. Not for floats, JSON and binary''',
+  '''A part of a date or time: `year(day)`, `month(day)`, `day(at)` or `hour(at)`. `month(day)` writes to `day_month=2026-01`, and the column stays in the files. Times are in UTC''',
+  '''A list, for folders inside each other: `partition_by: [country, month(day)]`''',
+]
+example = '''partition_by: name'''
+command = "files"
+
+[[write]]
+name = "max_file_rows"
+default = '''no limit'''
+meaning = '''How many rows a file can have before a new one begins.'''
+accepts = [
+  '''`1` or more. The number is exact''',
+]
+example = '''max_file_rows: 1'''
+command = "files"
+
+[[write]]
+name = "max_file_size"
+default = '''no limit'''
+meaning = '''How large a file can get before a new one begins.'''
+accepts = [
+  '''A size: `500KB`, `256MB` or `1GB`. Files come out close to it, as rows are measured once they are written''',
+]
+example = '''max_file_size: 256MB'''
+
+[[write]]
+name = "compression"
+default = '''`snappy`'''
+meaning = '''How to compress the blocks inside the file.'''
+accepts = [
+  '''`snappy`: fast, and most programs read it''',
+  '''`deflate`: smaller and slower. Every Avro library reads it''',
+  '''`zstd`: small and fast. DuckDB and Polars do not read it''',
+  '''`xz`: small, and slow to write''',
+  '''`none`: blocks as they are. Every Avro library reads it''',
+]
+example = '''compression: deflate'''
+
+[[write]]
+name = "block_rows"
+default = '''`100000`'''
+meaning = '''The most rows in one block of a file.'''
+accepts = [
+  '''A lower number: each lane needs less memory while it writes''',
+  '''A higher number: fewer, larger blocks. One always ends at 16 MB''',
+]
+example = '''block_rows: 10000'''

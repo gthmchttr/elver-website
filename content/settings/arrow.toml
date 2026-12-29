@@ -1,0 +1,147 @@
+# Each setting with an example. record.py runs it with and without the setting.
+[[read]]
+name = "path"
+meaning = '''Which files to read.'''
+accepts = [
+  '''A file: `data/orders.arrow`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.arrow`, `.ipc` or `.feather`''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+  '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+]
+example = '''path: data'''
+base = "path: data/2026-01.arrow"
+label = "One file"
+file = "data/2026-01.arrow"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.arrow" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "stream"
+default = '''each file, and each subfolder, is a table of its own'''
+meaning = '''Loads everything that `path` finds as one table with this name.'''
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
+example = '''stream: orders'''
+base = "path: \"data/*.arrow\""
+file = "data/2026-01.arrow"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/2026-02.arrow" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "partitions"
+default = '''`true`'''
+meaning = '''Whether folders such as `country=IN` are values of a column.'''
+accepts = [
+  '''`true`: the files below belong to one table, with a column `country`. Its type is worked out from the names''',
+  '''`false`: such a folder is like any other, and its name is not loaded''',
+]
+example = '''partitions: true'''
+base = "path: data\npartitions: false"
+label = "With `false`"
+file = "data/orders/country=IN/1.arrow"
+sample = "SELECT 1 AS id, 2.50 AS total"
+also = { "data/orders/country=NL/1.arrow" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "key"
+default = '''none'''
+meaning = '''The column or columns that identify a row. `write: merge` needs it.'''
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
+example = '''key: id'''
+sample = "SELECT 1 AS id, 2.50 AS total"
+
+[[read]]
+name = "nanoseconds"
+default = '''`error`'''
+meaning = '''What to do with times that are finer than a microsecond, the finest that Elver holds.'''
+accepts = [
+  '''`error`: such a row is a bad row''',
+  '''`cut`: drops the digits after the microsecond''',
+  '''`text`: loads every time of such a column as text, with all its digits''',
+]
+example = '''nanoseconds: text'''
+base = "path: data/orders.arrow\nnanoseconds: cut"
+label = "With `cut`"
+sample = "SELECT 1 AS id, TIMESTAMP_NS '2026-01-31 10:30:00.123456789' AS at"
+
+[[write]]
+name = "path"
+meaning = '''Where to write.'''
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''A folder with places for names: `out/{schema}/{table}`. `{stream}` stands for the whole name, such as `public.orders`, `{schema}` for `public` and `{table}` for `orders`''',
+  '''One file for each table: `out/{stream}.arrow`''',
+  '''One file: `out/orders.arrow`, if you load a single table''',
+  '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+]
+example = '''path: "out/{stream}.arrow"'''
+base = "path: out"
+label = "A folder"
+command = "files"
+
+[[write]]
+name = "partition_by"
+default = '''no folders for values'''
+meaning = '''Columns whose values get a folder each.'''
+accepts = [
+  '''A column: `partition_by: country` writes to `country=IN`. The column is in the name of the folder and not in the files. Not for floats, JSON and binary''',
+  '''A part of a date or time: `year(day)`, `month(day)`, `day(at)` or `hour(at)`. `month(day)` writes to `day_month=2026-01`, and the column stays in the files. Times are in UTC''',
+  '''A list, for folders inside each other: `partition_by: [country, month(day)]`''',
+]
+example = '''partition_by: name'''
+command = "files"
+
+[[write]]
+name = "max_file_rows"
+default = '''no limit'''
+meaning = '''How many rows a file can have before a new one begins.'''
+accepts = [
+  '''`1` or more. The number is exact''',
+]
+example = '''max_file_rows: 1'''
+command = "files"
+
+[[write]]
+name = "max_file_size"
+default = '''no limit'''
+meaning = '''How large a file can get before a new one begins.'''
+accepts = [
+  '''A size: `500KB`, `256MB` or `1GB`. Files come out close to it, as rows are measured once they are written''',
+]
+example = '''max_file_size: 256MB'''
+
+[[write]]
+name = "format"
+default = '''`file`'''
+meaning = '''Which of the two forms of Arrow IPC to write. Both are read.'''
+accepts = [
+  '''`file`: has a footer that says where each batch is, so it can be read in parts. Also known as Feather V2''',
+  '''`stream`: what programs send each other. It has no footer, and the files in a folder end in `.ipc`''',
+]
+example = '''format: stream'''
+command = "files"
+
+[[write]]
+name = "compression"
+default = '''`lz4`'''
+meaning = '''How to compress the batches inside the file.'''
+accepts = [
+  '''`lz4`: fast to write and to read''',
+  '''`zstd`: smaller, and takes more time''',
+  '''`none`: batches as they are''',
+]
+example = '''compression: zstd'''
+
+[[write]]
+name = "batch_rows"
+default = '''`65536`'''
+meaning = '''The most rows in one batch, the part of a file that programs read at once.'''
+accepts = [
+  '''`1` or more. Smaller batches give more parts that can be read at the same time''',
+]
+example = '''batch_rows: 10000'''

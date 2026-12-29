@@ -19,9 +19,9 @@ def load():
 def complete(connector, side, setting):
     s = dict(setting)
     if side == "read" and "sample" in s:
-        s.setdefault("file", f"data/orders.{connector}")
+        s.setdefault("file", f"data/orders.{scenarios.ending(connector)}")
         s["sample"] = s["sample"].strip("\n")
-    if connector in ("csv", "json", "parquet"):
+    if connector in scenarios.FILES:
         s.setdefault("base", f"path: {s['file']}" if side == "read" else "path: out")
     elif connector == "sqlite":
         s.setdefault("base", "path: app.db" if side == "read" else "path: copy.db")

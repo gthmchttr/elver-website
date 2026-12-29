@@ -1,0 +1,247 @@
+# Each setting with an example. record.py runs it with and without the setting.
+[[read]]
+name = "path"
+meaning = '''Which files to read.'''
+accepts = [
+  '''A file: `data/orders.xlsx`''',
+  '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.xlsx`, `.xlsm`, `.xlsb`, `.xls` or `.ods`''',
+  '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
+  '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''Files that end in `.gz` or `.zst` after that are decompressed''',
+]
+example = '''path: data'''
+base = "path: data/2026-01.xlsx"
+label = "One file"
+file = "data/2026-01.xlsx"
+sample = "id,total\n1,2.50\n"
+also = { "data/2026-02.xlsx" = "id,total\n2,4.00\n" }
+
+[[read]]
+name = "stream"
+default = '''each file, and each subfolder, is a table of its own'''
+meaning = '''Loads everything that `path` finds as one table with this name.'''
+accepts = [
+  '''Any name: all files that `path` finds go into this one table''',
+]
+example = '''stream: orders'''
+base = "path: \"data/*.xlsx\""
+file = "data/2026-01.xlsx"
+sample = "id,total\n1,2.50\n"
+also = { "data/2026-02.xlsx" = "id,total\n2,4.00\n" }
+
+[[read]]
+name = "partitions"
+default = '''`true`'''
+meaning = '''Whether folders such as `country=IN` are values of a column.'''
+accepts = [
+  '''`true`: the files below belong to one table, with a column `country`. Its type is worked out from the names''',
+  '''`false`: such a folder is like any other, and its name is not loaded''',
+]
+example = '''partitions: true'''
+base = "path: data\npartitions: false"
+label = "With `false`"
+file = "data/orders/country=IN/1.xlsx"
+sample = "id,total\n1,2.50\n"
+also = { "data/orders/country=NL/1.xlsx" = "id,total\n2,4.00\n" }
+
+[[read]]
+name = "sheet"
+default = '''the first sheet that is not hidden'''
+meaning = '''Which sheet of each workbook is the table.'''
+accepts = [
+  '''The name of a sheet: `sheet: Summary`. A hidden sheet can be named too, a chart sheet cannot''',
+]
+example = '''sheet: Summary'''
+sample = "## orders\nid,total\n1,2.50\n2,4.00\n## Summary\nmonth,total\n2026-01,6.50\n"
+
+[[read]]
+name = "header"
+default = '''`true`'''
+meaning = '''Whether the first row of the table holds the names of the columns.'''
+accepts = [
+  '''`true`: the first row holds the names of the columns''',
+  '''`false`: the first row is data. Name the columns with `columns`''',
+]
+example = '''header: false'''
+sample = "1,Ann,2.50\n2,Bob,4.00\n"
+
+[[read]]
+name = "columns"
+default = '''`column1`, `column2` and so on'''
+meaning = '''Names for the columns of a sheet without a header.'''
+accepts = [
+  '''A list with a name for each column, from the left. Needs `header: false`''',
+]
+example = '''columns: [id, name, total]'''
+base = "path: data/orders.xlsx\nheader: false"
+sample = "1,Ann,2.50\n2,Bob,4.00\n"
+
+[[read]]
+name = "skip_rows"
+default = '''`0`'''
+meaning = '''How many rows to leave out at the top of the table, above the header.'''
+accepts = [
+  '''`0`: starts at the first row that holds something''',
+  '''A higher number: leaves out that many rows, such as a title''',
+]
+example = '''skip_rows: 1'''
+sample = "Export of 31 January\nid,total\n1,2.50\n2,4.00\n"
+command = "run"
+
+[[read]]
+name = "formulas"
+default = '''`cached`'''
+meaning = '''What a cell with a formula is loaded as.'''
+accepts = [
+  '''`cached`: the value that Excel last calculated and saved''',
+  '''`text`: the formula itself, such as `=SUM(A1:A2)`''',
+]
+example = '''formulas: text'''
+sample = "id,price,total\n1,2.50,=B2*2|5\n2,4.00,=B3*2|8\n"
+
+[[read]]
+name = "error_cells"
+default = '''`reject`'''
+meaning = '''What a cell with an error, such as `#DIV/0!`, becomes.'''
+accepts = [
+  '''`reject`: its row is a bad row''',
+  '''`"null"`: the cell has no value. Keep the quotes''',
+  '''`text`: the text of the error''',
+]
+example = '''error_cells: "null"'''
+sample = "id,total\n1,2.50\n2,#DIV/0!\n"
+command = "run"
+
+[[read]]
+name = "types"
+default = '''worked out from the cells'''
+meaning = '''The types of columns. Set `decimal` for money, and `text` for codes that are numbers.'''
+accepts = [
+  '''For every table: `types: { total: numeric }`''',
+  '''For one table: `types: { orders: { total: numeric } }`''',
+  '''One of these types:''',
+  '''`text`: anything. A number cell becomes its plain text, such as `42`''',
+  '''`smallint`, `int`, `bigint`: whole numbers of 2, 4 and 8 bytes''',
+  '''`decimal(12,2)`: an exact number, here with 12 digits, 2 of them after the point. The most is 38 digits''',
+  '''`numeric`: an exact number of any size''',
+  '''`real`, `double`: floating-point numbers, which can be off by a little''',
+  '''`bool`: true or false''',
+  '''`date`, `time`, `timestamp`: without a time zone''',
+  '''`timestamptz`: a moment in time. A date cell is taken as UTC''',
+  '''`uuid`, `json`, `binary`''',
+]
+example = '''types: { total: "decimal(12,2)", code: text }'''
+sample = "id,code,total\n1,10,2.50\n2,20,4.00\n"
+
+[[read]]
+name = "infer_types"
+default = '''`true`'''
+meaning = '''Whether to work out the types you did not set.'''
+accepts = [
+  '''`true`: works out the type of each column from its cells''',
+  '''`false`: every column you did not set is text''',
+]
+example = '''infer_types: false'''
+sample = "id,day,total\n1,2026-01-03,2.50\n2,2026-01-09,4.00\n"
+
+[[read]]
+name = "sample_rows"
+default = '''`10000`'''
+meaning = '''How many rows of each table to look at to work out the types.'''
+accepts = [
+  '''`0`: all rows. The surest choice''',
+  '''A higher number: that many rows of each table. A later value that does not fit is a bad row''',
+]
+example = '''sample_rows: 0'''
+sample = "id,code\n1,100\n...\n12001,A17\n"
+command = "run"
+
+[[read]]
+name = "key"
+default = '''none'''
+meaning = '''The column or columns that identify a row. `write: merge` needs it.'''
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
+example = '''key: id'''
+sample = "id,total\n1,2.50\n2,4.00\n"
+
+[[write]]
+name = "path"
+meaning = '''Where to write.'''
+accepts = [
+  '''A folder: `out`. Each table gets a folder of its own in it''',
+  '''A folder with places for names: `out/{schema}/{table}`. `{stream}` stands for the whole name, such as `public.orders`, `{schema}` for `public` and `{table}` for `orders`''',
+  '''One file for each table: `out/{stream}.xlsx`''',
+  '''One file: `out/orders.xlsx`, if you load a single table''',
+  '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+  '''The name of a file ends in `.xlsx` or `.ods`. It cannot end in `.gz` or `.zst`, as a workbook is compressed already''',
+]
+example = '''path: "out/{stream}.xlsx"'''
+base = "path: out"
+label = "A folder"
+command = "files"
+
+[[write]]
+name = "partition_by"
+default = '''no folders for values'''
+meaning = '''Columns whose values get a folder each.'''
+accepts = [
+  '''A column: `partition_by: country` writes to `country=IN`. The column is in the name of the folder and not in the files. Not for floats, JSON and binary''',
+  '''A part of a date or time: `year(day)`, `month(day)`, `day(at)` or `hour(at)`. `month(day)` writes to `day_month=2026-01`, and the column stays in the files. Times are in UTC''',
+  '''A list, for folders inside each other: `partition_by: [country, month(day)]`''',
+]
+example = '''partition_by: name'''
+command = "files"
+
+[[write]]
+name = "max_file_rows"
+default = '''no limit'''
+meaning = '''How many rows a file can have before a new one begins.'''
+accepts = [
+  '''`1` or more. The number is exact''',
+]
+example = '''max_file_rows: 1'''
+command = "files"
+
+[[write]]
+name = "max_file_size"
+default = '''no limit'''
+meaning = '''How large a file can get before a new one begins.'''
+accepts = [
+  '''A size: `500KB`, `256MB` or `1GB`. Files come out close to it, as rows are measured once they are written''',
+]
+example = '''max_file_size: 256MB'''
+
+[[write]]
+name = "format"
+default = '''from the file name, so `xlsx` for a folder'''
+meaning = '''Which kind of workbook to write.'''
+accepts = [
+  '''`xlsx`: for Excel and everything that reads its files''',
+  '''`ods`: OpenDocument, the format of LibreOffice''',
+  '''If `path` names a file, its ending decides, and this must agree with it''',
+]
+example = '''format: ods'''
+command = "files"
+
+[[write]]
+name = "sheet"
+default = '''`Sheet1`'''
+meaning = '''The name of the sheet to write.'''
+accepts = [
+  '''Up to 31 characters, without `[ ] : * ? / \`, without spaces at either end, and not `History`''',
+]
+example = '''sheet: orders'''
+
+[[write]]
+name = "header"
+default = '''`true`'''
+meaning = '''Whether to write the names of the columns first.'''
+accepts = [
+  '''`true`: the first row holds the names of the columns''',
+  '''`false`: the sheet starts with the data''',
+]
+example = '''header: false'''

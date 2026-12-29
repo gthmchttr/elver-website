@@ -198,6 +198,7 @@ accepts = [
 ]
 example = "geometry: shape"
 base = "path: out\nformat: geojson"
+recorded = false  # The table of the examples has no geometry.
 
 [[write]]
 name = "compression"

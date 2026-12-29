@@ -3,8 +3,8 @@
 import scenarios
 
 FILES = scenarios.FILES
-TYPED = scenarios.TEXT
-NAMES = {"csv": "CSV", "json": "JSON", "mysql": "MySQL", "parquet": "Parquet", "postgres": "Postgres", "sqlite": "SQLite", "duckdb": "DuckDB", "sqlserver": "SQL Server"}
+*SOME, LAST = (scenarios.SHORT[c] for c in scenarios.NAMES if c in FILES)
+EVERY_FILE = f"{', '.join(SOME)} and {LAST}"
 
 
 def of(name, source=None, to=None):
@@ -25,7 +25,7 @@ def of(name, source=None, to=None):
              "rising `id`. It does not see deleted rows.")
         if every:
             line("`resume` from Postgres, MySQL, MariaDB and SQL Server: reads every change since the last run, updates and deletes included.")
-            line("`resume` from CSV, JSON and Parquet: reads only files that were not loaded before.")
+            line(f"`resume` from {EVERY_FILE}: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
                  "included. [Prepare Postgres](postgres.html#cdc) first.")
@@ -71,7 +71,7 @@ def of(name, source=None, to=None):
     elif name == "from":
         line("Any setting of the source that is not about the connection, such as an address or a database file.")
         line("`null` gives a setting its default back: `from: { where: null }`", source not in FILES)
-        line("`null` gives a setting its default back: `from: { types: null }`", source in TYPED)
+        line("`null` gives a setting its default back: `from: { types: null }`", source in scenarios.GUESSED)
         line("A `path` of its own: all files found there are this table.", from_files)
     elif name == "to":
         line("Any setting of the destination that is not about the connection, such as an address or a database file.")

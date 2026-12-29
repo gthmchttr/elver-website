@@ -15,9 +15,9 @@ It depends on both sides, so the table is on the page of each route:
 - **Round, cut or guess a value.** One that does not fit makes its row a bad row, which stops the load unless you [allow or save it](bad-rows.html).
 - **Lose digits.** A number that no type of the destination holds exactly arrives as text.
 
-## Types you can set for CSV and JSON
+## Types you can set for CSV, JSON and Excel
 
-Databases and Parquet files say what their columns are. CSV and JSON files do not, so Elver works it out from the first 10,000 rows. Set `decimal` for money, and `text` for codes that look like numbers.
+Databases, Arrow, Avro and Parquet files say what their columns are. CSV and JSON files do not, and an Excel sheet does so only in part, so Elver works it out from the first 10,000 rows. Set `decimal` for money, and `text` for codes that look like numbers.
 
 ```yaml part
 from:

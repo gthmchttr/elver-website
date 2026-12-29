@@ -113,6 +113,33 @@ They go under `to`, next to the name of the connector.
 - **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
 - **No keys:** name them with `key` if you want to merge.
 
+@when from=arrow
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A file compressed as a whole,** such as `.arrow.gz`, is refused.
+- **Union types** are refused.
+- **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
+- **`NaN` and infinity** inside a list, struct or map make a bad row.
+- **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
+- **No keys:** name them with `key` if you want to merge.
+
+@when from=avro
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **The top of the schema** has to be a record.
+- **A block or a row larger than 256 MB** and `bzip2` compression are refused.
+- **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
+- **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
+- **No keys:** name them with `key` if you want to merge.
+
+@when from=excel
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **One sheet of each workbook** is the table. Without `sheet`, it is the first one that is not hidden.
+- **A workbook is read by one lane.** Several smaller ones are faster than a large one.
+- **A formula that was never calculated,** and an error such as `#DIV/0!`, make a bad row.
+- **Password-protected workbooks** cannot be read.
+- **Money needs a type.** Without `decimal`, amounts are read as floats.
+- **A file that changes after it was loaded** is an error with `read: resume`. Put new rows in new files.
+- **No keys:** name them with `key` if you want to merge.
+
 @when from=json
 - **Files must be UTF-8.** One record can have up to 128 MB.
 - **A list or a compressed file is read by one lane.** One object on each line is faster.
@@ -177,6 +204,26 @@ They go under `to`, next to the name of the connector.
 
 @when to=text
 - **Files do not hold types.** Set them again when you read the files.
+
+@when to=arrow
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **`numeric` without a precision** is written as text, because Arrow decimals have a fixed one.
+- **A new column** is only in new files. Some programs need to be told to read files with different columns together.
+
+@when to=avro
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **`numeric` and `json`** are written as strings, which other programs read as strings.
+- **A column name** with other characters than letters, digits and `_` is written in another form. Elver reads the name back.
+- **`zstd`** is not read by DuckDB and Polars. The default, `snappy`, is.
+- **A new column** is only in new files. Some programs need to be told to read files with different columns together.
+
+@when to=excel
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A sheet holds 1,048,576 rows,** the header among them, and 16,384 columns. A folder gets a new workbook when a sheet is full. A single file that would pass a limit is refused.
+- **A cell holds 32,767 characters.** A longer value fails the load.
+- **What a cell cannot hold exactly** is written as text, such as a very large `bigint`.
+- **No time zones:** a `timestamptz` is written as its time in UTC.
+- **One lane writes a workbook** at a time, so the order of rows is not kept.
 
 @when to=parquet
 - **`numeric` without a precision** is written as text, because Parquet decimals have a fixed one.

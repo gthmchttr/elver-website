@@ -1,8 +1,8 @@
 title: Files in a cloud or on the web
 menu: Cloud and web files
-description: Read and write CSV, JSON and Parquet files in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.
+description: Read and write Arrow, Avro, CSV, Excel, JSON and Parquet files in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.
 kind: docs
-lead: The connectors for CSV, JSON and Parquet read and write files in S3, Google Cloud Storage and Azure, and read files from the web.
+lead: The connectors for Arrow, Avro, CSV, Excel, JSON and Parquet read and write files in S3, Google Cloud Storage and Azure, and read files from the web.
 about: S3, Google, Azure, R2, RustFS, MinIO, web addresses
 ---
 **RustFS and MinIO** are tested directly: all tests of the file connectors run on them.
@@ -130,7 +130,7 @@ storage:
 - **A login** is only sent to that server, also if it passes the request on to another one.
 - **The answer of an API** can be read with the connector `json`, if it is a single page.
 - **`http://` addresses** need `allow_http: true`, because anybody on the way can read and change the data.
-- **If the server cannot send parts of a file,** one lane reads it from start to end, and a Parquet file can have at most 32 MB.
+- **If the server cannot send parts of a file,** one lane reads it from start to end, and a Parquet or Arrow file can have at most 32 MB.
 
 ## A Google Sheet
 

@@ -4,10 +4,12 @@
     PATH=<programs>:$PATH ELVER_RECORD_POSTGRES=postgres://... ELVER_RECORD_MYSQL=mysql://... \\
         ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
-Needs Python's packages duckdb and botocore, and the programs psql and mysql: ELVER_RECORD_PSQL and
+Needs Python's packages duckdb, botocore and pyarrow, and the programs psql and mysql: ELVER_RECORD_PSQL and
 ELVER_RECORD_MYSQL_CLI are the commands that run them as an administrator, for example through
 `docker exec`. S3 is a server on this machine, such as RustFS. Each result is compared with the rows
 that must be there.
+
+Pairs are chosen by their source. `with:arrow,avro` keeps those with one of these connectors.
 """
 
 import csv
@@ -33,6 +35,7 @@ import botocore.session
 import duckdb
 
 import record_failures
+import record_files
 import record_output
 import record_types
 import scenarios
@@ -148,10 +151,19 @@ PARQUET = {"id": "bigint", "customer_id": "bigint", "total": "decimal(12,2)", "a
 
 def write_file(path, names, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.suffix == ".parquet":
+    if path.suffix in (".arrow", ".avro", ".parquet"):
         made = ", ".join(f"cast({n} as {PARQUET.get(n, 'varchar')}) as {n}" for n in names)
-        duckdb.connect().execute(
-            f"copy (select {made} from (values {values(rows)}) t({', '.join(names)})) to '{path}' (format parquet)")
+        query = f"select {made} from (values {values(rows)}) t({', '.join(names)})"
+        if path.suffix == ".arrow":
+            record_files.arrow_query(path, query)
+        elif path.suffix == ".avro":
+            record_files.avro_query(path, query)
+        else:
+            duckdb.connect().execute(f"copy ({query}) to '{path}' (format parquet)")
+        return
+    if path.suffix == ".xlsx":
+        cells = [[record_files.typed(v) if isinstance(v, str) else v for v in row] for row in rows]
+        record_files.excel_write(path, [("Sheet1", [list(names), *cells])])
         return
     with open(path, "w", newline="") as f:
         if path.suffix == ".csv":
@@ -229,25 +241,26 @@ class Place:
 
     def fill(self):
         kind, d = self.source, self.dir
+        ext = scenarios.ending(kind)
         if self.name == "one":
             sale = ("id", "day", "amount")
-            write_file(d / f"sales/2026-01.{kind}", sale,
+            write_file(d / f"sales/2026-01.{ext}", sale,
                        [(1, "2026-01-03", "10.50"), (2, "2026-01-09", "7.25"), (3, "2026-01-21", "3.00")])
-            write_file(d / f"sales/2026-02.{kind}", sale,
+            write_file(d / f"sales/2026-02.{ext}", sale,
                        [(4, "2026-02-02", "12.00"), (5, "2026-02-17", "8.80")])
         elif self.name == "values":
             visit = ("id", "day", "amount")
-            write_file(d / f"data/visits/country=IN/2026-01.{kind}", visit,
+            write_file(d / f"data/visits/country=IN/2026-01.{ext}", visit,
                        [(1, "2026-01-03", "10.50"), (2, "2026-01-09", "7.25"), (3, "2026-01-21", "3.00")])
-            write_file(d / f"data/visits/country=NL/2026-01.{kind}", visit,
+            write_file(d / f"data/visits/country=NL/2026-01.{ext}", visit,
                        [(4, "2026-01-02", "12.00"), (5, "2026-01-17", "8.80")])
         elif kind in scenarios.FILES:
             rows = orders(1, ORDERS)
             if self.name in ("skip", "save"):
                 bad = rows[3999]
-                rows[3999] = (None, *bad[1:]) if kind == "parquet" else (*bad[:2], "n/a", bad[3])
-            write_file(d / f"data/orders/2026-01.{kind}", ORDER, rows)
-            write_file(d / f"data/customers/2026-01.{kind}", CUSTOMER, customers())
+                rows[3999] = (None, *bad[1:]) if kind in scenarios.TYPED else (*bad[:2], "n/a", bad[3])
+            write_file(d / f"data/orders/2026-01.{ext}", ORDER, rows)
+            write_file(d / f"data/customers/2026-01.{ext}", CUSTOMER, customers())
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             db.executescript(TABLES.format(text="text", time="timestamptz"))
@@ -287,12 +300,13 @@ class Place:
 
     def change(self):
         kind, d = self.source, self.dir
+        ext = scenarios.ending(kind)
         if self.name == "one":
-            write_file(d / f"sales/2026-03.{kind}", ("id", "day", "amount"), [(6, "2026-03-05", "20.00")])
+            write_file(d / f"sales/2026-03.{ext}", ("id", "day", "amount"), [(6, "2026-03-05", "20.00")])
         elif self.name == "values":
-            write_file(d / f"data/visits/country=DE/2026-02.{kind}", ("id", "day", "amount"), [(6, "2026-02-05", "20.00")])
+            write_file(d / f"data/visits/country=DE/2026-02.{ext}", ("id", "day", "amount"), [(6, "2026-02-05", "20.00")])
         elif kind in scenarios.FILES:
-            write_file(d / f"data/orders/2026-02.{kind}", ORDER, [ADDED, CHANGED])
+            write_file(d / f"data/orders/2026-02.{ext}", ORDER, [ADDED, CHANGED])
             self.upload()
         elif kind in scenarios.SERVERS:
             run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql}[kind]
@@ -320,6 +334,15 @@ class Place:
                     f"select count(*) from read_parquet('{self.dir}/out/{table}/**/*.parquet')").fetchone()[0]
             total = 0
             for path in filter(pathlib.Path.is_file, (self.dir / "out" / table).rglob("*.*")):
+                if self.to == "arrow":
+                    total += record_files.arrow_read(path).num_rows
+                    continue
+                if self.to == "avro":
+                    total += record_files.avro_read(path)[1]
+                    continue
+                if self.to == "excel":
+                    total += len(record_files.excel_read(path)) - 1
+                    continue
                 with open(path, newline="") as f:
                     total += sum(1 for _ in csv.reader(f)) - 1 if self.to == "csv" else sum(1 for _ in f)
             return total
@@ -449,7 +472,7 @@ def record(base, name, source, to):
             out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
         if name == "save":
             out["errors"] = place.show(f"elver errors {file} orders")
-            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source != "parquet":
+            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED:
                 raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
         if name == "move":
             place.finish()
@@ -490,11 +513,18 @@ def record_setting(base, connector, side, s):
                     if connector == "parquet":
                         duckdb.connect().execute(f"copy ({sample}) to '{path}' (format parquet)")
                         continue
+                    if connector in ("arrow", "avro"):
+                        query = record_files.arrow_query if connector == "arrow" else record_files.avro_query
+                        query(path, sample)
+                        continue
                     before, dots, after = sample.partition("\n...\n")
                     if dots:
                         last = before.split("\n")[-1]
                         before += "".join("\n" + last.replace("1", str(i), 1) for i in range(2, 12001))
                         sample = before + "\n" + after
+                    if connector == "excel":
+                        record_files.excel_text(path, sample)
+                        continue
                     path.write_text(sample.strip("\n") + "\n")
             (place.dir / "orders.yaml").write_text(text + "\nstreams: all\nsettings: { parallelism: 1 }\n")
             if side == "read":
@@ -565,13 +595,14 @@ def templates():
 
 def main():
     wanted = sys.argv[1:] or [*scenarios.NAMES, "settings", "types", "failures", "output"]
-    one = next((w.removeprefix("with:") for w in wanted if w.startswith("with:")), None)
-    pairs = [p for p in scenarios.pairs() if not one or one in p]
+    some = {c for w in wanted if w.startswith("with:") for c in w.removeprefix("with:").split(",")}
+    pairs = [p for p in scenarios.pairs() if not some or some & set(p)]
     OUT.mkdir(parents=True, exist_ok=True)
     if "settings" in wanted:
         check_settings()
         shown = [(c, side, s) for c, side, s in settings.load()
-                 if "sample" in s or side == "write" and c in scenarios.TEXT]
+                 if "sample" in s or s.get("recorded", True) and side == "write"
+                 and (c in scenarios.TEXT or s.get("command") == "files" and c != "parquet")]
         with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
             runs = [(s["key"], pool.submit(record_setting, base, c, side, s)) for c, side, s in shown]
             found = {key: run.result() for key, run in runs}
@@ -583,7 +614,7 @@ def main():
             runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql))
                     for s, t in pairs}
             found = {key: run.result() for key, run in runs.items()}
-            if one:
+            if some:
                 found = json.loads((OUT / "types.json").read_text()) | found
                 found = {f"{s}-{t}": found[f"{s}-{t}"] for s, t in scenarios.pairs()}
             write("types", found)
@@ -595,7 +626,7 @@ def main():
     if "output" in wanted:
         with tempfile.TemporaryDirectory() as base:
             record_output.record(base, Place, write_file)
-    jobs = [(n, s, t) for s, t in pairs if s in wanted or one for n in scenarios.scenarios(s, t)]
+    jobs = [(n, s, t) for s, t in pairs if s in wanted or some and not set(wanted) & set(scenarios.NAMES) for n in scenarios.scenarios(s, t)]
     found, failed = {}, 0
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         for job, run in [(j, pool.submit(record, base, *j)) for j in jobs]:

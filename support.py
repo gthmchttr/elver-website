@@ -2,10 +2,11 @@
 
 import html
 
-NAMES = {"csv": "CSV", "duckdb": "DuckDB", "json": "JSON", "mysql": "MySQL", "parquet": "Parquet",
-         "postgres": "Postgres", "sqlite": "SQLite",
-         "sqlserver": "SQL Server"}
-FILES, TABLES = ("csv", "json", "parquet"), ("duckdb", "mysql", "postgres", "sqlite", "sqlserver")
+import scenarios
+
+NAMES = scenarios.SHORT
+FILES = tuple(c for c in NAMES if c in scenarios.FILES)
+TABLES = tuple(c for c in NAMES if c not in scenarios.FILES)
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
 NOTHING = '<span class="none">Not for tables</span>'
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
@@ -44,6 +45,9 @@ READ = [
         "csv": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
         "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
         "parquet": ("yes", "", "Row groups are read at the same time"),
+        "arrow": ("yes", "", "Batches are read at the same time"),
+        "avro": ("part", "plain files", "Blocks are read at the same time. A file compressed as a whole is read by one lane"),
+        "excel": ("part", "several files", "A workbook is one piece of work. Several workbooks are read at the same time"),
         **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
         "mysql": ("part", "with a key", "Tables whose primary key starts with a number or text, yes. Others are read by one lane"),
     }),
@@ -74,6 +78,7 @@ WRITE = [
     ("Write one table in parallel", "parallelism", FILE + "parallelism", {
         **each(NAMES, "yes", "", "Lanes fill it together"),
         "sqlite": ("no", "", "SQLite allows one writer at a time"),
+        "excel": ("no", "", "Lanes write a workbook one after another"),
     }),
     ("Take in new columns", "", "", {
         **each(FILES, "yes", "in new files", "In new files. Older ones stay as they are"),
