@@ -26,6 +26,7 @@ READ = [
         "postgres": ("yes", "every change", "Every insert, update and delete since the last run"),
         "mysql": ("yes", "every change", "Every insert, update and delete since the last run, from the binary log"),
         "sqlserver": ("yes", "every change", "Every insert, update and delete since the last run, through Change Tracking"),
+        "clickhouse": ("no", "", "ClickHouse keeps no change log for a table. Use a cursor"),
         "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
         "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
     }),
@@ -40,7 +41,8 @@ READ = [
         **each(TABLES, "yes", "", "Rows for which a condition in SQL is true"),
     }),
     ("Several tables from the same moment", "together", FILE + "together",
-     each(NAMES, "yes", "", "No table is newer than another")),
+     {**each(NAMES, "yes", "", "No table is newer than another"),
+      "clickhouse": ("part", "MergeTree", "Tables of the MergeTree family, yes, except those whose engine combines rows. Views are read as they are at that moment")}),
     ("Read one table in parallel", "parallelism", FILE + "parallelism", {
         "csv": ("part", "plain files", "Plain files, yes. A compressed file is read from start to end"),
         "json": ("part", "plain lines", "Plain files with one object on each line, yes. A list or a compressed file is read from start to end"),
@@ -51,6 +53,7 @@ READ = [
         "excel": ("part", "several files", "A workbook is one piece of work. Several workbooks are read at the same time"),
         **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
         "mysql": ("part", "with a key", "Tables whose primary key starts with a number or text, yes. Others are read by one lane"),
+        "clickhouse": ("part", "MergeTree", "Tables of the MergeTree family, yes. Views, and tables whose engine combines rows, are read by one query"),
     }),
     ("Folders named after values", "partitions", "#read-partitions",
      each(FILES, "yes", "", "A folder like `country=IN` gives a column `country`")),
@@ -71,10 +74,12 @@ WRITE = [
     ("Remove deleted rows", "", "", {
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and removed"),
         **each(TABLES, "yes", "with resume", "With `write: merge`, from a Postgres, MySQL, MariaDB or SQL Server source read with `resume`"),
+        "clickhouse": ("part", "nullable columns", "With `write: merge` and `resume`, if all columns but the key are `Nullable`"),
     }),
     ("Several tables in one commit", "together", FILE + "together", {
         **each(FILES, "no", "", "Each table has its own files, and those change one at a time"),
         **each(TABLES, "yes", "", "All tables change together, or none does"),
+        "clickhouse": ("no", "", "ClickHouse has no transactions. Each table commits on its own"),
     }),
     ("Write one table in parallel", "parallelism", FILE + "parallelism", {
         **each(NAMES, "yes", "", "Lanes fill it together"),
@@ -88,6 +93,7 @@ WRITE = [
     ("Save bad rows", "errors", "bad-rows.html#", {
         **each(FILES, "yes", "", "Written just before the good rows"),
         **each(TABLES, "yes", "", "In the same commit as the good rows"),
+        "clickhouse": ("yes", "", "In a table next to the target"),
     }),
     ("A folder for each value", "partition_by", "#write-partition-by",
      each(FILES, "yes", "", "Such as `country=IN`, or one for each day or month")),

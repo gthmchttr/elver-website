@@ -11,7 +11,7 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 
 - **It needs** a column that grows with every change, here `updated_at`.
 
-@when from=duckdb
+@when from=clickhouse,duckdb
 - **`key: id`** says which rows are the same. {{from}} tables often have no primary key to tell.
 
 - **Deleted rows stay** in {{to}}. Load everything now and then to remove them.
@@ -30,7 +30,7 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 - **Good for** rows that never change, such as events and logs.
 - **It does not see** rows that were changed or deleted, or that arrive late with a lower `id`.
 
-@when from=duckdb
+@when from=clickhouse,duckdb
 - **The newest row waits** for the next run, because {{from}} does not say that `id` is unique. No row is loaded twice.
 
 @when from=mysql,postgres,sqlite,sqlserver
@@ -55,10 +55,10 @@ The first run copies the tables. Each later one loads every insert, update and d
 @when from=sqlserver
 - **It needs** snapshot isolation, change tracking on the database and on each table, and a primary key on each table: [prepare SQL Server](sqlserver.html#cdc).
 
-@when from=mysql,postgres
+@when from=mysql,postgres to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** lets all tables share one place in the log, and commits their changes at once.
 
-@when from=sqlserver
+@when from=sqlserver to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** is for tables that belong together: each commit then holds whole transactions.
 
 @when from=postgres
@@ -139,6 +139,9 @@ title: The whole database
 @when from=mysql
 `streams: all` takes every table of the database in the address. Without a database there, it takes those of all databases of the server, except its own.
 
+@when from=clickhouse
+`streams: all` takes every table of the database in the address. Without a database there, it takes those of all databases of the server, except its own.
+
 @when from=duckdb
 `streams: all` takes every table of every schema. `streams: ["main.*"]` takes one schema.
 
@@ -148,11 +151,14 @@ title: The whole database
 @when from=postgres
 `streams: all` takes every table of every schema. `streams: ["public.*"]` takes one schema.
 
-@when to=databases
+@when to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** copies all tables as of the same moment, and commits them at once.
 
 @when to=files
 - **Each table** appears when it is complete.
+
+@when to=clickhouse
+- **Each table** commits on its own, because ClickHouse has no transactions.
 
 @when from=postgres to=postgres
 - **Schemas stay:** `public.orders` arrives as `public.orders`, and `billing.invoices` as `billing.invoices`.
@@ -208,6 +214,12 @@ title: The whole database
 @when from=duckdb to=files
 - **Names keep their schema,** as in `out/main.orders`. To choose the folders, write `{schema}` and `{table}` in `path`.
 
+@when from=postgres,sqlserver to=clickhouse
+- **A schema becomes a database:** `billing.invoices` arrives in the database `billing`. The default schema goes to the database of the address.
+
+@when from=clickhouse to=sqlite
+- **SQLite has no schemas,** so tables arrive by their names alone.
+
 - **To rename a table,** list it by itself with `as`.
 
 # move
@@ -261,7 +273,7 @@ The load is split into several commits. After a failure, the next run continues 
 - **The rows appear** in {{to}} at the end, when all of them have arrived.
 - **The parts are read at different moments.** Leave `profile` out if the whole table has to be from one moment.
 
-@when from=duckdb
+@when from=clickhouse,duckdb
 - **`key: id`** gives the load an order to continue in.
 
 # values
@@ -359,8 +371,11 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=databases
 - **Each bad row is kept** as a JSON object, with the table and the reason.
 
-@when to=databases
+@when to=mysql,postgres,sqlite,sqlserver,duckdb
 - **Both tables change** in the same commit.
+
+@when to=clickhouse
+- **`orders_errors`** is a table of its own, with its own commit.
 
 @when to=sqlserver
 - **To show the saved rows,** Elver reads them from SQL Server, so that database also needs [snapshot isolation](sqlserver.html#before-the-first-load).

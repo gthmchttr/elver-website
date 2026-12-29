@@ -7,22 +7,25 @@ file that was not run.
 import re
 
 NAMES = {
-    "arrow": "Arrow files", "avro": "Avro files", "csv": "CSV files", "duckdb": "DuckDB",
+    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "duckdb": "DuckDB",
     "excel": "Excel files", "json": "JSON files", "lines": "Fixed-width and logfmt", "mysql": "MySQL", "parquet": "Parquet files",
     "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
 SHORT = {name: called.removesuffix(" files") for name, called in NAMES.items()} | {"lines": "Lines"}
 FILES = {"arrow", "avro", "csv", "excel", "json", "lines", "parquet"}
 SERVERS = {
+    "clickhouse": ("CH_URL", "clickhouse://user:password@localhost:8123/shop"),
     "mysql": ("MYSQL_URL", "mysql://user:password@localhost:3306/shop"),
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
     "sqlserver": ("MSSQL_URL", "sqlserver://user:password@localhost:1433/shop"),
 }
 FOLLOWED = {"mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
+SEPARATE = {"clickhouse"}  # Each table commits on its own: no `together` as a destination.
+UNKEYED = {"clickhouse", "duckdb"}  # Their tables often have no key to tell.
 TEXT = {"csv", "json", "lines"}  # Their files are text, and do not say which types they hold.
 GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
 TYPED = FILES - GUESSED  # Their files say which types they hold.
-NEWER = {"arrow", "avro", "excel", "lines", "sqlserver"}  # No download yet.
+NEWER = {"arrow", "avro", "clickhouse", "excel", "lines", "sqlserver"}  # No download yet.
 
 
 def ending(connector):
@@ -33,12 +36,14 @@ def ending(connector):
 FROM = {
     **dict.fromkeys(FILES, "{ path: data }"),
     "lines": "{ path: data, format: logfmt }",
+    "clickhouse": "{ url: ${CH_URL} }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
 TO = {
     **dict.fromkeys(FILES, "{ path: out }"),
     "lines": "{ path: out, format: logfmt }",
+    "clickhouse": "{ url: ${CH_URL} }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
@@ -48,10 +53,11 @@ OWN = {
     **dict.fromkeys(["arrow", "avro", "parquet"], "from: { nanoseconds: cut }"),
     "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
     "lines": "from: { duplicate_keys: last }",
-    **dict.fromkeys(["duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
+    **dict.fromkeys(["clickhouse", "duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
 }
 OWN_TO = {
     **dict.fromkeys(FILES, "to: { partition_by: country }"),
+    "clickhouse": "to: { lock_timeout: 60 }",
     "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
     "sqlserver": "to: { lock_timeout: 60 }",
 }
@@ -93,14 +99,14 @@ def possible(name, source, to):
         "all": True,
         "changed": not from_files and not to_files,
         "new": not from_files,
-        "follow": source in FOLLOWED and not to_files,
+        "follow": source in FOLLOWED and not to_files and to not in SEPARATE,
         "history": source in FOLLOWED,
         "files": from_files,
         "update": from_files and not to_files,
         "one": from_files,
         "keep": not to_files,
         "whole": not from_files,
-        "move": not from_files and not to_files,
+        "move": not from_files and not to_files and to not in SEPARATE,
         "columns": True,
         "rows": not from_files,
         "large": not from_files and not to_files,
@@ -124,7 +130,7 @@ def folder(connector, path="data"):
 
 def pipeline(name, source, to):
     """The name of the pipeline file, and its text."""
-    keyless = source in FILES or source == "duckdb"
+    keyless = source in FILES or source in UNKEYED
     settings = FROM[source]
     key = ", key: id" if keyless else ""
     file, streams, rest = "orders.yaml", "streams: [orders, customers]", ""
@@ -155,7 +161,7 @@ def pipeline(name, source, to):
         rest = f"settings: {{ read: full, write: merge{key} }}"
     elif name == "whole":
         file, streams = "shop.yaml", "streams: all"
-        if to not in FILES:
+        if to not in FILES and to not in SEPARATE:
             rest = "settings: { together: true }"
     elif name == "move":
         file, rest = "move.yaml", "settings: { together: true }"
@@ -175,12 +181,15 @@ def pipeline(name, source, to):
         lines = folder(source)
     elif name == "large":
         streams, rest = "streams: [orders]", "settings: { profile: large }"
-        if source == "duckdb":
+        if source in UNKEYED:
             streams = "streams:\n  - orders: { key: id }"
     elif name == "skip":
         rest = "settings: { max_rejected: 10 }"
     elif name == "save":
         rest = "settings: { errors: true }"
+
+    if to in SEPARATE:
+        rest = rest.replace(", together: true", "")
 
     if rest.count(":") > 3:
         # One setting on each line is easier to read than a long line.

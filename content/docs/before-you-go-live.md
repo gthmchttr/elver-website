@@ -29,8 +29,8 @@ Elver itself compares the number of rows sent and received before every commit.
 
 ## Safe connections and few rights
 
-- **Use `sslmode: verify-full`** for Postgres, MySQL and SQL Server on a network you do not trust.
-- **Give Elver a user of its own** with only the rights it needs, in [Postgres](postgres.html#rights), [MySQL](mysql.html#rights) and [SQL Server](sqlserver.html#rights).
+- **Use `sslmode: verify-full`** for ClickHouse, Postgres, MySQL and SQL Server on a network you do not trust.
+- **Give Elver a user of its own** with only the rights it needs, in [ClickHouse](clickhouse.html#rights), [Postgres](postgres.html#rights), [MySQL](mysql.html#rights) and [SQL Server](sqlserver.html#rights).
 - **Keep passwords in environment variables,** not in the file.
 
 ## Room for the load

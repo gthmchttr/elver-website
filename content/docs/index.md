@@ -1,6 +1,6 @@
 title: Documentation
 menu: Overview
-description: Load data between Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width, logfmt, MySQL, Postgres, SQL Server, SQLite and DuckDB with Elver. Pick a source and a destination.
+description: Load data between Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width, logfmt, ClickHouse, MySQL, Postgres, SQL Server, SQLite and DuckDB with Elver. Pick a source and a destination.
 kind: docs
 lead: Pick a source and a destination. Each page has an example, every setting, the speed, the limits and a guide.
 about: every page of the docs

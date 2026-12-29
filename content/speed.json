@@ -39,6 +39,11 @@
    "bcp",
    "18.7",
    "Out of a table, or into one with `-h TABLOCK`, with `-a 16384`"
+  ],
+  [
+   "clickhouse-client",
+   "26.12",
+   "`SELECT` into `/dev/null`, and `INSERT` from a CSV file into a table that exists"
   ]
  ],
  "connectors": {
@@ -480,6 +485,37 @@
      "wall": 18.193,
      "cpu": 32.005,
      "peak": 40.5,
+     "runs": 3
+    }
+   }
+  },
+  "clickhouse": {
+   "rows": 6001215,
+   "read": {
+    "Elver": {
+     "wall": 0.892,
+     "cpu": 2.88,
+     "peak": 27.3,
+     "runs": 3
+    },
+    "clickhouse-client": {
+     "wall": 1.007,
+     "cpu": 3.293,
+     "peak": 145.4,
+     "runs": 3
+    }
+   },
+   "write": {
+    "Elver": {
+     "wall": 1.782,
+     "cpu": 5.665,
+     "peak": 480.9,
+     "runs": 3
+    },
+    "clickhouse-client": {
+     "wall": 3.12,
+     "cpu": 10.706,
+     "peak": 434.9,
      "runs": 3
     }
    }

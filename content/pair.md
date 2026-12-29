@@ -71,6 +71,20 @@ They go under `to`, next to the name of the connector.
 - **Tables cannot be altered, emptied or dropped** while they are read. Reading and writing them is fine.
 - **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.
 
+@when from=clickhouse
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **Versions:** tested with ClickHouse 26.8 and 26.12. Elver uses the HTTP interface, port 8123 or 8443, not port 9000.
+- **No change log:** `read: resume` is not possible. Use a cursor for new and changed rows.
+- **Deletes** are only noticed when the whole table is loaded.
+- **Only a `ReplacingMergeTree` reports a key.** Name the `key` for other tables if you want to merge.
+- **`ReplacingMergeTree`, `SummingMergeTree` and other engines that combine rows** are read with `FINAL`, by one query. Views are read by one query too.
+- **A table that merges all the time** can need several tries.
+- **A read-only user** needs `readonly = 2` and `SELECT` on `system.parts`. [Rights](clickhouse.html#rights)
+- **`AggregateFunction` columns** are refused. Read them through a view.
+
+@when from=clickhouse to=clickhouse
+- **A table cannot be loaded into itself.** Name another database or another table.
+
 @when from=sqlserver
 - **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
@@ -170,6 +184,19 @@ They go under `to`, next to the name of the connector.
 - **Exact numbers** can have up to 65 digits, 30 of them after the point. Dates start with the year 1000. There is no `NaN` and no infinity.
 - **Proxies** that hand each transaction to another connection do not work.
 - **Disk space:** a replace holds the old and the new rows for a moment.
+
+@when to=clickhouse
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **Versions:** tested with ClickHouse 26.8 and 26.12. ClickHouse Cloud cannot be a destination.
+- **Tables must be of the MergeTree family,** not `Replicated` or `Shared`, in a database with the engine `Atomic`. Views and `Distributed` tables are refused.
+- **Tables are not committed together,** because ClickHouse has no transactions.
+- **With `read: resume` and `write: merge`,** a delete fails if a column of the target other than the key is not `Nullable`.
+- **`append` moves one partition at a time,** so a reader can see part of a load.
+- **`merge` writes a new copy of the table,** which needs time and disk space.
+- **Do not write to a table by other means** while Elver merges into it or replaces it, or rows can be lost.
+- **Materialized views** on a target do not see the rows that Elver loads.
+- **`Array`, `Map`, `Tuple`, `JSON` and computed columns** of an existing table cannot be written.
+- **Dates and timestamps** go from 1900 to 2299.
 
 @when to=sqlserver
 - **No download yet:** [build this connector from source](install.html#build-from-source).

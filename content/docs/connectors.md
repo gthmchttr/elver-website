@@ -20,7 +20,7 @@ about: full, cursor, resume, append, replace, merge, change data capture, CDC
 | Postgres, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | MySQL, MariaDB, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | SQL Server, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
-| SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| ClickHouse, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
 
@@ -74,7 +74,7 @@ Continues from where the source itself says the last run ended.
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#cdc) first.
 - **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
 - **Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt:** the list of files already loaded.
-- **SQLite and DuckDB** keep no such record. Use a cursor.
+- **ClickHouse, SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part
 settings: { read: resume, write: merge }

@@ -1,0 +1,159 @@
+[[both]]
+name = "url"
+default = "the separate settings below"
+meaning = "Everything in one address. A separate setting wins over the same part of it."
+accepts = [
+  '''`clickhouse://user:password@host:8123/database`. Every part can be left out''',
+  '''`http://` or `https://`, which also say whether TLS is wanted''',
+  '''`?` and more settings at the end, such as `sslmode=verify-full`. `secure=1` asks for TLS''',
+  '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
+]
+example = "url: clickhouse://loader@db.example.com/shop?sslmode=verify-full"
+
+[[both]]
+name = "host"
+default = "`localhost`"
+meaning = "Where the HTTP interface of the server is."
+accepts = [
+  '''A name: `db.example.com`''',
+  '''An address: `10.0.0.5`''',
+  '''Several, with commas between them: Elver tries them in turn''',
+]
+example = "host: db.example.com"
+
+[[both]]
+name = "port"
+default = "`8123`, or `8443` where TLS is a must"
+meaning = "The port of the HTTP interface, not the native port `9000`."
+accepts = [
+  '''A whole number from `1` to `65535`''',
+]
+example = "port: 8124"
+
+[[both]]
+name = "database"
+default = "`default`. A source reads all databases of the server, except those of ClickHouse"
+meaning = "The database to load from or into, unless a stream names its own."
+accepts = [
+  '''The name of a database that exists''',
+]
+example = "database: shop"
+
+[[both]]
+name = "user"
+default = "`default`"
+meaning = "Who to log in as. A user of its own with few rights is safest."
+accepts = [
+  '''The name of a user of the server''',
+]
+example = "user: loader"
+
+[[both]]
+name = "password"
+default = "none"
+meaning = "Keep it in an environment variable. It is never shown in errors or logs."
+accepts = [
+  '''Any text. Put it in quotes if you write it into the file and it is only digits''',
+  '''`${CLICKHOUSE_PASSWORD}`: taken from the environment variable''',
+]
+example = "password: ${CLICKHOUSE_PASSWORD}"
+
+[[both]]
+name = "sslmode"
+default = "`prefer`: encrypted if the server offers it"
+meaning = "Whether the connection is encrypted, and how the server is checked."
+accepts = [
+  '''`disable`: never encrypted''',
+  '''`prefer`: encrypted if the server offers it. A port that speaks plain HTTP is used as it is''',
+  '''`require`: always encrypted, but does not check who the server is''',
+  '''`verify-ca`: also checks that an authority you trust signed the certificate''',
+  '''`verify-full`: also checks that the certificate is for this host. The only safe choice on a network you do not trust''',
+]
+example = "sslmode: verify-full"
+
+[[both]]
+name = "sslrootcert"
+default = "the authorities the system trusts"
+meaning = "A PEM file with the authority to trust, for servers with a certificate of their own or of a cloud provider."
+accepts = [
+  '''The path of a PEM file. With `sslmode: require`, the certificate is then checked as with `verify-ca`''',
+  '''`system`: the authorities the system trusts, with `verify-full`''',
+]
+example = "sslmode: verify-full\nsslrootcert: /etc/ssl/rds-ca.pem"
+
+[[both]]
+name = "sslcert"
+default = "none"
+meaning = "A PEM file with a client certificate, for servers that ask for one. Needs `sslkey`."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "sslkey"
+default = "none"
+meaning = "A PEM file with the key of the client certificate."
+accepts = [
+  '''The path of a PEM file''',
+]
+example = "sslcert: client.pem\nsslkey: client.key"
+
+[[both]]
+name = "connect_timeout"
+default = "`10`"
+meaning = "How many seconds to wait for one server."
+accepts = [
+  '''A whole number of seconds, from `1` to `3600`''',
+]
+example = "connect_timeout: 30"
+
+[[both]]
+name = "timeout"
+default = "no limit"
+meaning = "How many seconds one query may run before ClickHouse stops it."
+accepts = [
+  '''A whole number of seconds, from `1` to `86400`, which is a day''',
+]
+example = "timeout: 600"
+
+[[read]]
+name = "where"
+default = "all rows"
+meaning = "Loads only the rows for which a condition is true."
+accepts = [
+  '''A condition in the SQL of the source, as it would stand after `WHERE`''',
+  '''Double quotes are for names, single ones for text. A backslash is a character like any other''',
+  '''Times are in UTC''',
+  '''Not together with `read: resume`''',
+  '''At the top it applies to every table. Under one table, it applies to that table: `from: { where: "total > 100" }`''',
+]
+example = '''where: "status = 'paid' AND total > 100"'''
+
+[[write]]
+name = "engine"
+default = "`MergeTree`"
+meaning = "The engine of tables that Elver creates. A table that exists keeps its own."
+accepts = [
+  '''`MergeTree`''',
+  '''`ReplacingMergeTree`: in the end keeps only the last row for each sorting key. It needs a key or `order_by`''',
+]
+example = "engine: ReplacingMergeTree"
+
+[[write]]
+name = "order_by"
+default = "the key of the load"
+meaning = "The columns that a new table is sorted by. Without a key or this setting, it has no order."
+accepts = [
+  '''A list of columns''',
+]
+example = "order_by: [day, id]"
+
+[[write]]
+name = "lock_timeout"
+default = "`300`"
+meaning = "How many seconds to wait until others release the table."
+accepts = [
+  '''A whole number of seconds, from `1` to `86400`, which is a day''',
+]
+example = "lock_timeout: 60"

@@ -42,6 +42,16 @@ DB = {
         ("datetime", "'2026-01-31 10:30:00'"), ("timestamp", "'2026-01-31 10:30:00'"), ("year", "2026"),
         ("json", "'{\"a\": 1}'"), ("point", "point(1, 2)"),
     ],
+    "clickhouse": [
+        ("Bool", "true"), ("Int8", "7"), ("Int32", "42"), ("Int64", "9007199254740993"), ("UInt64", "42"),
+        ("Int128", "42"), ("Float32", "1.5"), ("Float64", "0.1"), ("Decimal(12,2)", "'2.50'"),
+        ("Decimal(60,3)", "'123.456'"), ("String", "'Ann'"), ("FixedString(3)", "'Ann'"),
+        ("LowCardinality(String)", "'Ann'"), ("Enum8('happy' = 1, 'sad' = 2)", "'happy'"), ("IPv4", "'10.0.0.1'"),
+        ("Date", "'2026-01-31'"), ("Time64(6)", "'10:30:00'"), ("DateTime", "'2026-01-31 10:30:00'"),
+        ("DateTime64(6, 'UTC')", "'2026-01-31 10:30:00'"), ("UUID", "'3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b'"),
+        ("Array(Int32)", "[1, 2]"), ("Map(String, Int32)", "map('a', 1)"), ("Tuple(a Int32)", "tuple(1)"),
+        ("JSON", """'{"a": 1}'"""),
+    ],
     "sqlserver": [
         ("bit", "1"), ("tinyint", "7"), ("smallint", "7"), ("int", "42"), ("bigint", "9007199254740993"),
         ("real", "1.5"), ("float", "0.1"), ("decimal(12,2)", "2.50"), ("money", "2.50"),
@@ -228,7 +238,7 @@ def parquet_types(path):
     return out
 
 
-def record(place, psql, mysql, mssql):
+def record(place, psql, mysql, mssql, clickhouse):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in ("arrow", "avro"):
@@ -264,6 +274,9 @@ def record(place, psql, mysql, mssql):
             psql("create type mood as enum ('happy', 'sad');" + made, place.dbs[0][1])
         elif source == "mysql":
             mysql(made, place.dbs[0][1])
+        elif source == "clickhouse":
+            clickhouse("set enable_time_time64_type = 1;" + made.replace(");insert", ") engine = MergeTree order by tuple();insert"),
+                       place.dbs[0][1])
         elif source == "sqlserver":
             mssql(made, place.dbs[0][1])
         else:
@@ -322,6 +335,10 @@ def record(place, psql, mysql, mssql):
     elif to == "postgres":
         result = psql("select format_type(atttypid, atttypmod) from pg_attribute where attrelid = "
                       "'types'::regclass and attnum > 0 order by attnum", place.dbs[-1][1]).split("\n")
+    elif to == "clickhouse":
+        result = clickhouse("select type || if(comment like 'elver:%', ', marked ' || comment, '') from system.columns "
+                            "where database = currentDatabase() and table = 'types' order by position",
+                            place.dbs[-1][1]).replace("\\'", "'").split("\n")
     elif to == "mysql":
         result = mysql("select column_type from information_schema.columns where table_schema = database() "
                        "and table_name = 'types' and column_name <> '_elver_row' order by ordinal_position",

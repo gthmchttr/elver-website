@@ -20,7 +20,7 @@ curl -fsSLO \
 sh install.sh csv duckdb
 ```
 
-- **The connectors** are `arrow`, `avro`, `csv`, `excel`, `json`, `lines`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB. `arrow`, `avro`, `excel`, `lines` and `sqlserver` have no download and no image yet: [build them from source](#build-from-source).
+- **The connectors** are `arrow`, `avro`, `clickhouse`, `csv`, `excel`, `json`, `lines`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB. `arrow`, `avro`, `clickhouse`, `excel`, `lines` and `sqlserver` have no download and no image yet: [build them from source](#build-from-source).
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
 - **A certain version:** `sh install.sh --version 0.1.0 csv@0.1.0`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.
@@ -73,13 +73,13 @@ You need:
 - Git, `curl`, `tar`, and a C and C++ compiler. On a Mac, `xcode-select --install` brings them
 - An internet connection: the DuckDB connector downloads the official DuckDB library while it builds
 
-This builds the command and all twelve connectors. Leave out the ones you do not need.
+This builds the command and all thirteen connectors. Leave out the ones you do not need.
 
 ```sh title="In your shell"
 git clone https://github.com/gthmchttr/elver
 cd elver
 (cd core && cargo build --release --locked)
-for c in arrow avro csv excel json lines parquet duckdb mysql postgres \
+for c in arrow avro clickhouse csv excel json lines parquet duckdb mysql postgres \
   sqlite sqlserver; do
   (cd connectors/$c && cargo build --release --locked)
 done
@@ -90,7 +90,7 @@ Copy the programs to a directory in your `PATH`:
 ```sh title="In the directory elver"
 mkdir -p ~/.local/bin
 cp core/target/release/elver ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{arrow,avro,excel,lines} \
+cp connectors/*/target/release/elver-connector-{arrow,avro,clickhouse,excel,lines} \
   ~/.local/bin/
 cp connectors/*/target/release/elver-connector-{csv,json,parquet,duckdb} \
   ~/.local/bin/

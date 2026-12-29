@@ -23,6 +23,7 @@ A table is split into parts that do not overlap, and several parts move at the s
 | System | How reading is split | How writing is shared |
 |---|---|---|
 | Postgres | Ranges of disk blocks | Each lane has its own connection |
+| ClickHouse | Parts of a table, and ranges of rows in a part | Each lane has its own connection |
 | MySQL | Ranges of the primary key | Each lane has its own connection |
 | SQL Server | Ranges of the first column of an index | Each lane has its own connection |
 | DuckDB | Ranges of row numbers | Lanes fill one staging table together |

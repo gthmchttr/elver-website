@@ -114,7 +114,7 @@ streams:
 
 ## where
 
-Loads only the rows for which a condition is true. It is a setting of the source, which has to be a database: MySQL, Postgres, SQL Server, SQLite or DuckDB.
+Loads only the rows for which a condition is true. It is a setting of the source, which has to be a database: ClickHouse, MySQL, Postgres, SQL Server, SQLite or DuckDB.
 
 ```yaml part
 streams:

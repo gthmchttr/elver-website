@@ -8,7 +8,7 @@ WORDS = {"read": "Reading", "write": "Writing"}
 # The connector of fixed-width and logfmt files has numbers for each of the two.
 PARTS = {"lines": ["fixed", "logfmt"]}
 CALLED = {
-    "arrow": "Arrow files", "avro": "Avro files", "csv": "CSV files", "duckdb": "DuckDB", "excel": "Excel files",
+    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "duckdb": "DuckDB", "excel": "Excel files",
     "json": "JSON files", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
     "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }

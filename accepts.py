@@ -65,7 +65,7 @@ def of(name, source=None, to=None):
         line("A name: `as: people`")
         line("A schema and a name, with a dot between them: `as: crm.people`"
              + (". In MySQL, a schema is a database" if every else ""), to in ("postgres", "duckdb"))
-        if to == "mysql":
+        if to in ("mysql", "clickhouse"):
             line("A database and a name, with a dot between them: `as: crm.people`")
         line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", *FILES))
     elif name == "from":

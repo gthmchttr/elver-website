@@ -2,6 +2,7 @@
 """Runs every pipeline of the docs and records what the command prints, in content/recorded.
 
     PATH=<programs>:$PATH ELVER_RECORD_POSTGRES=postgres://... ELVER_RECORD_MYSQL=mysql://... \\
+        ELVER_RECORD_CLICKHOUSE=clickhouse://... \\
         ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
 Needs Python's packages duckdb, botocore and pyarrow, and the programs psql and mysql: ELVER_RECORD_PSQL and
@@ -50,8 +51,10 @@ MYSQL_CLI = shlex.split(os.environ.get("ELVER_RECORD_MYSQL_CLI", "mysql"))
 S3, S3_KEYS = os.environ["ELVER_RECORD_S3"], os.environ["ELVER_RECORD_S3_KEYS"].split(":")
 BUCKET, BUCKET_IN_USE = "acme-lake", threading.Lock()
 MSSQL = os.environ["ELVER_RECORD_MSSQL"]
+CLICKHOUSE = os.environ["ELVER_RECORD_CLICKHOUSE"]
+CLICKHOUSE_CLI = shlex.split(os.environ.get("ELVER_RECORD_CLICKHOUSE_CLI", "clickhouse-client"))
 MSSQL_CLI = shlex.split(os.environ["ELVER_RECORD_MSSQL_CLI"])
-ADDRESS = {"postgres": SERVER, "mysql": MYSQL, "sqlserver": MSSQL}
+ADDRESS = {"postgres": SERVER, "mysql": MYSQL, "sqlserver": MSSQL, "clickhouse": CLICKHOUSE}
 START = datetime.datetime(2026, 1, 1)
 CUSTOMERS, ORDERS, INVOICES = 1000, 5000, 300
 
@@ -91,6 +94,15 @@ def mysql(sql, database=""):
     """Rows as text, with tabs between the columns. Dates may be zero."""
     done = subprocess.run([*MYSQL_CLI, "-NB", "--init-command=set sql_mode=''", *filter(None, [database])],
                           input=sql, text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stderr)
+    return done.stdout.strip("\n")
+
+
+def clickhouse(sql, database="default"):
+    """Rows as text, with tabs between the columns."""
+    done = subprocess.run([*CLICKHOUSE_CLI, "--database", database, "--date_time_input_format=best_effort",
+                           "--mutations_sync=2", "--multiquery"], input=sql, text=True, capture_output=True)
     if done.returncode:
         raise RuntimeError(done.stderr)
     return done.stdout.strip("\n")
@@ -232,7 +244,12 @@ class Place:
                                   for t in ("dbo.orders", "dbo.customers", "billing.invoices")), name)
             scheme, rest = ADDRESS[connector].split("://")
             return f"{scheme}://{rest}/{name}"
-        if connector == "postgres":
+        if connector == "clickhouse":
+            clickhouse(f"drop database if exists {name}; create database {name};")
+            for table in ("customers", "orders") if full else ():
+                clickhouse(f"create table {name}.{table} as rec_template.{table};"
+                           f"insert into {name}.{table} select * from rec_template.{table};")
+        elif connector == "postgres":
             psql(f"drop database if exists {name} with (force)")
             psql(f"create database {name} template {'rec_template' if full else 'template1'}")
         else:
@@ -277,7 +294,10 @@ class Place:
             db.execute("insert into orders values " + values(orders(1, ORDERS)))
             db.execute("insert into customers values " + values(customers()))
             db.close()
-        if self.name == "save" and kind == "sqlserver":
+        if self.name == "save" and kind == "clickhouse":
+            self.sql("from", "alter table orders add column note Nullable(String);"
+                             "alter table orders update note = unhex('FF') where id = 4000;")
+        elif self.name == "save" and kind == "sqlserver":
             self.sql("from", "alter table orders add note nvarchar(20);")
             self.sql("from", "update orders set note = nchar(55296) where id = 4000;")
         elif self.name == "save" and kind not in scenarios.FILES:
@@ -312,10 +332,13 @@ class Place:
             write_file(d / f"data/orders/2026-02.{ext}", ORDER, [ADDED, CHANGED])
             self.upload()
         elif kind in scenarios.SERVERS:
-            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql}[kind]
+            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql, "clickhouse": clickhouse}[kind]
             # The table may have more columns than the rows that are added, so they are named.
             named = f"orders ({', '.join(ORDER)}) values"
-            run(";".join(CHANGE).replace("orders values", named), self.dbs[0][1])
+            changed = CHANGE if kind != "clickhouse" else [
+                CHANGE[0], f"alter table orders update total = 0, updated_at = parseDateTime64BestEffort('{CHANGED[3]}', 6) where id = 20",
+                CHANGE[2]]
+            run(";".join(changed).replace("orders values", named), self.dbs[0][1])
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             for sql in CHANGE:
@@ -351,7 +374,7 @@ class Place:
             return total
         sql = f"select count(*) from {table}"
         if self.to in scenarios.SERVERS:
-            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql}[self.to]
+            run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql, "clickhouse": clickhouse}[self.to]
             return int(run(sql, self.dbs[-1][1]))
         if self.to == "sqlite":
             db = sqlite3.connect(self.dir / "copy.db")
@@ -369,6 +392,9 @@ class Place:
             return found.split("|") if found else None
         if kind == "mysql":
             found = mysql(text, self.dbs[0 if side == "from" else -1][1])
+            return found.split("\t") if found else None
+        if kind == "clickhouse":
+            found = clickhouse(text, self.dbs[0 if side == "from" else -1][1])
             return found.split("\t") if found else None
         if kind == "sqlserver":
             found = mssql(text, self.dbs[0 if side == "from" else -1][1])
@@ -397,6 +423,9 @@ class Place:
         for connector, name in self.dbs:
             if connector == "sqlserver":
                 mssql_drop(name)
+                continue
+            if connector == "clickhouse":
+                clickhouse(f"drop database {name}" + ("; drop database if exists billing" if self.name == "whole" else ""))
                 continue
             if connector == "mysql":
                 mysql(f"drop database {name}" + ("; drop database if exists billing" if self.name == "whole" else ""))
@@ -484,7 +513,7 @@ def record(base, name, source, to):
         out["again"] = place.show(f"elver run {file}")
         found.append(place.count(table))
         out["status"] = place.show(f"elver status {file}")
-        if found != [first, second] and not (name == "new" and source == "duckdb"):
+        if found != [first, second] and not (name == "new" and source in scenarios.UNKEYED):
             raise RuntimeError(f"{table} has {found} rows, not {[first, second]}")
         return out
     finally:
@@ -594,6 +623,15 @@ def templates():
         insert into customers values {values(customers())};
         analyze table orders, customers;
         """, "rec_template")
+    clickhouse("drop database if exists rec_template; create database rec_template;")
+    clickhouse(f"""
+        create table customers(id Int64, name String, email Nullable(String), updated_at DateTime64(6, 'UTC'))
+            engine = MergeTree order by id;
+        create table orders(id Int64, customer_id Nullable(Int64), total Nullable(Decimal(12,2)),
+            updated_at DateTime64(6, 'UTC')) engine = MergeTree order by id;
+        insert into orders values {values(orders(1, ORDERS))};
+        insert into customers values {values(customers())};
+        """, "rec_template")
 
 
 def main():
@@ -614,7 +652,7 @@ def main():
     templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql))
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse))
                     for s, t in pairs}
             found = {key: run.result() for key, run in runs.items()}
             if some:
@@ -641,6 +679,7 @@ def main():
                 print("##", *job, "\n" + str(e))
     psql("drop database rec_template with (force)")
     mysql("drop database rec_template")
+    clickhouse("drop database rec_template")
     for (source, to), all in found.items():
         (OUT / f"{source}-{to}.json").write_text(json.dumps(all, indent=1, ensure_ascii=False) + "\n")
     print(len(jobs), "runs,", failed, "failed")

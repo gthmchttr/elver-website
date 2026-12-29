@@ -223,6 +223,118 @@
    "string"
   ]
  ],
+ "arrow-clickhouse": [
+  [
+   "bool",
+   "true",
+   "Nullable(Bool)"
+  ],
+  [
+   "int8",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "int32",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "uint64",
+   "42",
+   "Nullable(Decimal(20, 0))"
+  ],
+  [
+   "float",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "double",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "Nullable(String)"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "Nullable(String)"
+  ]
+ ],
  "arrow-csv": [
   [
    "bool",
@@ -1547,6 +1659,108 @@
    "string"
   ]
  ],
+ "avro-clickhouse": [
+  [
+   "boolean",
+   "true",
+   "Bool"
+  ],
+  [
+   "int",
+   "42",
+   "Int32"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "Int64"
+  ],
+  [
+   "float",
+   "1.5",
+   "Float32"
+  ],
+  [
+   "double",
+   "0.1",
+   "Float64"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "Decimal(12, 2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "String, marked elver:numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "String"
+  ],
+  [
+   "enum",
+   "happy",
+   "String"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "String, marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Date32"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "Time64(6)"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "DateTime64(6)"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "DateTime64(6, 'UTC')"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "String, marked elver:json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "String, marked elver:json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "String, marked elver:json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "String, marked elver:json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "String"
+  ]
+ ],
  "avro-csv": [
   [
    "boolean",
@@ -2567,6 +2781,1592 @@
    "TEXT"
   ]
  ],
+ "clickhouse-arrow": [
+  [
+   "Bool",
+   "true",
+   "bool"
+  ],
+  [
+   "Int8",
+   "7",
+   "int16"
+  ],
+  [
+   "Int32",
+   "42",
+   "int32"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal128(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "string"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "float"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "String",
+   "Ann",
+   "string"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "binary"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "string"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "string"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "string"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time64[us]"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ]
+ ],
+ "clickhouse-avro": [
+  [
+   "Bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "Int8",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "Int32",
+   "42",
+   "int"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "string, marked numeric"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "float"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "String",
+   "Ann",
+   "string"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "bytes"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "string"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "string"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "string"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time-micros"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "timestamp-micros"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "string, marked json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "string, marked json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
+  ]
+ ],
+ "clickhouse-clickhouse": [
+  [
+   "Bool",
+   "true",
+   "Bool"
+  ],
+  [
+   "Int8",
+   "7",
+   "Int16"
+  ],
+  [
+   "Int32",
+   "42",
+   "Int32"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "Int64"
+  ],
+  [
+   "UInt64",
+   "42",
+   "Decimal(20, 0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "String, marked elver:numeric"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "Float32"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "Float64"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "Decimal(12, 2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "String, marked elver:numeric"
+  ],
+  [
+   "String",
+   "Ann",
+   "String"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "String, marked elver:binary"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "String"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "String"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "String"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "Date32"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "Time64(6)"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "DateTime64(6)"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "DateTime64(6, 'UTC')"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "String, marked elver:json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "String, marked elver:json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "String, marked elver:json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "String, marked elver:json"
+  ]
+ ],
+ "clickhouse-csv": [
+  [
+   "Bool",
+   "true",
+   "true"
+  ],
+  [
+   "Int8",
+   "7",
+   "7"
+  ],
+  [
+   "Int32",
+   "42",
+   "42"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "UInt64",
+   "42",
+   "42"
+  ],
+  [
+   "Int128",
+   "42",
+   "42"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "String",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "\\x416e6e"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "happy"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "10.0.0.1"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00Z"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "{\"a\":1}"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "{\"a\":1}"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "{\"a\":1}"
+  ]
+ ],
+ "clickhouse-duckdb": [
+  [
+   "Bool",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "Int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "Int32",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "BIGINT"
+  ],
+  [
+   "UInt64",
+   "42",
+   "DECIMAL(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "VARCHAR"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "FLOAT"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "VARCHAR"
+  ],
+  [
+   "String",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "BLOB"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "VARCHAR"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "VARCHAR"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP WITH TIME ZONE"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "JSON"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "JSON"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "JSON"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "JSON"
+  ]
+ ],
+ "clickhouse-excel": [
+  [
+   "Bool",
+   "true",
+   "true/false"
+  ],
+  [
+   "Int8",
+   "7",
+   "number"
+  ],
+  [
+   "Int32",
+   "42",
+   "number"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "UInt64",
+   "42",
+   "number"
+  ],
+  [
+   "Int128",
+   "42",
+   "number"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "number"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "number"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "number"
+  ],
+  [
+   "String",
+   "Ann",
+   "text"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "text"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "text"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "text"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "text"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "text"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "text"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "text"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "text"
+  ]
+ ],
+ "clickhouse-json": [
+  [
+   "Bool",
+   "true",
+   "true"
+  ],
+  [
+   "Int8",
+   "7",
+   "7"
+  ],
+  [
+   "Int32",
+   "42",
+   "42"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "UInt64",
+   "42",
+   "42"
+  ],
+  [
+   "Int128",
+   "42",
+   "42"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "String",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "\"\\\\x416e6e\""
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "\"happy\""
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "\"10.0.0.1\""
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "\"10:30:00\""
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00Z\""
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\""
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "[1, 2]"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "{\"a\": 1}"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "{\"a\": 1}"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "{\"a\": 1}"
+  ]
+ ],
+ "clickhouse-lines": [
+  [
+   "Bool",
+   "true",
+   "true"
+  ],
+  [
+   "Int8",
+   "7",
+   "7"
+  ],
+  [
+   "Int32",
+   "42",
+   "42"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "UInt64",
+   "42",
+   "42"
+  ],
+  [
+   "Int128",
+   "42",
+   "42"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "123.456"
+  ],
+  [
+   "String",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "\\x416e6e"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "happy"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "10.0.0.1"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "10:30:00"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "2026-01-31T10:30:00"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "2026-01-31T10:30:00Z"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "{\"a\":1}"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "{\"a\":1}"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "{\"a\":1}"
+  ]
+ ],
+ "clickhouse-mysql": [
+  [
+   "Bool",
+   "true",
+   "tinyint(1)"
+  ],
+  [
+   "Int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "Int32",
+   "42",
+   "int"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "decimal(65,30)"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "float"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "decimal(65,30)"
+  ],
+  [
+   "String",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "longblob"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "longtext"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "longtext"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time(6)"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "char(36)"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ]
+ ],
+ "clickhouse-parquet": [
+  [
+   "Bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "Int8",
+   "7",
+   "int16"
+  ],
+  [
+   "Int32",
+   "42",
+   "int32"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "string"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "float"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "string"
+  ],
+  [
+   "String",
+   "Ann",
+   "string"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "binary"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "string"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "string"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "string"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "timestamp (UTC)"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ]
+ ],
+ "clickhouse-postgres": [
+  [
+   "Bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "Int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "Int32",
+   "42",
+   "integer"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "UInt64",
+   "42",
+   "numeric(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "numeric"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "real"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "numeric"
+  ],
+  [
+   "String",
+   "Ann",
+   "text"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "bytea"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "text"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "text"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "text"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time without time zone"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "timestamp with time zone"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "json"
+  ]
+ ],
+ "clickhouse-sqlserver": [
+  [
+   "Bool",
+   "true",
+   "bit"
+  ],
+  [
+   "Int8",
+   "7",
+   "smallint"
+  ],
+  [
+   "Int32",
+   "42",
+   "int"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "varchar(max)"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "real"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "float"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "varchar(max)"
+  ],
+  [
+   "String",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "varbinary(max)"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "nvarchar(max)"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "nvarchar(max)"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "time(7)"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "datetime2(6)"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "datetimeoffset(7)"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uniqueidentifier"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "nvarchar(max)"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "nvarchar(max)"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "nvarchar(max)"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "nvarchar(max)"
+  ]
+ ],
+ "clickhouse-sqlite": [
+  [
+   "Bool",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "Int8",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "Int32",
+   "42",
+   "INT4"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "INTEGER"
+  ],
+  [
+   "UInt64",
+   "42",
+   "DECIMAL_TEXT(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "NUMERIC_TEXT"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "FLOAT4"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "NUMERIC_TEXT"
+  ],
+  [
+   "String",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "BLOB"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "TEXT"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "TEXT"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "TIME"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "TIMESTAMPTZ"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID_TEXT"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "JSON_TEXT"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "JSON_TEXT"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "JSON_TEXT"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "JSON_TEXT"
+  ]
+ ],
  "csv-arrow": [
   [
    "true",
@@ -2709,6 +4509,78 @@
    "\\x00ff",
    "binary",
    "bytes"
+  ]
+ ],
+ "csv-clickhouse": [
+  [
+   "true",
+   "",
+   "Nullable(Bool)"
+  ],
+  [
+   "42",
+   "",
+   "Nullable(Int64)"
+  ],
+  [
+   "0.1",
+   "",
+   "Nullable(Float64)"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "Ann",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "007",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "Nullable(Date32)"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "Nullable(UUID)"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "Nullable(String), marked elver:binary"
   ]
  ],
  "csv-csv": [
@@ -3653,6 +5525,118 @@
    "INTERVAL",
    "1 day 2 hours",
    "string"
+  ]
+ ],
+ "duckdb-clickhouse": [
+  [
+   "BOOLEAN",
+   "true",
+   "Nullable(Bool)"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "Nullable(Decimal(20, 0))"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "Nullable(String)"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "Nullable(String)"
   ]
  ],
  "duckdb-csv": [
@@ -4939,6 +6923,88 @@
    "timestamp-micros"
   ]
  ],
+ "excel-clickhouse": [
+  [
+   "true/false",
+   "true",
+   "Nullable(Bool)"
+  ],
+  [
+   "number",
+   "42",
+   "Nullable(Int64)"
+  ],
+  [
+   "number",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "Nullable(Int64)"
+  ],
+  [
+   "text",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "text",
+   "007",
+   "Nullable(String)"
+  ],
+  [
+   "text",
+   "123.456",
+   "Nullable(Float64)"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "Nullable(String)"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ]
+ ],
  "excel-csv": [
   [
    "true/false",
@@ -5903,6 +7969,78 @@
    "bytes"
   ]
  ],
+ "json-clickhouse": [
+  [
+   "true",
+   "",
+   "Nullable(Bool)"
+  ],
+  [
+   "42",
+   "",
+   "Nullable(Int64)"
+  ],
+  [
+   "0.1",
+   "",
+   "Nullable(Float64)"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "\"007\"",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "Nullable(Date32)"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "Nullable(UUID)"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "Nullable(String), marked elver:binary"
+  ]
+ ],
  "json-csv": [
   [
    "true",
@@ -6765,6 +8903,78 @@
    "\\x00ff",
    "binary",
    "bytes"
+  ]
+ ],
+ "lines-clickhouse": [
+  [
+   "true",
+   "",
+   "Nullable(Bool)"
+  ],
+  [
+   "42",
+   "",
+   "Nullable(Int64)"
+  ],
+  [
+   "0.1",
+   "",
+   "Nullable(Float64)"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "Ann",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "007",
+   "",
+   "Nullable(String)"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "Nullable(Date32)"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "Nullable(UUID)"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "Nullable(String), marked elver:binary"
   ]
  ],
  "lines-csv": [
@@ -7729,6 +9939,128 @@
    "point",
    "point(1, 2)",
    "bytes"
+  ]
+ ],
+ "mysql-clickhouse": [
+  [
+   "tinyint(1)",
+   "1",
+   "Nullable(Bool)"
+  ],
+  [
+   "tinyint",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "smallint",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "int",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "int unsigned",
+   "42",
+   "Nullable(Int64)"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "bigint unsigned",
+   "42",
+   "Nullable(Decimal(20, 0))"
+  ],
+  [
+   "float",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "double",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "text",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "enum('happy','sad')",
+   "happy",
+   "Nullable(String)"
+  ],
+  [
+   "set('a','b')",
+   "a,b",
+   "Nullable(String)"
+  ],
+  [
+   "varbinary(20)",
+   "00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "blob",
+   "00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "year",
+   "2026",
+   "Nullable(Int16)"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "point",
+   "point(1, 2)",
+   "Nullable(String), marked elver:binary"
   ]
  ],
  "mysql-csv": [
@@ -9155,6 +11487,108 @@
    "string"
   ]
  ],
+ "parquet-clickhouse": [
+  [
+   "boolean",
+   "true",
+   "Bool"
+  ],
+  [
+   "int8",
+   "7",
+   "Int16"
+  ],
+  [
+   "int32",
+   "42",
+   "Int32"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "Int64"
+  ],
+  [
+   "uint64",
+   "42",
+   "Decimal(20, 0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "Float32"
+  ],
+  [
+   "double",
+   "0.1",
+   "Float64"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "Decimal(12, 2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "String"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "String, marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Date32"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "Time64(6)"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "DateTime64(6)"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "DateTime64(6, 'UTC')"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "UUID"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "String, marked elver:json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "String, marked elver:json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "String, marked elver:json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "String, marked elver:json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "String"
+  ]
+ ],
  "parquet-csv": [
   [
    "boolean",
@@ -10397,6 +12831,118 @@
    "inet",
    "10.0.0.1",
    "string"
+  ]
+ ],
+ "postgres-clickhouse": [
+  [
+   "boolean",
+   "true",
+   "Nullable(Bool)"
+  ],
+  [
+   "smallint",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "integer",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "real",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "text",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "enum",
+   "happy",
+   "Nullable(String)"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "Nullable(String)"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "Nullable(String)"
   ]
  ],
  "postgres-csv": [
@@ -11763,6 +14309,128 @@
    "string"
   ]
  ],
+ "sqlserver-clickhouse": [
+  [
+   "bit",
+   "1",
+   "Nullable(Bool)"
+  ],
+  [
+   "tinyint",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "smallint",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "int",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "real",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "float",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "money",
+   "2.50",
+   "Nullable(Decimal(19, 4))"
+  ],
+  [
+   "char(3)",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "nvarchar(20)",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "xml",
+   "<a/>",
+   "Nullable(String)"
+  ],
+  [
+   "varbinary(20)",
+   "0x00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "datetime2",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "datetimeoffset",
+   "2026-01-31 10:30:00+00:00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "uniqueidentifier",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "geometry",
+   "geometry::Point(1, 2, 0)",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "hierarchyid",
+   "/1/",
+   "Nullable(String)"
+  ],
+  [
+   "sql_variant",
+   "cast(1 as sql_variant)",
+   "Nullable(String)"
+  ]
+ ],
  "sqlserver-csv": [
   [
    "bit",
@@ -13125,6 +15793,78 @@
    "JSON",
    "{\"a\": 1}",
    "string, marked json"
+  ]
+ ],
+ "sqlite-clickhouse": [
+  [
+   "BOOLEAN",
+   "1",
+   "Nullable(Bool)"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "Nullable(String), marked elver:numeric"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "Nullable(Time64(6))"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "Nullable(UUID)"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "Nullable(String), marked elver:json"
   ]
  ],
  "sqlite-csv": [
