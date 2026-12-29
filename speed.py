@@ -25,6 +25,12 @@ def ticks(top):
     return [round(i * step, 1) for i in range(math.ceil(top / step - 1e-9) + 1)]
 
 
+def sizes_of(source, to):
+    """The numbers of rows of a route. A sheet of Excel holds 1,048,576 rows."""
+    excel = "excel" in (source, to)
+    return [n for n in DATA["sizes"] if not excel or n <= 1_048_576]
+
+
 def known(source, to):
     return f"{source}-{to}" in DATA["routes"]
 
@@ -34,8 +40,9 @@ def show(source, to):
     stopped = DATA.get("stopped", {}).get(f"{source}-{to}", {})
     missing = lambda tool: stopped.get(tool, "over 2.5 min")
     title = f"{scenarios.SHORT[source]} to {scenarios.SHORT[to]}"
+    sizes = sizes_of(source, to)
     lines = {tool: [(r["rows"], r["wall"]) for r in found] for tool, found in runs.items()}
-    last = max(DATA["sizes"])
+    last = max(sizes)
     # Lines of much slower tools leave the graph at the top, or the others could not be told apart.
     slowest = {tool: max(v for _, v in line) for tool, line in lines.items()}
     near = [v for tool, v in slowest.items() if lines[tool][-1][0] == last and v <= 5 * min(slowest.values())]
@@ -65,7 +72,7 @@ def show(source, to):
     for m in marks:
         out.append(f'<path class="grid" d="M{LEFT} {y(m):.1f}H{WIDTH - RIGHT}"/>'
                    f'<text x="{LEFT - 8}" y="{y(m) + 4:.1f}" text-anchor="end">{f"{m:g} s" if m else 0}</text>')
-    for n in DATA["sizes"]:
+    for n in sizes:
         out.append(f'<text x="{x(n):.1f}" y="{HEIGHT - BOTTOM + 20}" text-anchor="middle">{short(n)}</text>')
     out.append(f'<text x="{(LEFT + WIDTH - RIGHT) / 2:.0f}" y="{HEIGHT - 5}" text-anchor="middle">rows loaded</text>')
     out.append('<text x="0" y="14">time to load</text>')
@@ -101,8 +108,8 @@ def show(source, to):
         up = TOP - 9 - 17 * row
         out.append(f'<path class="lead-line" d="M{leaves[tool]:.1f} {TOP - 2}V{up + 4:.1f}"/>'
                    f'<text x="{begin:.1f}" y="{up:.1f}">{tool} <tspan>{took(tool)}</tspan></text>')
-    edges = [x(0)] + [(x(a) + x(b)) / 2 for a, b in zip(DATA["sizes"], DATA["sizes"][1:])] + [WIDTH - RIGHT + 6]
-    for n, a, b in zip(DATA["sizes"], edges, edges[1:]):
+    edges = [x(0)] + [(x(a) + x(b)) / 2 for a, b in zip(sizes, sizes[1:])] + [WIDTH - RIGHT + 6]
+    for n, a, b in zip(sizes, edges, edges[1:]):
         rows = sorted(((r["wall"], tool) for tool, found in runs.items() for r in found if r["rows"] == n))
         tip = f"<b>{n:,} rows</b>" + "".join(
             f'<span{" class=us" if tool == "Elver" else ""}>{tool} <i>{seconds(t)}</i></span>' for t, tool in rows)
@@ -110,12 +117,13 @@ def show(source, to):
                    f'<rect x="{a:.1f}" y="{TOP}" width="{b - a:.1f}" height="{HEIGHT - TOP - BOTTOM}" tabindex="0" '
                    f'data-at="{n}" data-tip="{html.escape(tip)}" aria-label="{n:,} rows"/>')
     out.append("</svg>")
-    head = "".join(f'<th scope="col">{short(n)} rows</th>' for n in DATA["sizes"])
+    head = "".join(f'<th scope="col">{short(n)} rows</th>' for n in sizes)
     body = ""
     full = lambda tool: {r["rows"]: r for r in runs[tool]}
     for tool in sorted(runs, key=lambda t: (last not in full(t), full(t).get(last, runs[t][-1])["wall"])):
         found = full(tool)
-        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else f'<small>{missing(tool)}</small>'}</td>" for n in DATA["sizes"])
+        absent = lambda n: "not measured" if n < min(found) else missing(tool)
+        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else f'<small>{absent(n)}</small>'}</td>" for n in sizes)
         big = found.get(last)
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""
@@ -125,27 +133,29 @@ def show(source, to):
         f'<figure class="graph"><figcaption><b>{title}: time to load.</b> Lower is faster.{cut}</figcaption>'
         f'<div class="plot" tabindex="0" role="region" aria-label="Graph">{"".join(out)}</div><div class="tip" hidden></div></figure>'
         '<div class="table numbers" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
-        f'<th scope="col">Time to load</th>{head}<th scope="col">CPU, 6M</th><th scope="col">Memory, 6M</th></tr></thead>'
+        f'<th scope="col">Time to load</th>{head}<th scope="col">CPU, {short(last)}</th><th scope="col">Memory, {short(last)}</th></tr></thead>'
         f"<tbody>{body}</tbody></table></div>"
     )
 
 
 def overview(address):
     """The time of the largest table on every route, next to the fastest other tool."""
-    last, rows = max(DATA["sizes"]), ""
-    short_names = scenarios.SHORT
+    most = max(DATA["sizes"])
+    heads = {most: "6 million rows", 1_000_000: "1 million rows"}
+    short_names, rows = scenarios.SHORT, {n: "" for n in heads}
     for source, to in filter(lambda pair: known(*pair), scenarios.pairs()):
+        last = max(sizes_of(source, to))
         runs = {tool: r["wall"] for tool, found in DATA["routes"][f"{source}-{to}"].items() for r in found if r["rows"] == last}
         ours = runs.pop("Elver")
         time, tool = min((t, name) for name, t in runs.items())
         cells = [seconds(ours), f"{seconds(time)}, {tool}"]
         best = 0 if ours <= time else 1
         cells[best] = f"<b>{cells[best]}</b>"
-        rows += (f'<tr><th scope="row"><a href="{address(source, to)}#speed">{short_names[source]} to {short_names[to]}</a></th>'
-                 f"<td>{cells[0]}</td><td>{cells[1]}</td></tr>")
-    return ('<div class="table numbers" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
-            '<th scope="col">6 million rows</th><th scope="col">Elver</th><th scope="col">Fastest other tool</th>'
-            f"</tr></thead><tbody>{rows}</tbody></table></div>")
+        rows[last] += (f'<tr><th scope="row"><a href="{address(source, to)}#speed">{short_names[source]} to {short_names[to]}</a></th>'
+                       f"<td>{cells[0]}</td><td>{cells[1]}</td></tr>")
+    return "".join('<div class="table numbers" tabindex="0" role="region" aria-label="Table"><table><thead><tr>'
+                   f'<th scope="col">{heads[n]}</th><th scope="col">Elver</th><th scope="col">Fastest other tool</th>'
+                   f"</tr></thead><tbody>{body}</tbody></table></div>" for n, body in rows.items() if body)
 
 
 def tools():

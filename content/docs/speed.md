@@ -1,7 +1,7 @@
 title: Speed
 description: How fast Elver loads 6 million rows between Arrow, Avro, CSV, Excel, JSON, Parquet, MySQL, Postgres, SQL Server, SQLite and DuckDB, compared with other tools.
 kind: docs
-lead: The time to load 6 million rows with Elver, next to the fastest other tool on the same route.
+lead: The time to load 6 million rows with Elver, next to the fastest other tool on the same route. Routes with Excel files have 1 million rows.
 about: every route, and how it was measured
 ---
 ## All routes
@@ -12,11 +12,12 @@ Each route has a graph with all tools and table sizes on its own page.
 
 ## How it was measured
 
-- **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns, from 100 thousand to 6 million rows. As CSV, 6 million rows are 766 MB.
+- **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns, from 100 thousand to 6 million rows. As CSV, 6 million rows are 766 MB. A sheet of Excel holds 1,048,576 rows, so routes with Excel files stop at 1 million rows.
 - **Machine:** 4 processor cores and 16 GB of memory, with source, destination and tool on the same one. Postgres 18, MySQL 8.4 and SQL Server 2025 (CU11, Developer edition) run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), with `wal_level = logical`, MySQL allows `LOAD DATA LOCAL`, and SQL Server may use 6 GB of memory and its source database allows snapshot isolation.
 - **Settings of Elver:** all defaults. The pipeline names a source, a destination and a table, and nothing else, so the types of CSV and JSON are worked out as part of the time.
 - **Settings of the others:** the faster ones where there is a choice. `mysql`, `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections. `mysql` writes a CSV file with tabs. `bcp` reads and writes tab-separated rows, so a second program reads or writes the files. A CSV file goes into SQL Server with `BULK INSERT`.
 - **Parquet:** files are written with zstd by every tool.
+- **Arrow and Avro:** Arrow files are written with LZ4 and Avro files with Snappy by every tool.
 - **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has, or than SQL Server may use. The tables say which it was.
 - **CPU:** the processor time of the tool and of the database servers together.
 - **Memory:** the most that the tool used at one time, without the database servers. With `BULK INSERT`, the server does the work, so only the program that asks for it is counted.
