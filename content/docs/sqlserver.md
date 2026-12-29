@@ -1,10 +1,12 @@
 title: SQL Server
 description: Read from and write to Microsoft SQL Server with Elver: change data capture, rights, logging in, locks, types and every setting.
 kind: docs
-lead: Reads from and writes to SQL Server 2017 and newer, and follows changes through Change Tracking.
+lead: Reads from and writes to SQL Server 2017 and newer, with CDC through Change Tracking.
 about: MSSQL; CDC, change data capture, Change Tracking, snapshot isolation, rights, locks, types
 ---
 {{routes}}
+
+There is no download of this connector yet. [Build it from source](install.html#build-from-source).
 
 ## What it can do
 

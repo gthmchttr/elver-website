@@ -77,6 +77,7 @@ They go under `to`, next to the name of the connector.
 - **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.
 
 @when from=sqlserver
+- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
 - **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
 - **Snapshot isolation** has to be allowed in the database, unless you set `consistency`. [How to](sqlserver.html#before-the-first-load)
@@ -139,6 +140,7 @@ They go under `to`, next to the name of the connector.
 - **Disk space:** a replace holds the old and the new rows for a moment.
 
 @when to=sqlserver
+- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
 - **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
 - **A table that a foreign key points to** cannot be replaced if that would delete or change rows of other tables. Use `merge`.

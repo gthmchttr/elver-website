@@ -20,7 +20,7 @@ curl -fsSLO \
 sh install.sh csv duckdb
 ```
 
-- **The connectors** are `csv`, `json`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB.
+- **The connectors** are `csv`, `json`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB. `sqlserver` has no download and no image yet: [build it from source](#build-from-source).
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
 - **A certain version:** `sh install.sh --version 0.1.0 csv@0.1.0`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.
@@ -112,7 +112,7 @@ All images are at `ghcr.io/gthmchttr/elver`, for x86-64 and ARM64. One holds the
 | Tag | What is in it |
 |---|---|
 | `0.1.0`, `0.1`, `latest` | Elver |
-| `csv-0.1.0`, `csv-0.1`, `csv` | The connector for CSV, and the same for `json`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlite` and `sqlserver` |
+| `csv-0.1.0`, `csv-0.1`, `csv` | The connector for CSV, and the same for `json`, `parquet`, `duckdb`, `mysql`, `postgres` and `sqlite` |
 
 Put together an image with what your pipelines need:
 
