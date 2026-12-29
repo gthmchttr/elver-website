@@ -386,10 +386,7 @@ def guide(source, to):
         if n == "move":
             shown += code(f'sql title="In {SHORT[to]}"', scenarios.finish(to))
             shown += code('sql title="On both sides"', scenarios.COMPARE)
-        run = runs.get(n)
-        if not run:
-            out.append(("code", shown))
-            continue
+        run = runs[n]
         parts = f"<p>The first run</p>{terminal(run['run'])}"
         if "files" in run:
             parts += f"<p>What is in the folder of <code>orders</code></p>{terminal(run['files'])}"

@@ -119,6 +119,7 @@ New columns that are empty, dropped columns and indexes are followed.
 
 ## More about CDC
 
+- **With chosen [`columns`](pipeline-file.html#columns),** the columns of the primary key have to be among them.
 - **`where` is refused,** because a row that an update moves out of it would stay in the destination.
 - **`consistency: none`** is refused. `lock` works.
 - **Change Data Capture of SQL Server** is not used. It needs a job on the server and more rights.
