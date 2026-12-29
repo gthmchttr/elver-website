@@ -115,7 +115,7 @@ def show(source, to):
     full = lambda tool: {r["rows"]: r for r in runs[tool]}
     for tool in sorted(runs, key=lambda t: (last not in full(t), full(t).get(last, runs[t][-1])["wall"])):
         found = full(tool)
-        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else missing(tool)}</td>" for n in DATA["sizes"])
+        times = "".join(f"<td>{seconds(found[n]['wall']) if n in found else f'<small>{missing(tool)}</small>'}</td>" for n in DATA["sizes"])
         big = found.get(last)
         cost = f"<td>{seconds(big['cpu'])}</td><td>{round(big['peak'] / 10) * 10:,} MB</td>" if big else "<td></td><td></td>"
         look = ' class="us"' if tool == "Elver" else ""

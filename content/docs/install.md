@@ -91,7 +91,9 @@ mkdir -p ~/.local/bin
 cp core/target/release/elver ~/.local/bin/
 cp connectors/*/target/release/elver-connector-{csv,json,parquet,duckdb} \
   ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{mysql,postgres,sqlite,sqlserver} \
+cp connectors/*/target/release/elver-connector-{mysql,postgres} \
+  ~/.local/bin/
+cp connectors/*/target/release/elver-connector-{sqlite,sqlserver} \
   ~/.local/bin/
 ```
 

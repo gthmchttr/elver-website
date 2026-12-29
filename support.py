@@ -65,7 +65,7 @@ WRITE = [
     }),
     ("Remove deleted rows", "", "", {
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and removed"),
-        **each(TABLES, "yes", "after CDC", "With `write: merge`, from a Postgres, MySQL, MariaDB or SQL Server source read with `resume`"),
+        **each(TABLES, "yes", "with resume", "With `write: merge`, from a Postgres, MySQL, MariaDB or SQL Server source read with `resume`"),
     }),
     ("Several tables in one commit", "together", FILE + "together", {
         **each(FILES, "no", "", "Each table has its own files, and those change one at a time"),

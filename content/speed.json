@@ -37,6 +37,16 @@
    "`util.importTable`, or `util.dumpTables` and `util.loadDump`, with 4 threads"
   ],
   [
+   "bcp",
+   "18.7",
+   "Into a table that exists with `-h TABLOCK`, or out of one, with `-a 16384`; the other side of a route with DuckDB, `psql`, `sqlite3` or a file"
+  ],
+  [
+   "BULK INSERT",
+   "SQL Server 2025",
+   "`FORMAT = 'CSV'` and `TABLOCK`, into a table that exists, from a file on the disk of the server"
+  ],
+  [
    "sqlite3",
    "3.45",
    "`.import`, `-csv` and `-json`"
@@ -44,7 +54,7 @@
   [
    "Polars",
    "2.2.0",
-   "Reads into memory, then writes with ADBC, DuckDB or, into MySQL, SQLAlchemy"
+   "Reads into memory, then writes with ADBC, DuckDB or, into MySQL and SQL Server, SQLAlchemy (into SQL Server with pyodbc and `fast_executemany`); reads SQL Server with ConnectorX"
   ],
   [
    "pandas",
@@ -4743,6 +4753,1127 @@
      "runs": 1
     }
    ]
+  },
+  "sqlserver-csv": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.57,
+     "cpu": 0.9,
+     "peak": 24,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.52,
+     "cpu": 4.0,
+     "peak": 70,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.99,
+     "cpu": 10.6,
+     "peak": 139,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.06,
+     "cpu": 20.3,
+     "peak": 149,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.84,
+     "cpu": 0.9,
+     "peak": 106,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 5.84,
+     "cpu": 6.5,
+     "peak": 233,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 16.85,
+     "cpu": 18.8,
+     "peak": 262,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 33.32,
+     "cpu": 37.5,
+     "peak": 266,
+     "runs": 1
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.58,
+     "cpu": 1.3,
+     "peak": 108,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.04,
+     "cpu": 5.8,
+     "peak": 524,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 4.96,
+     "cpu": 15.6,
+     "peak": 1286,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.49,
+     "cpu": 30.7,
+     "peak": 2425,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-json": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.52,
+     "cpu": 0.9,
+     "peak": 25,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.65,
+     "cpu": 4.1,
+     "peak": 76,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.54,
+     "cpu": 11.0,
+     "peak": 140,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 6.35,
+     "cpu": 20.9,
+     "peak": 154,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.86,
+     "cpu": 0.9,
+     "peak": 106,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.0,
+     "cpu": 6.7,
+     "peak": 209,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 17.32,
+     "cpu": 19.4,
+     "peak": 302,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 34.3,
+     "cpu": 38.5,
+     "peak": 248,
+     "runs": 1
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.6,
+     "cpu": 1.3,
+     "peak": 107,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.15,
+     "cpu": 6.0,
+     "peak": 548,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.4,
+     "cpu": 16.4,
+     "peak": 1311,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 10.11,
+     "cpu": 32.2,
+     "peak": 2453,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-parquet": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.57,
+     "cpu": 0.9,
+     "peak": 20,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.52,
+     "cpu": 4.1,
+     "peak": 134,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.4,
+     "cpu": 10.9,
+     "peak": 250,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 5.97,
+     "cpu": 20.4,
+     "peak": 322,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.82,
+     "cpu": 0.9,
+     "peak": 106,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 5.61,
+     "cpu": 6.3,
+     "peak": 348,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 16.25,
+     "cpu": 18.2,
+     "peak": 433,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 32.11,
+     "cpu": 35.9,
+     "peak": 458,
+     "runs": 1
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.58,
+     "cpu": 1.3,
+     "peak": 109,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.04,
+     "cpu": 5.8,
+     "peak": 530,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.06,
+     "cpu": 15.5,
+     "peak": 1325,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 9.25,
+     "cpu": 30.0,
+     "peak": 2475,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-duckdb": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.73,
+     "cpu": 1.1,
+     "peak": 111,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.45,
+     "cpu": 5.6,
+     "peak": 281,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.84,
+     "cpu": 12.8,
+     "peak": 371,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 7.11,
+     "cpu": 24.9,
+     "peak": 577,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.9,
+     "cpu": 0.9,
+     "peak": 106,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 5.84,
+     "cpu": 6.5,
+     "peak": 348,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 16.88,
+     "cpu": 18.7,
+     "peak": 526,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 33.49,
+     "cpu": 37.0,
+     "peak": 754,
+     "runs": 1
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.78,
+     "cpu": 1.5,
+     "peak": 213,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.19,
+     "cpu": 6.3,
+     "peak": 638,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 5.55,
+     "cpu": 17.0,
+     "peak": 1393,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 10.3,
+     "cpu": 33.1,
+     "peak": 2437,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-sqlite": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.7,
+     "cpu": 0.9,
+     "peak": 36,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 2.51,
+     "cpu": 4.3,
+     "peak": 118,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 6.31,
+     "cpu": 11.6,
+     "peak": 118,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 12.18,
+     "cpu": 22.6,
+     "peak": 119,
+     "runs": 3
+    }
+   ],
+   "bcp and sqlite3": [
+    {
+     "rows": 100000,
+     "wall": 0.57,
+     "cpu": 0.8,
+     "peak": 47,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.42,
+     "cpu": 6.5,
+     "peak": 47,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.97,
+     "cpu": 19.3,
+     "peak": 47,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 25.67,
+     "cpu": 38.5,
+     "peak": 47,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 0.9,
+     "cpu": 1.6,
+     "peak": 215,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.36,
+     "cpu": 6.8,
+     "peak": 556,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 9.03,
+     "cpu": 18.4,
+     "peak": 1312,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 16.63,
+     "cpu": 35.8,
+     "peak": 2457,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-postgres": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 0.63,
+     "cpu": 1.0,
+     "peak": 33,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 1.72,
+     "cpu": 4.7,
+     "peak": 109,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 3.84,
+     "cpu": 12.5,
+     "peak": 164,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 7.08,
+     "cpu": 24.3,
+     "peak": 172,
+     "runs": 3
+    }
+   ],
+   "bcp and psql": [
+    {
+     "rows": 100000,
+     "wall": 0.59,
+     "cpu": 0.8,
+     "peak": 52,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.36,
+     "cpu": 6.7,
+     "peak": 53,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.77,
+     "cpu": 19.7,
+     "peak": 52,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 25.43,
+     "cpu": 39.3,
+     "peak": 53,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 1.01,
+     "cpu": 1.7,
+     "peak": 234,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.63,
+     "cpu": 7.1,
+     "peak": 752,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 9.35,
+     "cpu": 19.1,
+     "peak": 1657,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 18.22,
+     "cpu": 37.2,
+     "peak": 3121,
+     "runs": 3
+    }
+   ]
+  },
+  "sqlserver-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.88,
+     "cpu": 2.9,
+     "peak": 39,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 6.13,
+     "cpu": 13.8,
+     "peak": 55,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 13.84,
+     "cpu": 35.7,
+     "peak": 124,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 25.7,
+     "cpu": 68.7,
+     "peak": 197,
+     "runs": 3
+    }
+   ],
+   "bcp": [
+    {
+     "rows": 100000,
+     "wall": 0.79,
+     "cpu": 1.0,
+     "peak": 45,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.1,
+     "cpu": 6.8,
+     "peak": 43,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 11.45,
+     "cpu": 19.5,
+     "peak": 43,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 22.36,
+     "cpu": 38.7,
+     "peak": 43,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.96,
+     "cpu": 5.2,
+     "peak": 519,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 43.1,
+     "cpu": 53.6,
+     "peak": 3292,
+     "runs": 1
+    }
+   ]
+  },
+  "csv-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.74,
+     "cpu": 2.5,
+     "peak": 45,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.4,
+     "cpu": 10.6,
+     "peak": 167,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 13.93,
+     "cpu": 32.8,
+     "peak": 187,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 27.19,
+     "cpu": 63.6,
+     "peak": 201,
+     "runs": 3
+    }
+   ],
+   "BULK INSERT": [
+    {
+     "rows": 100000,
+     "wall": 0.69,
+     "cpu": 0.7,
+     "peak": 31,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.4,
+     "cpu": 3.5,
+     "peak": 32,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 9.52,
+     "cpu": 9.8,
+     "peak": 31,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 19.16,
+     "cpu": 19.7,
+     "peak": 32,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.93,
+     "cpu": 5.1,
+     "peak": 508,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 38.09,
+     "cpu": 46.1,
+     "peak": 3202,
+     "runs": 1
+    }
+   ],
+   "Sling": [
+    {
+     "rows": 100000,
+     "wall": 4.12,
+     "cpu": 4.9,
+     "peak": 206,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 26.7,
+     "cpu": 47.3,
+     "peak": 197,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 69.65,
+     "cpu": 130.2,
+     "peak": 203,
+     "runs": 1
+    },
+    {
+     "rows": 6001215,
+     "wall": 139.24,
+     "cpu": 267.2,
+     "peak": 207,
+     "runs": 1
+    }
+   ]
+  },
+  "json-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.74,
+     "cpu": 2.5,
+     "peak": 45,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.68,
+     "cpu": 11.7,
+     "peak": 170,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 13.27,
+     "cpu": 31.2,
+     "peak": 181,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 24.65,
+     "cpu": 57.9,
+     "peak": 208,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.97,
+     "cpu": 1.3,
+     "peak": 108,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 5.32,
+     "cpu": 9.9,
+     "peak": 153,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.47,
+     "cpu": 24.6,
+     "peak": 153,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 21.44,
+     "cpu": 45.5,
+     "peak": 170,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 4.17,
+     "cpu": 5.7,
+     "peak": 534,
+     "runs": 3
+    }
+   ]
+  },
+  "parquet-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.39,
+     "cpu": 2.0,
+     "peak": 64,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.82,
+     "cpu": 9.8,
+     "peak": 214,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.44,
+     "cpu": 28.3,
+     "peak": 257,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 23.36,
+     "cpu": 52.7,
+     "peak": 266,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.84,
+     "cpu": 1.1,
+     "peak": 53,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.76,
+     "cpu": 6.9,
+     "peak": 149,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 11.41,
+     "cpu": 21.5,
+     "peak": 230,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 19.86,
+     "cpu": 38.7,
+     "peak": 238,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.56,
+     "cpu": 4.6,
+     "peak": 501,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 39.92,
+     "cpu": 49.4,
+     "peak": 3195,
+     "runs": 1
+    }
+   ]
+  },
+  "duckdb-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.59,
+     "cpu": 2.3,
+     "peak": 113,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.18,
+     "cpu": 10.2,
+     "peak": 310,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.99,
+     "cpu": 30.1,
+     "peak": 431,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 25.22,
+     "cpu": 58.5,
+     "peak": 509,
+     "runs": 3
+    }
+   ],
+   "bcp and DuckDB": [
+    {
+     "rows": 100000,
+     "wall": 0.83,
+     "cpu": 1.1,
+     "peak": 54,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 3.93,
+     "cpu": 7.2,
+     "peak": 101,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 10.6,
+     "cpu": 20.8,
+     "peak": 169,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 20.36,
+     "cpu": 39.6,
+     "peak": 260,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.77,
+     "cpu": 4.8,
+     "peak": 529,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 33.61,
+     "cpu": 48.6,
+     "peak": 3320,
+     "runs": 1
+    }
+   ]
+  },
+  "sqlite-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.6,
+     "cpu": 2.3,
+     "peak": 50,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.46,
+     "cpu": 11.1,
+     "peak": 173,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 14.48,
+     "cpu": 32.2,
+     "peak": 189,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 26.26,
+     "cpu": 62.1,
+     "peak": 210,
+     "runs": 3
+    }
+   ],
+   "bcp and sqlite3": [
+    {
+     "rows": 100000,
+     "wall": 0.78,
+     "cpu": 1.0,
+     "peak": 48,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.76,
+     "cpu": 7.4,
+     "peak": 41,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 15.12,
+     "cpu": 24.3,
+     "peak": 42,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 27.05,
+     "cpu": 43.1,
+     "peak": 41,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.94,
+     "cpu": 5.1,
+     "peak": 526,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 42.3,
+     "cpu": 54.2,
+     "peak": 3313,
+     "runs": 1
+    }
+   ]
+  },
+  "postgres-sqlserver": {
+   "Elver": [
+    {
+     "rows": 100000,
+     "wall": 1.53,
+     "cpu": 2.3,
+     "peak": 41,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.13,
+     "cpu": 10.7,
+     "peak": 164,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.26,
+     "cpu": 30.0,
+     "peak": 185,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 23.78,
+     "cpu": 57.8,
+     "peak": 207,
+     "runs": 3
+    }
+   ],
+   "bcp and psql": [
+    {
+     "rows": 100000,
+     "wall": 0.74,
+     "cpu": 1.0,
+     "peak": 51,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 4.2,
+     "cpu": 6.9,
+     "peak": 42,
+     "runs": 3
+    },
+    {
+     "rows": 3000000,
+     "wall": 12.9,
+     "cpu": 22.0,
+     "peak": 42,
+     "runs": 3
+    },
+    {
+     "rows": 6001215,
+     "wall": 23.85,
+     "cpu": 40.2,
+     "peak": 42,
+     "runs": 3
+    }
+   ],
+   "Polars": [
+    {
+     "rows": 100000,
+     "wall": 3.9,
+     "cpu": 4.9,
+     "peak": 523,
+     "runs": 3
+    },
+    {
+     "rows": 1000000,
+     "wall": 39.71,
+     "cpu": 50.7,
+     "peak": 3300,
+     "runs": 1
+    }
+   ]
   }
  },
  "stopped": {
@@ -4754,6 +5885,21 @@
   },
   "postgres-mysql": {
    "Polars": "out of memory"
+  },
+  "csv-sqlserver": {
+   "Polars": "out of server memory"
+  },
+  "json-sqlserver": {
+   "Polars": "out of server memory"
+  },
+  "parquet-sqlserver": {
+   "Polars": "out of server memory"
+  },
+  "duckdb-sqlserver": {
+   "Polars": "out of server memory"
+  },
+  "sqlite-sqlserver": {
+   "Polars": "out of server memory"
   }
  }
 }

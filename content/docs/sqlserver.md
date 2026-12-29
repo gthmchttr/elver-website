@@ -62,7 +62,8 @@ GRANT SELECT ON SCHEMA::dbo TO loader;
 
 ```sql title="To write"
 GRANT CREATE TABLE TO loader;
-GRANT SELECT, INSERT, UPDATE, DELETE, ALTER ON SCHEMA::dbo TO loader;
+GRANT SELECT, INSERT, UPDATE, DELETE, ALTER
+  ON SCHEMA::dbo TO loader;
 -- For `replace` of a table that exists
 GRANT SELECT ON sys.sql_expression_dependencies TO loader;
 ```

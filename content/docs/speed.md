@@ -13,16 +13,16 @@ Each route has a graph with all tools and table sizes on its own page.
 ## How it was measured
 
 - **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns, from 100 thousand to 6 million rows. As CSV, 6 million rows are 766 MB.
-- **Machine:** 4 processor cores and 16 GB of memory, with source, destination and tool on the same one. Postgres 18 and MySQL 8.4 run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), with `wal_level = logical`, and MySQL allows `LOAD DATA LOCAL`.
+- **Machine:** 4 processor cores and 16 GB of memory, with source, destination and tool on the same one. Postgres 18, MySQL 8.4 and SQL Server 2025 (CU11, Developer edition) run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), with `wal_level = logical`, MySQL allows `LOAD DATA LOCAL`, and SQL Server may use 6 GB of memory and its source database allows snapshot isolation.
 - **Settings of Elver:** all defaults. The pipeline names a source, a destination and a table, and nothing else, so the types of CSV and JSON are worked out as part of the time.
-- **Settings of the others:** the faster ones where there is a choice. `mysql`, `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections. `mysql` writes a CSV file with tabs.
+- **Settings of the others:** the faster ones where there is a choice. `mysql`, `psql` and `sqlite3` load into a table whose types are set, DuckDB may ignore the order of rows, and Polars reads databases over four connections. `mysql` writes a CSV file with tabs. `bcp` reads and writes tab-separated rows, so a second program reads or writes the files. A CSV file goes into SQL Server with `BULK INSERT`.
 - **Parquet:** files are written with zstd by every tool.
-- **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has. The tables say which it was.
+- **Time:** from the start of the command to its end. It is the median of three runs, or one run if a load takes longer than 30 seconds. Loads that take longer than 2.5 minutes are stopped, and so are loads that need more memory than the machine has, or than SQL Server may use. The tables say which it was.
 - **CPU:** the processor time of the tool and of the database servers together.
-- **Memory:** the most that the tool used at one time, without the database servers.
+- **Memory:** the most that the tool used at one time, without the database servers. With `BULK INSERT`, the server does the work, so only the program that asks for it is counted.
 - **Check:** after each load, the number of rows, two sums and the earliest date were compared with the source.
 
-`mysql`, `mysqldump`, `psql` and `sqlite3` use one processor core. Elver, DuckDB, mysqlsh and Polars use all of them. Elver also saves where the load ended, checks that every row arrived, and shows a table only when it is complete.
+`mysql`, `mysqldump`, `bcp`, `psql` and `sqlite3` use one processor core. Elver, DuckDB, mysqlsh and Polars use all of them. Elver also saves where the load ended, checks that every row arrived, and shows a table only when it is complete.
 
 Your data and your machine will give other numbers.
 

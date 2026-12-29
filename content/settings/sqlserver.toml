@@ -7,7 +7,7 @@ accepts = [
   '''`?` and more settings at the end: `instance`, `sslmode`, `sslrootcert`, `sslcert`, `sslkey` and `connect_timeout`''',
   '''Special characters in a password are written as `%` and a code, such as `%40` for `@`''',
 ]
-example = "url: sqlserver://loader@db.example.com/shop?sslmode=verify-full"
+example = "url: sqlserver://loader@db.local/shop?sslmode=verify-full"
 
 [[both]]
 name = "host"
