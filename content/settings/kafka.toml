@@ -1,0 +1,233 @@
+[[both]]
+name = "brokers"
+meaning = "The servers of Kafka."
+accepts = [
+  '''One: `kafka1:9092`''',
+  '''Several, with commas between them: `kafka1:9092,kafka2:9092`''',
+]
+example = 'brokers: kafka1:9092,kafka2:9092'
+
+[[both]]
+name = "user"
+default = "no login"
+meaning = "The name to log in with, by SASL."
+accepts = [
+  '''Any text. It needs `password`''',
+]
+example = '''user: elver
+password: ${KAFKA_PASSWORD}'''
+
+[[both]]
+name = "password"
+default = "no login"
+meaning = "The password of the user."
+accepts = [
+  '''Any text. Take it from an environment variable''',
+]
+example = '''user: elver
+password: ${KAFKA_PASSWORD}'''
+
+[[both]]
+name = "sasl"
+default = "`plain`"
+meaning = "How to log in."
+accepts = [
+  '''`plain`''',
+  '''`scram-sha-256`''',
+  '''`scram-sha-512`''',
+]
+example = 'sasl: scram-sha-512'
+
+[[both]]
+name = "tls"
+default = "on with a user, off without"
+meaning = "Whether the connection is encrypted."
+accepts = [
+  '''`true` or `false`''',
+]
+example = 'tls: true'
+
+[[both]]
+name = "ca_cert"
+default = "the authorities of the system"
+meaning = "The authority to trust."
+accepts = [
+  '''A PEM file. It needs `tls`''',
+]
+example = '''tls: true
+ca_cert: ca.pem'''
+
+[[both]]
+name = "client_cert"
+default = "none"
+meaning = "A certificate to log in with."
+accepts = [
+  '''A PEM file. It needs `client_key` and `tls`''',
+]
+example = '''tls: true
+client_cert: client.pem
+client_key: client.key'''
+
+[[both]]
+name = "client_key"
+default = "none"
+meaning = "The key of the client certificate."
+accepts = [
+  '''A PEM file. It needs `client_cert`''',
+]
+example = '''tls: true
+client_cert: client.pem
+client_key: client.key'''
+
+[[both]]
+name = "prefix"
+default = "no prefix"
+meaning = "Only topics that begin like this. Streams are called by the rest of the name."
+accepts = [
+  '''Any beginning of a name: with `prefix: prod.` the stream `orders` is the topic `prod.orders`''',
+]
+example = 'prefix: prod.'
+
+[[read]]
+name = "value"
+default = "`raw`"
+meaning = "What the values of the messages are written in."
+accepts = [
+  '''`raw`: each message as it is, with its key, value, headers, partition, offset and time''',
+  '''`json`: a column for each field of the object''',
+  '''`avro`: the columns of the newest schema of the topic in the registry. Needs `registry`''',
+  '''`json_schema`: the same, for JSON with a schema. Needs `registry`''',
+  '''`protobuf` is refused. Read it with `raw`''',
+]
+example = 'value: json'
+
+[[read]]
+name = "changes"
+default = "`false`"
+meaning = "The topic is a table: the key of a message is the key of a row, and its value is the row as it is now."
+accepts = [
+  '''`true`: a message without a value deletes the row. Needs `value` other than `raw`''',
+  '''`false`: every message is a row''',
+]
+example = '''value: json
+changes: true'''
+
+[[read]]
+name = "types"
+default = "taken from the values or the schema"
+meaning = "Types of columns."
+accepts = [
+  '''For `value: json`: `{ total: "decimal(12,2)" }`, or one such set for each stream''',
+  '''For `value: raw`: `key` and `value` as `text`, `json` or `binary`''',
+  '''With a registry, types cannot be set: its schemas say them''',
+]
+example = '''value: json
+types: { total: "decimal(12,2)" }'''
+
+[[read]]
+name = "key"
+default = "the fields of the key of the messages"
+meaning = "Names of the key columns, for `changes`."
+accepts = [
+  '''One column: `key: id`. It names a key that is a single value''',
+  '''Several columns: `key: [order_id, line]`''',
+]
+example = '''value: json
+changes: true
+key: id'''
+
+[[read]]
+name = "sample_rows"
+default = "`10000`"
+meaning = "How many rows the columns of JSON are worked out from."
+accepts = [
+  '''A number, taken from the first and last rows of each partition''',
+  '''`0`: all rows''',
+]
+example = '''value: json
+sample_rows: 0'''
+
+[[read]]
+name = "registry"
+default = "none"
+meaning = "The address of the schema registry."
+accepts = [
+  '''`https://host`, with `value: avro` or `value: json_schema`''',
+]
+example = '''value: avro
+registry: https://registry.example.com'''
+
+[[read]]
+name = "registry_user"
+default = "no login"
+meaning = "The name to log in to the registry with."
+accepts = [
+  '''A name or an API key''',
+]
+example = '''value: avro
+registry: https://registry.example.com
+registry_user: elver
+registry_password: ${REGISTRY_PASSWORD}'''
+
+[[read]]
+name = "registry_password"
+default = "no login"
+meaning = "The password for the registry."
+accepts = [
+  '''A password or a secret''',
+]
+example = '''value: avro
+registry: https://registry.example.com
+registry_user: elver
+registry_password: ${REGISTRY_PASSWORD}'''
+
+[[read]]
+name = "allow_http"
+default = "`false`"
+meaning = "Whether a registry without encryption is allowed."
+accepts = [
+  '''`true` or `false`''',
+]
+example = '''value: avro
+registry: http://registry:8081
+allow_http: true'''
+
+[[write]]
+name = "partitions"
+default = "what the server is set to"
+meaning = "The partitions of a topic that Elver creates. One that exists is left as it is."
+accepts = [
+  '''From `1` to `100000`''',
+]
+example = 'partitions: 6'
+
+[[write]]
+name = "replication"
+default = "what the server is set to"
+meaning = "The copies of a topic that Elver creates."
+accepts = [
+  '''From `1` to `1000`, on as many servers''',
+]
+example = 'replication: 3'
+
+[[write]]
+name = "compression"
+default = "`lz4`"
+meaning = "How the messages are compressed."
+accepts = [
+  '''`lz4`''',
+  '''`zstd`''',
+  '''`snappy`''',
+  '''`gzip`''',
+  '''`none`''',
+]
+example = 'compression: zstd'
+
+[[write]]
+name = "transaction_timeout"
+default = "`900`"
+meaning = "Seconds until Kafka gives up a transaction, and so the longest time for a commit."
+accepts = [
+  '''From `10` to `86400`. The server allows `900`, unless its `transaction.max.timeout.ms` is higher''',
+]
+example = 'transaction_timeout: 600'

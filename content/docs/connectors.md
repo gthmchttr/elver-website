@@ -19,7 +19,7 @@ Four connectors load from web APIs. They are sources only, and go into every des
 - [Open-Meteo](open-meteo.html): weather history and forecasts.
 - [Any web API](rest.html): any other API that answers in JSON.
 
-`read: resume` loads only new days in Frankfurter and Open-Meteo, and new rows or days in `rest` where the description says which they are. Nager.Date is always read in full. `write: merge` needs a database as destination; into files, use `append`. `read: cursor` is not possible with a web API.
+`read: resume` loads only new days in Frankfurter and Open-Meteo, and new rows or days in `rest` where the description says which they are. Nager.Date is always read in full. `write: merge` needs a database or Kafka as destination; into files, use `append`. Into Kafka, name `append` or `merge`, because a topic cannot be replaced. `read: cursor` is not possible with a web API.
 
 ## How new and changed rows are found
 
@@ -34,12 +34,14 @@ Four connectors load from web APIs. They are sources only, and go into every des
 | ClickHouse, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | Delta Lake, `read: resume` | Its log, by version | Yes | With a Change Data Feed and `key` | With a Change Data Feed and `key` |
 | Delta Lake, `read: { cursor: … }` | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| Kafka, `read: resume` | Its offsets | Yes | With `changes: true` | With `changes: true` |
 | Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
 
 - **Reading the log** is CDC (change data capture). It does not search the tables after the first copy, and sees every change.
 - **CDC needs a few settings** on the server, in [Postgres](postgres.html#cdc) and in [MySQL and MariaDB](mysql.html#cdc).
 - **Delta Lake** keeps a log for each table. [What `resume` reads from it](delta.html#resume-from-the-last-version).
+- **Kafka** has offsets and no cursor. A run ends at the last message that was there when it began. [Topics that are tables](kafka.html#topics-that-are-tables).
 - **SQLite and DuckDB** keep no log of changes that a program could read.
 - **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
 
@@ -52,6 +54,8 @@ Four connectors load from web APIs. They are sources only, and go into every des
 | Large tables in SQLite or DuckDB | `cursor` and `merge` |
 | Events that never change | `cursor` and `append` |
 | New files in a folder | `resume` and `append` |
+| Topics of Kafka that hold events | `resume` and `append` |
+| Compacted topics of Kafka | `changes: true`, `resume` and `merge` |
 
 ## read: full
 
@@ -89,6 +93,7 @@ Continues from where the source itself says the last run ended.
 - **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
 - **Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt:** the list of files already loaded.
 - **Delta Lake:** the version of each table. Updates and deletes need a Change Data Feed and `key`.
+- **Kafka:** the offsets of each partition. Updates and deletes need `changes: true`.
 - **ClickHouse, SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part
@@ -97,7 +102,7 @@ settings: { read: resume, write: merge }
 
 ## write: replace
 
-Swaps the old contents for the new. The new rows appear all at once, at the end, however large the load is.
+Swaps the old contents for the new. The new rows appear all at once, at the end, however large the load is. A topic of Kafka cannot be replaced.
 
 ```yaml part
 settings: { write: replace }
@@ -105,7 +110,7 @@ settings: { write: replace }
 
 ## write: append
 
-Adds rows and leaves existing ones alone. It suits events, logs and anything that is written once. With files, it adds a new file to a folder.
+Adds rows and leaves existing ones alone. It suits events, logs and anything that is written once. With files, it adds a new file to a folder. With Kafka, it adds messages.
 
 ```yaml part
 settings: { read: { cursor: id }, write: append }
@@ -133,3 +138,6 @@ streams:
 | `cursor` | Adds the new rows | Not possible | Updates and adds the new rows |
 | `resume` in Postgres, MySQL, MariaDB | The history of every change | Not possible | An exact copy, deletes included |
 | `resume` with files | Adds the rows of new files | Not possible | Updates and adds the rows of new files |
+| `resume` in Kafka | Every message since the last run | Not possible | With `changes: true`, a table like the topic |
+
+Into Kafka, `replace` is never possible, and `merge` needs a compacted topic.

@@ -22,10 +22,11 @@ def of(name, source=None, to=None):
         line("`full`: reads everything on every run. Always complete, and simplest for small tables.")
         line("`{ cursor: column }`: reads only the rows whose value in that column is above the highest one "
              "loaded so far. The column must grow with every new or changed row, such as `updated_at` or a "
-             "rising `id`. It does not see deleted rows.")
+             "rising `id`. It does not see deleted rows.", source != "kafka")
         if every:
             line("`resume` from Postgres, MySQL, MariaDB and SQL Server: reads every change since the last run, updates and deletes included.")
             line("`resume` from Delta Lake: reads the rows added since the last run. With a Change Data Feed and `key`, updates and deletes too.")
+            line("`resume` from Kafka: reads the messages that came since the last run. With `changes: true`, updates and deletes too.")
             line(f"`resume` from {EVERY_FILE}: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
@@ -36,17 +37,23 @@ def of(name, source=None, to=None):
         elif source == "sqlserver":
             line("`resume`: reads every change since the last run through Change Tracking, updates and deletes "
                  "included. [Prepare SQL Server](sqlserver.html#cdc) first.")
+        elif source == "kafka":
+            line("`resume`: reads the messages that came since the last run. With `changes: true`, the messages of "
+                 "a key are changes of one row. [What it needs](kafka.html#read-full-or-resume).")
         elif source == "delta":
             line("`resume`: reads the rows added since the last run. With a Change Data Feed and `key` under `delta`, "
                  "also updates and deletes. [What it needs](delta.html#resume-from-the-last-version).")
         elif from_files:
             line("`resume`: reads only files that were not loaded before.")
     elif name == "write":
-        line("`replace`: swaps the old contents for the new, all at once at the end. Needs `read: full`.")
+        line("`replace`: swaps the old contents for the new, all at once at the end. Needs `read: full`."
+             + (" Not into Kafka." if every else ""), to != "kafka")
         line("`append`: adds rows and leaves the existing ones alone.", not to_files)
         if to_files:
             line("`append`: adds a new file and leaves the existing ones alone. `path` must be a folder.")
         if merges:
+            line("`merge`: writes the last row of each key into a compacted topic. A deleted row is a message without a value.", not every and to == "kafka")
+        if merges and (every or to != "kafka"):
             line("`merge`: updates the rows whose key exists, and adds the others."
                  + (" After `resume` from Postgres, MySQL, MariaDB, SQL Server or a Delta Lake Change Data Feed, it also removes rows that were deleted. Not for files." if every
                     else " With `read: resume`, it also removes rows that were deleted." if source in scenarios.FOLLOWED else ""))
@@ -69,14 +76,15 @@ def of(name, source=None, to=None):
         line("A name: `as: people`")
         line("A schema and a name, with a dot between them: `as: crm.people`"
              + (". In MySQL, a schema is a database" if every else ""), to in ("postgres", "duckdb"))
+        line("A dot is part of the name of a topic: `as: crm.people`", not every and to == "kafka")
         if to in ("mysql", "clickhouse"):
             line("A database and a name, with a dot between them: `as: crm.people`")
-        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", "delta", *FILES))
+        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", "delta", "kafka", *FILES))
     elif name == "from":
         line("Any setting of the source that is not about the connection, such as an address or a database file.")
-        line("`null` gives a setting its default back: `from: { where: null }`", source not in (*FILES, "delta"))
+        line("`null` gives a setting its default back: `from: { where: null }`", source not in (*FILES, "delta", "kafka"))
         line("`null` gives a setting its default back: `from: { key: null }`", source == "delta")
-        line("`null` gives a setting its default back: `from: { types: null }`", source in scenarios.GUESSED)
+        line("`null` gives a setting its default back: `from: { types: null }`", source in (*scenarios.GUESSED, "kafka"))
         line("A `path` of its own: all files found there are this table.", from_files)
     elif name == "to":
         line("Any setting of the destination that is not about the connection, such as an address or a database file.")
@@ -86,7 +94,8 @@ def of(name, source=None, to=None):
         line("Several addresses. The longest one that fits a `path` counts, and it is used alone.")
     elif name == "together":
         line("`false`: each table is read and committed on its own, so one can succeed while another fails.")
-        line("`true`: all tables are read as of the same moment and appear at the same moment. If one fails, none is changed.")
+        line("`true`: all tables are read as of the same moment and appear at the same moment. If one fails, none is changed.", source != "kafka")
+        line("`true`: all tables appear at the same moment. Topics are looked at one after another, not as of one moment.", not every and source == "kafka")
     elif name == "profile":
         line("`auto`: a full read is one commit. Reading with a cursor makes several for tables above 10 GB."
              + (" `resume` always makes several." if every or source in (*scenarios.FOLLOWED, *FILES) else ""))

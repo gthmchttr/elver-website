@@ -49,6 +49,16 @@
    "clickhouse-client",
    "26.12",
    "`SELECT` into `/dev/null`, and `INSERT` from a CSV file into a table that exists"
+  ],
+  [
+   "kcat",
+   "1.7.1",
+   "Writes a file of JSON lines to a topic"
+  ],
+  [
+   "Kafka's console producer and consumer",
+   "4.4.0",
+   "Write a file of lines to a topic, and read a topic into `/dev/null`"
   ]
  ],
  "connectors": {
@@ -548,6 +558,33 @@
      "wall": 3.12,
      "cpu": 10.706,
      "peak": 434.9,
+     "runs": 3
+    }
+   }
+  },
+  "kafka": {
+   "rows": 6001215,
+   "read": {
+    "Elver": {
+     "wall": 4.1,
+     "runs": 3
+    },
+    "Kafka's console consumer": {
+     "wall": 10.7,
+     "runs": 3
+    }
+   },
+   "write": {
+    "Elver": {
+     "wall": 10.6,
+     "runs": 3
+    },
+    "kcat": {
+     "wall": 7.2,
+     "runs": 3
+    },
+    "Kafka's console producer": {
+     "wall": 12.8,
      "runs": 3
     }
    }

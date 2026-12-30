@@ -25,6 +25,8 @@ def complete(connector, side, setting):
         s.setdefault("base", "path: lake" if side == "read" else "path: warehouse")
     elif connector in scenarios.FILES:
         s.setdefault("base", f"path: {s.get('file')}" if side == "read" else "path: out")
+    elif connector == "kafka":
+        s.setdefault("base", "brokers: kafka1:9092")
     elif connector == "sqlite":
         s.setdefault("base", "path: app.db" if side == "read" else "path: copy.db")
     elif connector == "duckdb":

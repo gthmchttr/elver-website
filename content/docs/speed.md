@@ -1,5 +1,5 @@
 title: Speed
-description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, Delta Lake, DuckDB, Excel, JSON, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
+description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, Delta Lake, DuckDB, Excel, JSON, Kafka, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
 kind: docs
 lead: How fast each connector reads and writes 6 million rows, next to other tools that do the same work. Excel files have 1 million rows. The tables show where another tool is faster.
 about: every connector, and how it was measured
@@ -21,6 +21,7 @@ about: every connector, and how it was measured
 - **Memory** is the most used at one time, without the database server. For writing, the rows to be written are not counted.
 - **Data:** the table `lineitem` of the TPC-H benchmark, 16 columns. Fixed-width files have no blanks at the ends of its comments, because Elver does not write such a value into them.
 - **Machine:** 4 processor cores and 16 GB of memory, with databases and tools on the same one. Postgres 18, MySQL 8.4, SQL Server 2025 (CU11, Developer edition) and ClickHouse 26.12 run in containers, with the settings that these come with, except that Postgres writes its log for CDC (change data capture), MySQL allows `LOAD DATA LOCAL`, and the source database of SQL Server allows snapshot isolation.
+- **Kafka** 4.4.0 runs on the same machine, with a topic of 4 partitions and rows as JSON, 2.19 GB in all. Elver writes in transactions. CPU and memory were not measured.
 - **Settings:** Elver has its defaults. The others have the faster settings where there is a choice: DuckDB may ignore the order of rows, and Polars reads databases over four connections. Parquet files are written with zstd, Arrow files with LZ4 and Avro files with Snappy by every tool.
 - **Check:** the number of rows and the sum of one column. A database program that writes to `/dev/null` is not checked, except `bcp`, which says how many rows it copied.
 

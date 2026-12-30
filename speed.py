@@ -9,7 +9,7 @@ WORDS = {"read": "Reading", "write": "Writing"}
 PARTS = {"lines": ["fixed", "logfmt"]}
 CALLED = {
     "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "delta": "Delta Lake", "duckdb": "DuckDB", "excel": "Excel files",
-    "json": "JSON files", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
+    "json": "JSON files", "kafka": "Kafka", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
     "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
 
@@ -37,7 +37,7 @@ def group(connector, side, caption):
             continue
         out += (f'<td class="time" style="--part:{100 * m["wall"] / slowest:.0f}%">{seconds(m["wall"])}</td>'
                 f'<td>{per_second(rows / m["wall"])}</td><td>{seconds(m["cpu"]) if "cpu" in m else "not measured"}</td>'
-                f'<td>{max(round(m["peak"]), 1):,} MB</td></tr>')
+                f'<td>{str(format(max(round(m["peak"]), 1), ",")) + " MB" if "peak" in m else "not measured"}</td></tr>')
     return out + "</tbody>"
 
 

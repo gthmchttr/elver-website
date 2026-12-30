@@ -6,6 +6,8 @@
         ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
 ELVER_RECORD_DELTA_PYTHON is a Python with deltalake and pyarrow, for record_delta.py.
+ELVER_RECORD_KAFKA is the address of a Kafka broker, and ELVER_RECORD_KAFKA_PYTHON a Python with
+confluent-kafka, for record_kafka.py.
 
 Needs Python's packages duckdb, botocore and pyarrow, and the programs psql and mysql: ELVER_RECORD_PSQL and
 ELVER_RECORD_MYSQL_CLI are the commands that run them as an administrator, for example through
@@ -18,6 +20,7 @@ Pairs are chosen by their source. `with:arrow,avro` keeps those with one of thes
 import csv
 import datetime
 import fcntl
+import itertools
 import json
 import os
 import pathlib
@@ -56,6 +59,10 @@ MSSQL = os.environ["ELVER_RECORD_MSSQL"]
 CLICKHOUSE = os.environ["ELVER_RECORD_CLICKHOUSE"]
 CLICKHOUSE_CLI = shlex.split(os.environ.get("ELVER_RECORD_CLICKHOUSE_CLI", "clickhouse-client"))
 DELTA_PYTHON = os.environ.get("ELVER_RECORD_DELTA_PYTHON", sys.executable)
+KAFKA = os.environ.get("ELVER_RECORD_KAFKA", "127.0.0.1:9092")
+KAFKA_PYTHON = os.environ.get("ELVER_RECORD_KAFKA_PYTHON", sys.executable)
+# Each place has topics of its own, by a prefix that the pages do not show.
+PREFIXES = itertools.count()
 MSSQL_CLI = shlex.split(os.environ["ELVER_RECORD_MSSQL_CLI"])
 ADDRESS = {"postgres": SERVER, "mysql": MYSQL, "sqlserver": MSSQL, "clickhouse": CLICKHOUSE}
 START = datetime.datetime(2026, 1, 1)
@@ -118,6 +125,26 @@ def delta(what, folder, **more):
     if done.returncode:
         raise RuntimeError(done.stderr)
     return done.stdout
+
+
+def kafka(what, prefix, **more):
+    """Topics made, changed or read by another program."""
+    done = subprocess.run([KAFKA_PYTHON, "-B", str(HERE / "record_kafka.py"), what, KAFKA, prefix],
+                          input=json.dumps(more), text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stderr)
+    return done.stdout
+
+
+def message(names, row, key=True):
+    """A row as a message: an object as the value, and its id as the key."""
+    record = dict(zip(names, row))
+    total = record.pop("total", None)
+    text = json.dumps(record)
+    if total is not None:
+        bare = re.fullmatch(r"[\d.]+", total)
+        text = text[:-1] + f', "total": {total if bare else json.dumps(total)}}}'
+    return [json.dumps({"id": record["id"]}) if key else None, text]
 
 
 def delta_count(folder):
@@ -232,6 +259,7 @@ class Place:
         self.dir = pathlib.Path(folder or tempfile.mkdtemp(dir=base))
         self.dir.mkdir(exist_ok=True)
         self.dbs = []
+        self.prefix = f"p{next(PREFIXES)}."
         self.env = {**os.environ, "TERM": "xterm-256color"}
         self.env.pop("NO_COLOR", None)
         # Nothing here may reach a cloud, or use a login of this machine.
@@ -314,6 +342,12 @@ class Place:
                 rows[3999] = (None, *rows[3999][1:])
             delta("make", d / "lake", feed=self.name in ("follow", "history"),
                   tables={"orders": rows, "customers": customers()})
+        elif kind == "kafka":
+            rows = [message(ORDER, row) for row in orders(1, ORDERS)]
+            if self.name in ("skip", "save"):
+                rows[3999] = message(ORDER, (*orders(4000, 4000)[0][:2], "n/a", at(4000)))
+            kafka("make", self.prefix, compacted=self.name in ("follow", "history", "keep"),
+                  topics={"orders": rows, "customers": [message(CUSTOMER, row) for row in customers()]})
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             db.executescript(TABLES.format(text="text", time="timestamptz"))
@@ -333,10 +367,16 @@ class Place:
         elif self.name == "save" and kind == "sqlserver":
             self.sql("from", "alter table orders add note nvarchar(20);")
             self.sql("from", "update orders set note = nchar(55296) where id = 4000;")
-        elif self.name == "save" and kind not in scenarios.STORED:
+        elif self.name == "save" and kind not in (*scenarios.STORED, "kafka"):
             wrong = {"sqlite": "total = 'n/a'", "mysql": "updated_at = '0000-00-00'"}.get(kind, "updated_at = 'infinity'")
             self.sql("from", f"update orders set {wrong} where id = 4000")
         self.upload()
+
+    def on_disk(self, text):
+        """The pipeline as it is run: with the broker of the recording, and topics of its own."""
+        text = text.replace('brokers: "localhost:9092", prefix: "copy."',
+                            f'brokers: "{KAFKA}", prefix: "{self.prefix}copy."')
+        return text.replace('brokers: "localhost:9092"', f'brokers: "{KAFKA}", prefix: "{self.prefix}"')
 
     def upload(self):
         """Files of the source to the bucket, if they belong there."""
@@ -365,6 +405,13 @@ class Place:
         elif kind in scenarios.FILES:
             write_file(d / f"data/orders/2026-02.{ext}", ORDER, [ADDED, CHANGED])
             self.upload()
+        elif kind == "kafka":
+            messages = [message(ORDER, ADDED)]
+            if self.name != "added":
+                messages.append(message(ORDER, CHANGED))
+            if self.name in ("follow", "history", "keep"):
+                messages += [[json.dumps({"id": i}), None] for i in range(101, 111)]
+            kafka("add", self.prefix, topics={"orders": messages})
         elif kind == "delta":
             if self.name == "added":
                 delta("add", d / "lake", added=ADDED)
@@ -391,7 +438,10 @@ class Place:
                 db.execute(sql)
             db.close()
 
-    def count(self, table):
+    def count(self, table, keys=False):
+        if self.to == "kafka":
+            copy = "copy." if self.source == "kafka" else ""
+            return int(kafka("count", self.prefix + copy, topic=table, keys=keys))
         if self.to == "delta":
             if self.s3:
                 self.download()
@@ -483,6 +533,8 @@ class Place:
             psql("select pg_drop_replication_slot(slot_name) from pg_replication_slots "
                  f"where database = '{name}' and not active")
             psql(f"drop database {name} with (force)")
+        if "kafka" in (self.source, self.to):
+            kafka("drop", self.prefix)
         shutil.rmtree(self.dir)
 
     def show(self, command, env=None, codes=(0,)):
@@ -502,6 +554,7 @@ class Place:
         text = out.decode().replace("\r\n", "\n")
         text = re.sub(r"[^\n]*\r\x1b\[2K", "", text)
         text = re.sub(r"\x1b\[[0-9;]*[mK]", "", text).strip("\n")
+        text = text.replace("<prefix>", "").replace(self.prefix, "").replace(KAFKA, "localhost:9092")
         if run.wait() not in codes:
             raise RuntimeError(f"{command} ended with {run.returncode}:\n{text}")
         return f"$ {command}\n{text}"
@@ -527,7 +580,7 @@ def record(base, name, source, to):
     file, text = scenarios.pipeline(name, source, to)
     place = Place(base, name, source, to)
     try:
-        (place.dir / file).write_text(text + "\n")
+        (place.dir / file).write_text(place.on_disk(text) + "\n")
         out = {"check": place.show(f"elver check {file}")}
         if source in scenarios.SERVERS:
             variable = scenarios.SERVERS[source][0]
@@ -535,6 +588,10 @@ def record(base, name, source, to):
             out["bad"] = place.show(f"elver check {file}", wrong, (1, 2))
         elif name == "cloud" and source in scenarios.STORED:
             out["bad"] = place.show(f"elver check {file}", {"AWS_SECRET_ACCESS_KEY": "wrong"}, (1, 2))
+        elif source == "kafka":
+            (place.dir / file).write_text(place.on_disk(text).replace(KAFKA, "127.0.0.1:1") + "\n")
+            out["bad"] = place.show(f"elver check {file}", codes=(1, 2)).replace("127.0.0.1:1", "localhost:9092")
+            (place.dir / file).write_text(place.on_disk(text) + "\n")
         else:
             path = re.search(r'path: "?([\w.]+)', text)[1]
             os.rename(place.dir / path, place.dir / "away")
@@ -550,10 +607,18 @@ def record(base, name, source, to):
             second = ORDERS + 2
         if source in scenarios.FILES and name == "save":
             second = ORDERS + 1
-        found = [place.count(table)]
+        if source == "kafka" and name in ("all", "folders", "split", "cloud", "whole"):
+            second = ORDERS + 2
+        if source == "kafka" and name == "save":
+            second = ORDERS + 1
+        # Into a topic, `append` adds what a full read has again, and `merge` leaves a table.
+        keys = to == "kafka" and "write: merge" in text
+        if to == "kafka" and "read: full" in text and "write: append" in text:
+            second = first + second
+        found = [place.count(table, keys)]
         if name in ("folders", "split"):
             out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
-        if name == "save":
+        if name == "save" and to != "kafka":  # `elver errors` cannot read them from Kafka.
             out["errors"] = place.show(f"elver errors {file} orders")
             if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED | {"delta"}:
                 raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
@@ -562,7 +627,7 @@ def record(base, name, source, to):
             return out
         place.change()
         out["again"] = place.show(f"elver run {file}")
-        found.append(place.count(table))
+        found.append(place.count(table, keys))
         out["status"] = place.show(f"elver status {file}")
         if found != [first, second] and not (name == "new" and source in scenarios.UNKEYED):
             raise RuntimeError(f"{table} has {found} rows, not {[first, second]}")
@@ -703,7 +768,7 @@ def main():
     templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse, delta))
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse, delta, kafka))
                     for s, t in pairs}
             found = {key: run.result() for key, run in runs.items()}
             if some:

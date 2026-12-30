@@ -1,7 +1,13 @@
+@when to=kafka
+> **Consumers need `isolation.level=read_committed`.** Kafka's own default is `read_uncommitted`: such a consumer also gets rows of loads that failed, and gets them again when the load is repeated.
+
 ## Example
 
-@when from=databases
+@when from=clickhouse,delta,duckdb,mysql,postgres,sqlite,sqlserver
 This loads two tables from {{from}} into {{to}}. Save it as `{{file}}`.
+
+@when from=kafka
+This loads the topics `orders` and `customers` into {{to}}. Their values are JSON. A run reads what is there when it begins, and ends: run it as often as you need new rows. Save it as `{{file}}`.
 
 @when from=delta
 Each folder in `lake` is one table.
@@ -10,6 +16,9 @@ Each folder in `lake` is one table.
 This loads two tables from {{from}} into {{to}}. Each subfolder of `data` is one table. Save it as `{{file}}`.
 
 @pair yaml
+
+@when to=kafka
+A topic cannot be replaced, so the pipeline names `write`. With `full` and `append`, every run sends all rows again.
 
 @environment
 
@@ -129,6 +138,19 @@ They go under `to`, next to the name of the connector.
 @when from=duckdb to=duckdb
 - **One file cannot be both** source and destination.
 
+@when from=kafka
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **Versions:** Kafka 3.9 and newer, tested with 3.9 and 4.4. Redpanda is tested by hand.
+- **No cursor and no `where`.** Use `read: resume`.
+- **Without `value`,** each message is loaded as it is, as bytes.
+- **`protobuf`** and schemas that refer to other schemas are refused.
+- **A topic forgets.** If rows expire before they are loaded, `resume` asks for a full load.
+- **A run ends** at the last message that was there when it began.
+
+@when from=kafka to=kafka
+- **A topic cannot be loaded into itself.** Here the copy gets the prefix `copy.`.
+- **With `value: json`,** the key of a message is not loaded, unless `changes` is `true`.
+
 @when from=csv
 - **Files must be UTF-8.**
 - **A compressed file is read by one lane.** Several smaller ones are faster than a large one.
@@ -188,6 +210,15 @@ They go under `to`, next to the name of the connector.
 - **No keys:** name them with `key` if you want to merge.
 
 ### Writing to {{to}}
+
+@when to=kafka
+- **Consumers need `isolation.level=read_committed`.**
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **No `replace`:** a topic cannot be emptied and filled in one step. Use `append`, or `merge` into a compacted topic.
+- **Streams are committed one by one,** so `together: true` is refused.
+- **Each value is a JSON object.** Avro is not written.
+- **A topic that exists is left as it is.** For `merge` it needs `cleanup.policy=compact`.
+- **`elver errors`** cannot read saved bad rows from Kafka. Read the topic `orders_errors` with a consumer.
 
 @when to=mysql
 - **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.

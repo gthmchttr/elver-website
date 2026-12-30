@@ -221,6 +221,7 @@ SETS = {
     "databases": sorted(set(scenarios.NAMES) - scenarios.FILES),
     "stored": sorted(scenarios.STORED),
     "sql": sorted(set(scenarios.NAMES) - scenarios.STORED),
+    "tables": sorted(set(scenarios.NAMES) - {"kafka"}),  # All but topics.
 }
 
 
@@ -267,7 +268,8 @@ def recorded(source, to):
 def types_table(source, to):
     """What each type of the source becomes, as recorded."""
     rows = json.loads((HERE / "content/recorded/types.json").read_text())[f"{source}-{to}"]
-    from_file, to_file = source in scenarios.TEXT, to in scenarios.TEXT
+    text = scenarios.TEXT | {"kafka"}  # What is written does not say its types.
+    from_file, to_file = source in text, to in text
     names = SHORT
     head = ["Value in " + names[source], "Type set"] if from_file else ["Type in " + names[source], "Value"]
     if source == "excel":
@@ -333,12 +335,15 @@ def options(which, source, to):
 
     page = "pipeline-file.html#"
     if which == "stream":
-        add("read", "What to read on each run.", "`full`", "read: { cursor: updated_at }", page + "read")
-        add("write", "How to write it.", "`replace` after a full read" + (", or else `merge`" if merges else ""),
+        add("read", "What to read on each run.", "`full`",
+            "read: resume" if source == "kafka" else "read: { cursor: updated_at }", page + "read")
+        add("write", "How to write it.", "`merge` if there is a key, as a topic cannot be replaced" if to == "kafka"
+            else "`replace` after a full read" + (", or else `merge`" if merges else ""),
             "write: merge" if merges else "write: append", page + "write")
         if merges:
             add("key", "The columns that identify a row, for `merge`.",
-                "the primary key of the source" if source not in scenarios.STORED else f"`key` under `{source}`",
+                "the key of the messages with `changes: true`, else none" if source == "kafka"
+                else "the primary key of the source" if source not in scenarios.STORED else f"`key` under `{source}`",
                 "key: [order_id, line]", page + "key")
         add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
         add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`, or `1000` with `errors`",
@@ -351,7 +356,7 @@ def options(which, source, to):
             add("to", f"Settings of {SHORT[to]} for this table alone. Only under a table.",
                 "those at the top of the file", scenarios.OWN_TO[to], page + "from-and-to")
     elif which == "load":
-        if merges and to != "delta":
+        if merges and to not in ("delta", "kafka"):
             add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
         if both:
             add("profile", "How often to commit.", "`auto`", "profile: large", page + "profile")
@@ -397,7 +402,8 @@ def guide(source, to):
         if "files" in run:
             parts += f"<p>What is in the folder of <code>orders</code></p>{terminal(run['files'])}"
         if "again" in run:
-            parts += f"<p>{NEXT[n]}</p>{terminal(run['again'])}"
+            next_ = "The next run adds the bad row to the topic again" if n == "save" and to == "kafka" else NEXT[n]
+            parts += f"<p>{next_}</p>{terminal(run['again'])}"
         if "errors" in run:
             parts += f"<p>The rows that were saved, as they were</p>{terminal(run['errors'])}"
         both = "See both runs" if "again" in run else "See the run"

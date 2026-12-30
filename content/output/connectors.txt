@@ -10,6 +10,7 @@ $ elver connectors
 │ duckdb     │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 │ excel      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ json       │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
+│ kafka      │ 0.1.0   │ yes  │ no     │ yes    │ yes    │ no      │ yes   │
 │ lines      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ mysql      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ yes   │
 │ parquet    │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │

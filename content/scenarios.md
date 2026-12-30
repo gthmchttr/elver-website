@@ -1,9 +1,22 @@
 # all
 title: Everything each time
+@when from=tables to=tables
 Every run loads both tables in full and replaces the old copy in one step. It is the simplest way, and it is always complete.
 
+@when from=kafka to=tables
+Every run loads all messages that both topics have, and replaces the old copy in one step.
+
+@when to=kafka
+Every run reads both tables in full and adds them to the topics.
+
+@when to=tables
 - **Good for** tables that load in a few minutes.
+
+@when from=tables to=tables
 - **Later runs** bring over every row that was added, changed or deleted.
+
+@when to=kafka
+- **Each run sends every row again,** because a topic is a log. Use it to send a table once.
 
 # changed
 title: New and changed rows
@@ -19,6 +32,9 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 
 - **Deleted rows stay** in {{to}}. Load everything now and then to remove them.
 - **Late rows:** the last five minutes are read again on each run, so a row that arrives a little late is not missed.
+
+@when to=kafka
+- **The topics are compacted.** A row that changed is a new message with the same key, and Kafka keeps the last one for each key in the end.
 
 @when to=postgres
 - **For large tables,** create an index on the key: `CREATE UNIQUE INDEX ON orders (id);`
@@ -41,14 +57,31 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 
 # added
 title: Rows added since the last run
+@when from=delta
 Each run adds the rows that were written to the tables since the version that the last run read.
 
+@when from=kafka
+Each run adds the messages that came since the last one. The destination keeps the offsets.
+
 - **It needs** no column that grows.
+
+@when from=kafka
+- **Run it as often as you need new rows.** A run ends at the last message that was there when it began.
+- **If messages expired** before they were loaded, Elver stops and asks for a full load.
+
+@when from=delta
 - **If rows were updated or deleted,** it stops with `read in full again`. With a Change Data Feed and `key`, [every change](#follow) can be loaded.
 
 # follow
 title: Every change, with deletes
 The first run copies the tables. Each later one loads every insert, update and delete since then, so the copy equals the original.
+
+@when from=kafka
+- **The topics are tables:** `changes: true` says that the key of a message is the key of a row, and that a message without a value deletes it.
+- **A run ends** at the last message that was there when it began. Run it as often as needed.
+
+@when to=kafka
+- **The topics in Kafka are compacted.** A deleted row is a message without a value.
 
 @when from=mysql,postgres
 - **This is CDC:** the changes are read from the log of {{from}}, not found by searching the tables.
@@ -98,6 +131,9 @@ title: The history of every change
 @when from=mysql,postgres,delta
 Each run adds one row for every insert, update and delete since the last one.
 
+@when from=kafka
+Each run adds one row for every message since the last one, deletions included. `changes: true` says that the key of a message is the key of a row.
+
 @when from=sqlserver
 Each run adds one row for every row that was inserted, updated or deleted since the last one.
 
@@ -142,6 +178,9 @@ Each run loads the files that are new since the last one. Rows whose `id` exists
 title: Many files into one table
 Every file that matches the pattern becomes part of one table, `sales`. Every run loads all of them.
 
+@when to=kafka
+- **Each run sends all rows again** to the topic `sales`.
+
 - **The files may differ in their columns.** They are matched by name.
 - **To load only new files,** add `settings: { read: resume, write: append }`.
 
@@ -150,13 +189,24 @@ title: Everything, keeping deleted rows
 Every run reads both tables in full, updates the rows that exist and adds the others.
 
 - **Rows that were deleted** in {{from}} stay in {{to}}.
+
+@when to=tables
 - **Columns you added** to the tables in {{to}} keep their values.
+
+@when from=kafka
+- **With `changes: true`,** a full read gives the rows as they are now. It reads each topic twice, and needs memory for the keys.
+
+@when to=kafka
+- **The topics are compacted,** and each run writes the last row of every key.
 
 # whole
 title: The whole database
 
 @when from=sqlite
 `streams: all` takes every table.
+
+@when from=kafka
+`streams: all` takes every topic, except those of Elver and of Kafka itself. With `prefix`, it takes those that begin with it. The values of all of them have to be what `value` says.
 
 @when from=mysql
 `streams: all` takes every table of the database in the address. Without a database there, it takes those of all databases of the server, except its own.
@@ -176,8 +226,14 @@ title: The whole database
 @when from=postgres
 `streams: all` takes every table of every schema. `streams: ["public.*"]` takes one schema.
 
-@when to=mysql,postgres,sqlite,sqlserver,duckdb
+@when from=tables to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** copies all tables as of the same moment, and commits them at once.
+
+@when to=kafka
+- **Each topic** is committed on its own.
+
+@when from=postgres,duckdb,sqlserver to=kafka
+- **Topics have no schemas.** A table of the default schema arrives under its own name, and `billing.invoices` in the topic `billing_invoices`.
 
 @when to=files
 - **Each table** appears when it is complete.
@@ -295,8 +351,11 @@ Loads the orders for which a condition is true, and all customers. {{from}} appl
 - **For all tables at once,** write `where` at the top, next to the address or file.
 - **`elver plan` shows the condition** and has {{from}} check it, before anything moves.
 
-@when to=databases
+@when to=clickhouse,delta,duckdb,mysql,postgres,sqlite,sqlserver
 - **With `write: merge` or `append`,** a row that no longer matches stays in {{to}}. Only `replace` removes it.
+
+@when to=kafka
+- **A row that no longer matches** stays in the topic.
 
 @when from=mysql,postgres,sqlserver
 - **Not with `read: resume`.** Use a cursor, or read everything.
@@ -375,7 +434,7 @@ Leaves out up to 10 rows of each table that cannot be read, lists them, and load
 title: Everything, with bad rows apart
 Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders_errors`. Up to 1,000 bad rows of each table are allowed, unless `max_rejected` says otherwise.
 
-@when from=guessed
+@when from=guessed,kafka
 - **Bad here:** an order whose `total` is not a number.
 
 @when from=delta,typed
@@ -405,8 +464,11 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=excel
 - **Each bad row is kept** as a JSON object of its cells, with the file, the row and the reason.
 
-@when from=databases
+@when from=clickhouse,delta,duckdb,mysql,postgres,sqlite,sqlserver
 - **Each bad row is kept** as a JSON object, with the table and the reason.
+
+@when from=kafka
+- **Each bad message is kept** as it was, with the topic, partition, offset and reason.
 
 @when to=mysql,postgres,sqlite,sqlserver,duckdb
 - **Both tables change** in the same commit.
@@ -420,4 +482,9 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when to=files
 - **`orders_errors`** is written just before `orders`.
 
+@when to=kafka
+- **`orders_errors`** is a topic of its own, with its own transaction. Read the saved rows from it with a consumer: `elver errors` cannot read them from Kafka. [More about bad rows](bad-rows.html).
+- **Each run that finds the bad row adds it to the topic again,** with the same `id`.
+
+@when to=tables
 - **To get them back,** run `elver errors orders.yaml orders`. [More about bad rows](bad-rows.html).

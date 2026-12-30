@@ -249,7 +249,7 @@ def delta_types(folder):
     raise ValueError(f"{folder} has no columns")
 
 
-def record(place, psql, mysql, mssql, clickhouse, delta):
+def record(place, psql, mysql, mssql, clickhouse, delta, kafka):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in ("arrow", "avro"):
@@ -268,6 +268,12 @@ def record(place, psql, mysql, mssql, clickhouse, delta):
             record_files.avro_write(path, fields, [row])
         shown = types
         settings = f"{{ path: types.{source} }}"
+    elif source == "kafka":
+        value = "{" + ", ".join(f'"c{i}": {v if v in BARE else json.dumps(v)}' for i, (v, _) in enumerate(FILE)) + "}"
+        kafka("make", place.prefix, compacted=False, topics={"types": [[None, value]]})
+        types = {f"c{i}": t for i, (_, t) in enumerate(FILE) if t}
+        settings = f'{{ brokers: "localhost:9092", value: json, types: {json.dumps(types)} }}'
+        shown = [(v if v in BARE else json.dumps(v), t or "") for v, t in FILE]
     elif source == "delta":
         shown = json.loads(delta("types", place.dir / "lake"))
         settings = "{ path: lake/types }"
@@ -326,10 +332,18 @@ def record(place, psql, mysql, mssql, clickhouse, delta):
     target = scenarios.TO[to] if source != to or source not in scenarios.SERVERS else "{ url: ${TARGET_URL} }"
     if to in scenarios.FILES:
         target = f'{{ path: "{{stream}}-out.{scenarios.ending(to)}" }}'
-    (place.dir / "types.yaml").write_text(
-        f"from: {{ {source}: {settings} }}\nto: {{ {to}: {target} }}\nstreams: [types]\n")
+    if source == to == "kafka":
+        target = '{ brokers: "localhost:9092", prefix: "copy." }'
+    more = "settings: { read: full, write: append }\n" if to == "kafka" else ""
+    (place.dir / "types.yaml").write_text(place.on_disk(
+        f"from: {{ {source}: {settings} }}\nto: {{ {to}: {target} }}\nstreams: [types]\n{more}"))
     place.show("elver run types.yaml")
-    if to == "delta":
+    if to == "kafka":
+        copy = "copy." if source == "kafka" else ""
+        [value] = json.loads(kafka("values", place.prefix + copy, topic="types"))
+        row = json.loads(value, parse_float=Number)
+        result = [text(row[f"c{i}"]) for i in range(len(shown))]
+    elif to == "delta":
         result = delta_types(place.dir / "warehouse/types")
     elif to == "csv":
         with open(place.dir / "types-out.csv", newline="") as f:
