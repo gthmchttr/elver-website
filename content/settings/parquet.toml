@@ -1,5 +1,6 @@
 [[read]]
 name = "path"
+default = "`run` has to name a program"
 meaning = "Which files to read."
 accepts = [
   '''A file: `data/orders.parquet`''',
@@ -14,6 +15,36 @@ label = "One file"
 file = "data/2026-01.parquet"
 sample = "SELECT 1 AS id, 2.50 AS total"
 also = { "data/2026-02.parquet" = "SELECT 2 AS id, 4.00 AS total" }
+
+[[read]]
+name = "run"
+default = "`path` is used"
+meaning = "A program to run in place of `path`. What it prints is read once it has succeeded."
+accepts = [
+  '''The program and its arguments, such as `[./orders.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'run: [./orders.sh]'
+base = ""
+
+[[read]]
+name = "env"
+default = "it has only those that Elver has"
+meaning = "Variables for the program of `run`."
+accepts = [
+  '''Names with values, such as `{ TOKEN: "${TOKEN}" }`. The values are secret. Newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'env: { TOKEN: "${TOKEN}" }'
+base = "run: [./orders.sh]"
+
+[[read]]
+name = "timeout"
+default = "no limit"
+meaning = "How long the program of `run` may take."
+accepts = [
+  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'timeout: 10m'
+base = "run: [./orders.sh]"
 
 [[read]]
 name = "stream"
@@ -71,6 +102,7 @@ sample = "SELECT 1 AS id, TIMESTAMP_NS '2026-01-31 10:30:00.123456789' AS at"
 
 [[write]]
 name = "path"
+default = "`run` has to name a program"
 meaning = "Where to write."
 accepts = [
   '''A folder: `out`. Each table gets a folder of its own in it''',
@@ -81,6 +113,36 @@ accepts = [
   '''`"-"`: standard output, newer than version 0.1.0. [Shell pipes](pipes.html)''',
 ]
 example = 'path: "out/{stream}.parquet"'
+
+[[write]]
+name = "run"
+default = "`path` is used"
+meaning = "A program to run in place of `path`. It gets all rows as its standard input, once."
+accepts = [
+  '''The program and its arguments, such as `[./load.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'run: [./load.sh]'
+base = ""
+
+[[write]]
+name = "env"
+default = "it has only those that Elver has"
+meaning = "Variables for the program of `run`."
+accepts = [
+  '''Names with values, such as `{ TOKEN: "${TOKEN}" }`. The values are secret. Newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'env: { TOKEN: "${TOKEN}" }'
+base = "run: [./load.sh]"
+
+[[write]]
+name = "timeout"
+default = "no limit"
+meaning = "How long the program of `run` may take."
+accepts = [
+  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'timeout: 10m'
+base = "run: [./load.sh]"
 
 [[write]]
 name = "partition_by"

@@ -1,6 +1,7 @@
 # Each setting with an example. record.py runs it with and without the setting.
 [[read]]
 name = "path"
+default = "`run` has to name a program"
 meaning = "Which files to read."
 accepts = [
   '''A file: `data/orders.logfmt`''',
@@ -16,6 +17,36 @@ label = "One file"
 file = "data/2026-01.logfmt"
 sample = "id=1 total=2.50\n"
 also = { "data/2026-02.logfmt" = "id=2 total=4.00\n" }
+
+[[read]]
+name = "run"
+default = "`path` is used"
+meaning = "A program to run in place of `path`. What it prints is read once it has succeeded."
+accepts = [
+  '''The program and its arguments, such as `[./orders.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'run: [./orders.sh]'
+base = "format: logfmt"
+
+[[read]]
+name = "env"
+default = "it has only those that Elver has"
+meaning = "Variables for the program of `run`."
+accepts = [
+  '''Names with values, such as `{ TOKEN: "${TOKEN}" }`. The values are secret. Newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'env: { TOKEN: "${TOKEN}" }'
+base = "format: logfmt\nrun: [./orders.sh]"
+
+[[read]]
+name = "timeout"
+default = "no limit"
+meaning = "How long the program of `run` may take."
+accepts = [
+  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'timeout: 10m'
+base = "format: logfmt\nrun: [./orders.sh]"
 
 [[read]]
 name = "format"
@@ -224,6 +255,7 @@ sample = "id=1 total=2.50\nid=2 total=4.00\n"
 
 [[write]]
 name = "path"
+default = "`run` has to name a program"
 meaning = "Where to write."
 accepts = [
   '''A folder: `out`. Each table gets a folder of its own in it''',
@@ -238,6 +270,36 @@ example = 'path: "out/{stream}.logfmt"'
 label = "A folder"
 command = "files"
 base = "path: out\nformat: logfmt"
+
+[[write]]
+name = "run"
+default = "`path` is used"
+meaning = "A program to run in place of `path`. It gets all rows as its standard input, once."
+accepts = [
+  '''The program and its arguments, such as `[./load.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'run: [./load.sh]'
+base = "format: logfmt"
+
+[[write]]
+name = "env"
+default = "it has only those that Elver has"
+meaning = "Variables for the program of `run`."
+accepts = [
+  '''Names with values, such as `{ TOKEN: "${TOKEN}" }`. The values are secret. Newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'env: { TOKEN: "${TOKEN}" }'
+base = "format: logfmt\nrun: [./load.sh]"
+
+[[write]]
+name = "timeout"
+default = "no limit"
+meaning = "How long the program of `run` may take."
+accepts = [
+  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+]
+example = 'timeout: 10m'
+base = "format: logfmt\nrun: [./load.sh]"
 
 [[write]]
 name = "format"

@@ -28,7 +28,7 @@ GROUPS = {
     "Start": ["index", "install", "upgrade"],
     "Connectors": [*sorted(scenarios.NAMES), "cloud"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
-    "Running it": ["schedule", "pipes", "before-you-go-live", "troubleshooting"],
+    "Running it": ["schedule", "pipes", "programs", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
 }
 DOCS = [name for names in GROUPS.values() for name in names]

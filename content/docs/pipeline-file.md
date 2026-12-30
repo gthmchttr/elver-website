@@ -111,6 +111,7 @@ streams:
 
 - **The most specific entry counts:** the name of a table, then `schema.*`, then `all`.
 - **Settings of the connection,** such as an address or a database file, are the same for all tables. `elver connectors postgres` shows which those are.
+- **A file connector can run a program** in place of `path`, with [`run`](programs.html). This is not in version 0.1.0: [build from source](install.html#build-from-source).
 
 ## where
 

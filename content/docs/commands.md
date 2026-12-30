@@ -53,7 +53,7 @@ elver upgrade postgres          # only this connector
 
 ## check
 
-Tells you whether the file is valid and both ends can be reached. A database also checks every `where`. No data moves.
+Tells you whether the file is valid and both ends can be reached. A database also checks every `where`. No data moves. It never runs the program of [`run`](programs.html), which `plan`, `preview` and `run` each run once. Programs are not in version 0.1.0: [build from source](install.html#build-from-source).
 
 @example check
 

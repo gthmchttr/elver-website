@@ -8,6 +8,8 @@ about: stdin, stdout, standard input and output, gzip, curl, path "-"
 
 Set `path: "-"`, with the quotes. It works with every connector for files: Arrow, Avro, CSV, Excel, fixed-width and logfmt, JSON and Parquet. For fixed-width and logfmt, set `format`.
 
+Elver can also start the program itself, and know whether it succeeded: see [Programs](programs.html).
+
 ## Load from a pipe
 
 Standard input is one table. It is called `stdin` unless you set `stream`.
