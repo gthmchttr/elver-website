@@ -29,7 +29,7 @@ GROUPS = {
     "Connectors": [*sorted(scenarios.NAMES), "cloud"],
     "Web APIs": ["frankfurter", "nager", "open-meteo", "rest"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
-    "Running it": ["schedule", "pipes", "programs", "before-you-go-live", "troubleshooting"],
+    "Running it": ["schedule", "follow", "pipes", "programs", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],
 }
 DOCS = [name for names in GROUPS.values() for name in names]

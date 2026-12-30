@@ -7,7 +7,7 @@
 This loads two tables from {{from}} into {{to}}. Save it as `{{file}}`.
 
 @when from=kafka
-This loads the topics `orders` and `customers` into {{to}}. Their values are JSON. A run reads what is there when it begins, and ends: run it as often as you need new rows. Save it as `{{file}}`.
+This loads the topics `orders` and `customers` into {{to}}. Their values are JSON. A run reads what is there when it begins, and ends: run it as often as you need new rows, or [keep it running](follow.html). Save it as `{{file}}`.
 
 @when from=delta
 Each folder in `lake` is one table.
@@ -351,6 +351,6 @@ What each type becomes on this route. Values are never rounded or cut.
 - [Files in a cloud](cloud.html)
 
 - [Bad rows](bad-rows.html): allow, save and correct them
-- [Run it on a schedule](schedule.html)
+- [Run it on a schedule](schedule.html), or [keep it running](follow.html)
 - [Before you go live](before-you-go-live.html)
 - [When something fails](troubleshooting.html)

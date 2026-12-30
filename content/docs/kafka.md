@@ -14,7 +14,7 @@ about: also Apache Kafka, Redpanda, streaming, topics, events, schema registry, 
 
 @support kafka
 
-Kafka 3.9 and newer. Tested with Apache Kafka 3.9 and 4.4, and Redpanda by hand. A run reads what is in the topics when it begins, and ends. Run it as often as you need new rows.
+Kafka 3.9 and newer. Tested with Apache Kafka 3.9 and 4.4, and Redpanda by hand. A run reads what is in the topics when it begins, and ends. Run it as often as you need new rows, or [keep it running](follow.html).
 
 ## From a topic to a table
 

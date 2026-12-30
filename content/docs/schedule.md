@@ -1,7 +1,7 @@
 title: Run it on a schedule
 description: Run Elver from cron or any job runner, and notice when a run fails.
 kind: docs
-lead: Elver runs once and stops. Cron, or the job runner you already have, decides when.
+lead: Elver runs once and stops. Cron, or the job runner you already have, decides when. To load every few seconds, [keep it running](follow.html).
 about: with cron or a job runner
 ---
 ## With cron

@@ -15,7 +15,7 @@ about: options, output, exit codes
 | `elver check <file>` | Reads the file and reaches both ends | `--json` |
 | `elver preview <file> [stream]` | Shows a few rows of the source | `--rows` |
 | `elver plan <file>` | Says what a run would do, and why | `--state`, `--json` |
-| `elver run <file>` | Loads | `--state`, `--json` |
+| `elver run <file>` | Loads, once or [again and again](follow.html) | `--follow`, `--every`, `--state`, `--json` |
 | `elver errors <file> <stream>` | Writes the saved bad rows out as they were | `--source` |
 | `elver status [file]` | Shows past runs, and how far each stream is loaded | `--state`, `--json` |
 
@@ -81,6 +81,8 @@ A stream that fails does not keep the others from loading.
 
 Ctrl-C stops a run in good order, within about two seconds. The next run carries on from there.
 
+`--follow` keeps it running and loads what is new, every 10 seconds or as often as `--every` says. [Keep loading](follow.html).
+
 ## errors
 
 Writes out the bad rows that `errors: true` saved, in the format they had. Send them to a file to correct them.
@@ -95,13 +97,13 @@ Without a file, it lists every pipeline that ran from this directory.
 
 @example status
 
-A run is `running`, `succeeded`, `failed`, `cancelled`, or `interrupted` if it was killed. The history is kept in `.elver/state.db` next to the pipeline file, or where `--state` says. It holds the last 200 runs of each pipeline.
+A run is `running`, `succeeded`, `failed`, `cancelled`, or `interrupted` if it was killed. With `--follow` it is `following`, and `stopped` at the end. The history is kept in `.elver/state.db` next to the pipeline file, or where `--state` says. It holds the last 200 runs of each pipeline.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| `0` | Success |
+| `0` | Success, or `run --follow` was stopped |
 | `1` | Something failed: a load, or reaching a system |
 | `2` | Wrong command line, pipeline file or setting, or a missing connector. Nothing was loaded |
 | `130` | Cancelled |

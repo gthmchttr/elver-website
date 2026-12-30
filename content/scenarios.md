@@ -66,7 +66,7 @@ Each run adds the messages that came since the last one. The destination keeps t
 - **It needs** no column that grows.
 
 @when from=kafka
-- **Run it as often as you need new rows.** A run ends at the last message that was there when it began.
+- **Run it as often as you need new rows,** or [keep it running](follow.html). A run ends at the last message that was there when it began.
 - **If messages expired** before they were loaded, Elver stops and asks for a full load.
 
 @when from=delta
@@ -78,7 +78,7 @@ The first run copies the tables. Each later one loads every insert, update and d
 
 @when from=kafka
 - **The topics are tables:** `changes: true` says that the key of a message is the key of a row, and that a message without a value deletes it.
-- **A run ends** at the last message that was there when it began. Run it as often as needed.
+- **A run ends** at the last message that was there when it began. Run it as often as needed, or [keep it running](follow.html).
 
 @when to=kafka
 - **The topics in Kafka are compacted.** A deleted row is a message without a value.
