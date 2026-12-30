@@ -11,6 +11,11 @@
    "Reads into a DataFrame; writes from an Arrow table. Postgres and SQLite through ADBC when writing, MySQL through SQLAlchemy"
   ],
   [
+   "delta-rs",
+   "1.7.0",
+   "Reads and writes a Delta table alone"
+  ],
+  [
    "DuckDB",
    "2.0.1",
    "From Python, into a table in memory or from an Arrow table; 2.0.0 writes Excel files"
@@ -74,6 +79,33 @@
      "wall": 1.24,
      "cpu": 3.22,
      "peak": 663.9,
+     "runs": 3
+    }
+   }
+  },
+  "delta": {
+   "rows": 6001215,
+   "read": {
+    "Elver": {
+     "wall": 0.34,
+     "peak": 140,
+     "runs": 3
+    },
+    "delta-rs": {
+     "wall": 0.37,
+     "peak": 1479,
+     "runs": 3
+    }
+   },
+   "write": {
+    "Elver": {
+     "wall": 0.98,
+     "peak": 388,
+     "runs": 3
+    },
+    "delta-rs": {
+     "wall": 1.05,
+     "peak": 460,
      "runs": 3
     }
    }

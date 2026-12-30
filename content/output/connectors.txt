@@ -6,6 +6,7 @@ $ elver connectors
 │ avro       │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ clickhouse │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 │ csv        │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
+│ delta      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ yes   │
 │ duckdb     │ 0.1.0   │ yes  │ yes    │ no     │ yes    │ yes     │ yes   │
 │ excel      │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
 │ json       │ 0.1.0   │ yes  │ yes    │ yes    │ yes    │ yes     │ no    │
@@ -18,6 +19,6 @@ $ elver connectors
 ╰────────────┴─────────┴──────┴────────┴────────┴────────┴─────────┴───────╯
 
 Ways to read: full, cursor, resume. Ways to write: append, replace, merge.
-Also files in RustFS and MinIO, and in a cloud or on the web (beta): arrow, avro, csv, excel, json,
-lines, parquet.
+Also files in RustFS and MinIO, and in a cloud or on the web (beta): arrow, avro, csv, delta, excel,
+json, lines, parquet.
 What they mean, limits and settings: elver connectors arrow

@@ -238,7 +238,18 @@ def parquet_types(path):
     return out
 
 
-def record(place, psql, mysql, mssql, clickhouse):
+def delta_types(folder):
+    """The type of each column, as the log of the table says it."""
+    for line in (folder / "_delta_log/00000000000000000000.json").read_text().splitlines():
+        if "metaData" in (action := json.loads(line)):
+            fields = json.loads(action["metaData"]["schemaString"])["fields"]
+            word = lambda t: t if isinstance(t, str) else t["type"]
+            return [word(f["type"]) + (f", marked {mark}" if (mark := f["metadata"].get("elver.type")) else "")
+                    for f in fields]
+    raise ValueError(f"{folder} has no columns")
+
+
+def record(place, psql, mysql, mssql, clickhouse, delta):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in ("arrow", "avro"):
@@ -257,6 +268,9 @@ def record(place, psql, mysql, mssql, clickhouse):
             record_files.avro_write(path, fields, [row])
         shown = types
         settings = f"{{ path: types.{source} }}"
+    elif source == "delta":
+        shown = json.loads(delta("types", place.dir / "lake"))
+        settings = "{ path: lake/types }"
     elif source == "excel":
         record_files.excel_write(place.dir / "types.xlsx", [("Sheet1", [
             [f"c{i}" for i in range(len(CELLS))], [cell for _, _, cell, _ in CELLS]])])
@@ -315,7 +329,9 @@ def record(place, psql, mysql, mssql, clickhouse):
     (place.dir / "types.yaml").write_text(
         f"from: {{ {source}: {settings} }}\nto: {{ {to}: {target} }}\nstreams: [types]\n")
     place.show("elver run types.yaml")
-    if to == "csv":
+    if to == "delta":
+        result = delta_types(place.dir / "warehouse/types")
+    elif to == "csv":
         with open(place.dir / "types-out.csv", newline="") as f:
             result = list(csv.reader(f))[1]
     elif to == "json":

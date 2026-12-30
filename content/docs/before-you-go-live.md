@@ -38,6 +38,7 @@ Elver itself compares the number of rows sent and received before every commit.
 - **Disk space:** a replace holds the old and the new rows for a moment.
 - **Postgres:** an index on the key makes merging into a large table faster. Tables created by Elver have none.
 - **MySQL:** without `local_infile = ON`, loads into it are [slower](mysql.html#how-rows-arrive).
+- **Delta tables:** run `VACUUM` with another program now and then. With `read: resume`, keep the versions that are not loaded yet.
 - **Files of SQLite and DuckDB** cannot be written by another program during a load.
 - **If you use CDC with Postgres,** set `max_slot_wal_keep_size`. [Why](postgres.html#cdc).
 - **If you use CDC with MySQL or MariaDB,** set `binlog_expire_logs_seconds` to several days. [Why](mysql.html#cdc).

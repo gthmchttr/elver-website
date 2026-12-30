@@ -32,11 +32,14 @@ Four connectors load from web APIs. They are sources only, and go into every des
 | MySQL, MariaDB, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | SQL Server, `read: { cursor: … }` | A column that grows | Yes | If the column grows with each change | No |
 | ClickHouse, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| Delta Lake, `read: resume` | Its log, by version | Yes | With a Change Data Feed and `key` | With a Change Data Feed and `key` |
+| Delta Lake, `read: { cursor: … }` | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
 
 - **Reading the log** is CDC (change data capture). It does not search the tables after the first copy, and sees every change.
 - **CDC needs a few settings** on the server, in [Postgres](postgres.html#cdc) and in [MySQL and MariaDB](mysql.html#cdc).
+- **Delta Lake** keeps a log for each table. [What `resume` reads from it](delta.html#resume-from-the-last-version).
 - **SQLite and DuckDB** keep no log of changes that a program could read.
 - **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
 
@@ -85,6 +88,7 @@ Continues from where the source itself says the last run ended.
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#cdc) first.
 - **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
 - **Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt:** the list of files already loaded.
+- **Delta Lake:** the version of each table. Updates and deletes need a Change Data Feed and `key`.
 - **ClickHouse, SQLite and DuckDB** keep no such record. Use a cursor.
 
 ```yaml part

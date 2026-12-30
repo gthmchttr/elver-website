@@ -7,6 +7,7 @@ import scenarios
 NAMES = scenarios.SHORT
 FILES = tuple(c for c in NAMES if c in scenarios.FILES)
 TABLES = tuple(c for c in NAMES if c not in scenarios.FILES)
+DATABASES = tuple(c for c in TABLES if c != "delta")
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
 NOTHING = '<span class="none">Not for tables</span>'
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
@@ -27,6 +28,7 @@ READ = [
         "mysql": ("yes", "every change", "Every insert, update and delete since the last run, from the binary log"),
         "sqlserver": ("yes", "every change", "Every insert, update and delete since the last run, through Change Tracking"),
         "clickhouse": ("no", "", "ClickHouse keeps no change log for a table. Use a cursor"),
+        "delta": ("yes", "new rows", "The rows added since the last version loaded. With a Change Data Feed and `key`, every insert, update and delete"),
         "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
         "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
     }),
@@ -35,10 +37,12 @@ READ = [
         "mysql": ("yes", "with resume", "With `read: resume`"),
         "sqlserver": ("yes", "with resume", "With `read: resume`"),
         "postgres": ("yes", "with resume", "With `read: resume`"),
+        "delta": ("part", "with a feed", "With `read: resume`, a Change Data Feed and `key`"),
     }),
     ("Load only some rows", "where", FILE + "from-and-to", {
         **each(FILES, "no", "", "Every row of a file is loaded"),
         **each(TABLES, "yes", "", "Rows for which a condition in SQL is true"),
+        "delta": ("no", "", "Not yet. A read with a cursor skips what is older"),
     }),
     ("Several tables from the same moment", "together", FILE + "together",
      {**each(NAMES, "yes", "", "No table is newer than another"),
@@ -54,53 +58,62 @@ READ = [
         **each(TABLES, "yes", "tables", "Tables, yes. A view is read by one lane"),
         "mysql": ("part", "with a key", "Tables whose primary key starts with a number or text, yes. Others are read by one lane"),
         "clickhouse": ("part", "MergeTree", "Tables of the MergeTree family, yes. Views, and tables whose engine combines rows, are read by one query"),
+        "delta": ("yes", "", "Files and row groups are read at the same time. A Change Data Feed is read by one lane"),
     }),
     ("Folders named after values", "partitions", "#read-partitions",
      each(FILES, "yes", "", "A folder like `country=IN` gives a column `country`")),
     ("Files in a cloud or on the web", "storage", "cloud.html", {
-        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses") for c in FILES}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses") for c in FILES} | {"delta": ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2")}),
 ]
 WRITE = [
     ("Add rows", "write: append", MODES + "write-append", {
         **each(FILES, "yes", "in a folder", "Adds a new file, so `path` must be a folder"),
         **each(TABLES, "yes", "", "Leaves existing rows alone"),
+        "delta": ("yes", "", "Adds files, and leaves existing rows alone"),
     }),
     ("Swap everything", "write: replace", MODES + "write-replace",
      each(NAMES, "yes", "", "The new rows appear all at once, at the end")),
     ("Update by key", "write: merge", MODES + "write-merge", {
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and changed"),
         **each(TABLES, "yes", "", "Updates rows whose key exists, and adds the others"),
+        "delta": ("yes", "", "Marks old rows as deleted in deletion vectors, and adds the new ones"),
     }),
     ("Remove deleted rows", "", "", {
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and removed"),
-        **each(TABLES, "yes", "with resume", "With `write: merge`, from a Postgres, MySQL, MariaDB or SQL Server source read with `resume`"),
+        **each(TABLES, "yes", "with resume", "With `write: merge`, from a Postgres, MySQL, MariaDB, SQL Server or Delta Lake source that gives its deletes with `read: resume`"),
         "clickhouse": ("part", "nullable columns", "With `write: merge` and `resume`, if all columns but the key are `Nullable`"),
     }),
     ("Several tables in one commit", "together", FILE + "together", {
         **each(FILES, "no", "", "Each table has its own files, and those change one at a time"),
         **each(TABLES, "yes", "", "All tables change together, or none does"),
         "clickhouse": ("no", "", "ClickHouse has no transactions. Each table commits on its own"),
+        "delta": ("no", "", "Every Delta table has a log of its own, so each commits on its own"),
     }),
     ("Write one table in parallel", "parallelism", FILE + "parallelism", {
         **each(NAMES, "yes", "", "Lanes fill it together"),
         "sqlite": ("no", "", "SQLite allows one writer at a time"),
         "excel": ("no", "", "Lanes write a workbook one after another"),
+        "delta": ("yes", "", "Lanes write files, and one commit adds them all"),
     }),
     ("Take in new columns", "", "", {
         **each(FILES, "yes", "in new files", "In new files. Older ones stay as they are"),
         **each(TABLES, "yes", "", "Adds them to the table"),
+        "delta": ("yes", "", "Adds them in the commit that needs them. The type of a column never changes"),
     }),
     ("Save bad rows", "errors", "bad-rows.html#", {
         **each(FILES, "yes", "", "Written just before the good rows"),
         **each(TABLES, "yes", "", "In the same commit as the good rows"),
         "clickhouse": ("yes", "", "In a table next to the target"),
+        "delta": ("yes", "", "In a table next to the target, with its own commit"),
     }),
     ("A folder for each value", "partition_by", "#write-partition-by",
-     each(FILES, "yes", "", "Such as `country=IN`, or one for each day or month")),
+     each(FILES, "yes", "", "Such as `country=IN`, or one for each day or month")
+     | {"delta": ("yes", "new tables", "Columns that divide the files of a new table")}),
     ("Files of a limited size", "max_file_size", "#write-max-file-size",
-     each(FILES, "yes", "", "Begins a new file after a size or a number of rows")),
+     each(FILES, "yes", "", "Begins a new file after a size or a number of rows")
+     | {"delta": ("yes", "", "Begins a new file after about a size, or a number of rows")}),
     ("Files in a cloud", "storage", "cloud.html", {
-        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2") for c in FILES}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2") for c in FILES + ("delta",)}),
     ("Continue a large load after a failure", "profile: large", FILE + "profile",
      each(NAMES, "yes", "", "Goes on after the last part that was saved")),
 ]
@@ -149,4 +162,4 @@ def all_of_them():
         return f"<h3>{name}</h3>" + draw("all", f"What connectors for {name.lower()} support", head,
                                          [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
 
-    return table("Files", FILES) + table("Databases", TABLES)
+    return table("Files", FILES) + table("Table formats", ("delta",)) + table("Databases", DATABASES)

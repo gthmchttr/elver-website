@@ -21,7 +21,9 @@ def complete(connector, side, setting):
     if side == "read" and "sample" in s:
         s.setdefault("file", f"data/orders.{scenarios.ending(connector)}")
         s["sample"] = s["sample"].strip("\n")
-    if connector in scenarios.FILES:
+    if connector == "delta":
+        s.setdefault("base", "path: lake" if side == "read" else "path: warehouse")
+    elif connector in scenarios.FILES:
         s.setdefault("base", f"path: {s.get('file')}" if side == "read" else "path: out")
     elif connector == "sqlite":
         s.setdefault("base", "path: app.db" if side == "read" else "path: copy.db")

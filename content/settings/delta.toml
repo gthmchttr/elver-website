@@ -1,0 +1,72 @@
+[[read]]
+name = "path"
+meaning = "Where the tables are."
+accepts = [
+  '''A folder that holds a folder for each table: `lake`. Each is a stream with the name of its folder''',
+  '''The folder of one table: `lake/orders`''',
+  '''An address in an object store, such as `s3://bucket/lake`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+]
+example = "path: lake"
+
+[[read]]
+name = "key"
+default = "none"
+meaning = "The columns that identify a row. A Delta table does not say which they are."
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+  '''With it, `read: resume` also loads updates and deletes of a table with a Change Data Feed''',
+]
+example = "key: id"
+
+[[write]]
+name = "path"
+meaning = "Where the tables are."
+accepts = [
+  '''A folder: `lake`. Each table gets a folder of its own in it''',
+  '''The folder of one table that exists: `lake/orders`, if you load a single table''',
+  '''An address in an object store, such as `s3://bucket/lake`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
+]
+example = "path: lake"
+
+[[write]]
+name = "compression"
+default = "`zstd`"
+meaning = "How to compress the data files."
+accepts = [
+  '''`zstd`: small, and fast to read''',
+  '''`snappy`: larger, and readable by the oldest programs''',
+  '''`gzip`: small, but slow to write''',
+  '''`lz4`: larger, and the fastest to read''',
+  '''`none`: columns as they are''',
+]
+example = "compression: snappy"
+
+[[write]]
+name = "partition_by"
+default = "no folders for values"
+meaning = "Columns that divide the files of a new table. A table that exists keeps its own."
+accepts = [
+  '''A column: `partition_by: country`''',
+  '''A list: `partition_by: [country, day]`''',
+]
+example = "partition_by: country"
+
+[[write]]
+name = "max_file_rows"
+default = "no limit"
+meaning = "Begins a new file after this many rows."
+accepts = [
+  '''`1` or more''',
+]
+example = "max_file_rows: 1000000"
+
+[[write]]
+name = "max_file_size"
+default = "`256MB`"
+meaning = "Begins a new file at about this size."
+accepts = [
+  '''A size: `500KB`, `256MB` or `1GB`''',
+]
+example = "max_file_size: 128MB"

@@ -25,6 +25,7 @@ def of(name, source=None, to=None):
              "rising `id`. It does not see deleted rows.")
         if every:
             line("`resume` from Postgres, MySQL, MariaDB and SQL Server: reads every change since the last run, updates and deletes included.")
+            line("`resume` from Delta Lake: reads the rows added since the last run. With a Change Data Feed and `key`, updates and deletes too.")
             line(f"`resume` from {EVERY_FILE}: reads only files that were not loaded before.")
         elif source == "postgres":
             line("`resume`: reads every change since the last run from the change log, updates and deletes "
@@ -35,6 +36,9 @@ def of(name, source=None, to=None):
         elif source == "sqlserver":
             line("`resume`: reads every change since the last run through Change Tracking, updates and deletes "
                  "included. [Prepare SQL Server](sqlserver.html#cdc) first.")
+        elif source == "delta":
+            line("`resume`: reads the rows added since the last run. With a Change Data Feed and `key` under `delta`, "
+                 "also updates and deletes. [What it needs](delta.html#resume-from-the-last-version).")
         elif from_files:
             line("`resume`: reads only files that were not loaded before.")
     elif name == "write":
@@ -44,7 +48,7 @@ def of(name, source=None, to=None):
             line("`append`: adds a new file and leaves the existing ones alone. `path` must be a folder.")
         if merges:
             line("`merge`: updates the rows whose key exists, and adds the others."
-                 + (" After `resume` from Postgres, MySQL, MariaDB or SQL Server, it also removes rows that were deleted. Not for files." if every
+                 + (" After `resume` from Postgres, MySQL, MariaDB, SQL Server or a Delta Lake Change Data Feed, it also removes rows that were deleted. Not for files." if every
                     else " With `read: resume`, it also removes rows that were deleted." if source in scenarios.FOLLOWED else ""))
     elif name == "key":
         line("One column: `key: id`")
@@ -67,10 +71,11 @@ def of(name, source=None, to=None):
              + (". In MySQL, a schema is a database" if every else ""), to in ("postgres", "duckdb"))
         if to in ("mysql", "clickhouse"):
             line("A database and a name, with a dot between them: `as: crm.people`")
-        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", *FILES))
+        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", "delta", *FILES))
     elif name == "from":
         line("Any setting of the source that is not about the connection, such as an address or a database file.")
-        line("`null` gives a setting its default back: `from: { where: null }`", source not in FILES)
+        line("`null` gives a setting its default back: `from: { where: null }`", source not in (*FILES, "delta"))
+        line("`null` gives a setting its default back: `from: { key: null }`", source == "delta")
         line("`null` gives a setting its default back: `from: { types: null }`", source in scenarios.GUESSED)
         line("A `path` of its own: all files found there are this table.", from_files)
     elif name == "to":

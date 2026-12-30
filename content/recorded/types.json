@@ -447,6 +447,118 @@
    "PT93600S"
   ]
  ],
+ "arrow-delta": [
+  [
+   "bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "short"
+  ],
+  [
+   "int32",
+   "42",
+   "integer"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal128(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal256(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "dictionary",
+   "happy",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date32",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time64[us]",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "timestamp[us]",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "timestamp[us, UTC]",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "duration[s]",
+   "93600",
+   "string"
+  ]
+ ],
  "arrow-duckdb": [
   [
    "bool",
@@ -1863,6 +1975,108 @@
    "P1DT7200S"
   ]
  ],
+ "avro-delta": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int",
+   "42",
+   "integer"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytes",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time-micros",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "local-timestamp-micros",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "timestamp-micros",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "record",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "union of int and string",
+   "42",
+   "string, marked json"
+  ],
+  [
+   "duration",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
  "avro-duckdb": [
   [
    "boolean",
@@ -3269,6 +3483,128 @@
    "{\"a\":1}"
   ]
  ],
+ "clickhouse-delta": [
+  [
+   "Bool",
+   "true",
+   "boolean"
+  ],
+  [
+   "Int8",
+   "7",
+   "short"
+  ],
+  [
+   "Int32",
+   "42",
+   "integer"
+  ],
+  [
+   "Int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "UInt64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "Int128",
+   "42",
+   "string, marked numeric"
+  ],
+  [
+   "Float32",
+   "1.5",
+   "float"
+  ],
+  [
+   "Float64",
+   "0.1",
+   "double"
+  ],
+  [
+   "Decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "Decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "String",
+   "Ann",
+   "string"
+  ],
+  [
+   "FixedString(3)",
+   "Ann",
+   "binary"
+  ],
+  [
+   "LowCardinality(String)",
+   "Ann",
+   "string"
+  ],
+  [
+   "Enum8('happy' = 1, 'sad' = 2)",
+   "happy",
+   "string"
+  ],
+  [
+   "IPv4",
+   "10.0.0.1",
+   "string"
+  ],
+  [
+   "Date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "Time64(6)",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "DateTime",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "DateTime64(6, 'UTC')",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "Array(Int32)",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "Map(String, Int32)",
+   "map('a', 1)",
+   "string, marked json"
+  ],
+  [
+   "Tuple(a Int32)",
+   "tuple(1)",
+   "string, marked json"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
+  ]
+ ],
  "clickhouse-duckdb": [
   [
    "Bool",
@@ -4655,6 +4991,78 @@
    "\\x00ff"
   ]
  ],
+ "csv-delta": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "long"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string, marked numeric"
+  ],
+  [
+   "Ann",
+   "",
+   "string"
+  ],
+  [
+   "007",
+   "",
+   "string"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "string, marked time"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "timestamp_ntz"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "timestamp"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "string, marked uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "string, marked json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "binary"
+  ]
+ ],
  "csv-duckdb": [
   [
    "true",
@@ -5303,6 +5711,1154 @@
    "BLOB"
   ]
  ],
+ "delta-arrow": [
+  [
+   "boolean",
+   "true",
+   "bool"
+  ],
+  [
+   "byte",
+   "7",
+   "int16"
+  ],
+  [
+   "short",
+   "7",
+   "int16"
+  ],
+  [
+   "integer",
+   "42",
+   "int32"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal128(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date32"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "timestamp[us, UTC]"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "timestamp[us]"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ]
+ ],
+ "delta-avro": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "byte",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "short",
+   "7",
+   "int, marked smallint"
+  ],
+  [
+   "integer",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "bytes"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "timestamp-micros"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "local-timestamp-micros"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ]
+ ],
+ "delta-clickhouse": [
+  [
+   "boolean",
+   "true",
+   "Nullable(Bool)"
+  ],
+  [
+   "byte",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "short",
+   "7",
+   "Nullable(Int16)"
+  ],
+  [
+   "integer",
+   "42",
+   "Nullable(Int32)"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "Nullable(Int64)"
+  ],
+  [
+   "float",
+   "1.5",
+   "Nullable(Float32)"
+  ],
+  [
+   "double",
+   "0.1",
+   "Nullable(Float64)"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "Nullable(Decimal(12, 2))"
+  ],
+  [
+   "string",
+   "Ann",
+   "Nullable(String)"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "Nullable(String), marked elver:binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "Nullable(Date32)"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "Nullable(DateTime64(6, 'UTC'))"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "Nullable(DateTime64(6))"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "Nullable(String), marked elver:json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "Nullable(String), marked elver:json"
+  ]
+ ],
+ "delta-csv": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "byte",
+   "7",
+   "7"
+  ],
+  [
+   "short",
+   "7",
+   "7"
+  ],
+  [
+   "integer",
+   "42",
+   "42"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "string",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "\\x00ff"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "2026-01-31 10:30:00Z"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "2026-01-31 10:30:00"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ]
+ ],
+ "delta-delta": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "byte",
+   "7",
+   "short"
+  ],
+  [
+   "short",
+   "7",
+   "short"
+  ],
+  [
+   "integer",
+   "42",
+   "integer"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "string, marked json"
+  ]
+ ],
+ "delta-duckdb": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "byte",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "short",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "integer",
+   "42",
+   "INTEGER"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "BIGINT"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "VARCHAR"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMP WITH TIME ZONE"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "TIMESTAMP"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "JSON"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON"
+  ]
+ ],
+ "delta-excel": [
+  [
+   "boolean",
+   "true",
+   "true/false"
+  ],
+  [
+   "byte",
+   "7",
+   "number"
+  ],
+  [
+   "short",
+   "7",
+   "number"
+  ],
+  [
+   "integer",
+   "42",
+   "number"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "text"
+  ],
+  [
+   "float",
+   "1.5",
+   "number"
+  ],
+  [
+   "double",
+   "0.1",
+   "number"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "number"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "text"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "date and time"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "date and time"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "text"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "text"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "text"
+  ]
+ ],
+ "delta-json": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "byte",
+   "7",
+   "7"
+  ],
+  [
+   "short",
+   "7",
+   "7"
+  ],
+  [
+   "integer",
+   "42",
+   "42"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "string",
+   "Ann",
+   "\"Ann\""
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "\"\\\\x00ff\""
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "\"2026-01-31\""
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "\"2026-01-31T10:30:00Z\""
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "\"2026-01-31T10:30:00\""
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "[1, 2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\": 1}"
+  ]
+ ],
+ "delta-lines": [
+  [
+   "boolean",
+   "true",
+   "true"
+  ],
+  [
+   "byte",
+   "7",
+   "7"
+  ],
+  [
+   "short",
+   "7",
+   "7"
+  ],
+  [
+   "integer",
+   "42",
+   "42"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "9007199254740993"
+  ],
+  [
+   "float",
+   "1.5",
+   "1.5"
+  ],
+  [
+   "double",
+   "0.1",
+   "0.1"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "2.50"
+  ],
+  [
+   "string",
+   "Ann",
+   "Ann"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "\\x00ff"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "2026-01-31"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "2026-01-31T10:30:00Z"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "2026-01-31T10:30:00"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "[1,2]"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "{\"a\":1}"
+  ]
+ ],
+ "delta-mysql": [
+  [
+   "boolean",
+   "true",
+   "tinyint(1)"
+  ],
+  [
+   "byte",
+   "7",
+   "smallint"
+  ],
+  [
+   "short",
+   "7",
+   "smallint"
+  ],
+  [
+   "integer",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "longtext"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "longblob"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "datetime(6)"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "datetime(6)"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ]
+ ],
+ "delta-parquet": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "byte",
+   "7",
+   "int16"
+  ],
+  [
+   "short",
+   "7",
+   "int16"
+  ],
+  [
+   "integer",
+   "42",
+   "int32"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "int64"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "timestamp (UTC)"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ]
+ ],
+ "delta-postgres": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "byte",
+   "7",
+   "smallint"
+  ],
+  [
+   "short",
+   "7",
+   "smallint"
+  ],
+  [
+   "integer",
+   "42",
+   "integer"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "double precision"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "numeric(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "text"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "bytea"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "timestamp with time zone"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "timestamp without time zone"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "json"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "json"
+  ]
+ ],
+ "delta-sqlserver": [
+  [
+   "boolean",
+   "true",
+   "bit"
+  ],
+  [
+   "byte",
+   "7",
+   "smallint"
+  ],
+  [
+   "short",
+   "7",
+   "smallint"
+  ],
+  [
+   "integer",
+   "42",
+   "int"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "bigint"
+  ],
+  [
+   "float",
+   "1.5",
+   "real"
+  ],
+  [
+   "double",
+   "0.1",
+   "float"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "nvarchar(max)"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "varbinary(max)"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "datetimeoffset(7)"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "datetime2(6)"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "nvarchar(max)"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "nvarchar(max)"
+  ]
+ ],
+ "delta-sqlite": [
+  [
+   "boolean",
+   "true",
+   "BOOLEAN"
+  ],
+  [
+   "byte",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "short",
+   "7",
+   "SMALLINT"
+  ],
+  [
+   "integer",
+   "42",
+   "INT4"
+  ],
+  [
+   "long",
+   "9007199254740993",
+   "INTEGER"
+  ],
+  [
+   "float",
+   "1.5",
+   "FLOAT4"
+  ],
+  [
+   "double",
+   "0.1",
+   "DOUBLE"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "DECIMAL_TEXT(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "TEXT"
+  ],
+  [
+   "binary",
+   "\\x00ff",
+   "BLOB"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "DATE"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00+00",
+   "TIMESTAMPTZ"
+  ],
+  [
+   "timestamp_ntz",
+   "2026-01-31 10:30:00",
+   "DATETIME"
+  ],
+  [
+   "array",
+   "[1, 2]",
+   "JSON_TEXT"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ],
+  [
+   "map",
+   "{'a': 1}",
+   "JSON_TEXT"
+  ]
+ ],
  "duckdb-arrow": [
   [
    "BOOLEAN",
@@ -5749,6 +7305,118 @@
    "INTERVAL",
    "1 day 2 hours",
    "1 day 02:00:00"
+  ]
+ ],
+ "duckdb-delta": [
+  [
+   "BOOLEAN",
+   "true",
+   "boolean"
+  ],
+  [
+   "TINYINT",
+   "7",
+   "short"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "short"
+  ],
+  [
+   "INTEGER",
+   "42",
+   "integer"
+  ],
+  [
+   "BIGINT",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "UBIGINT",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "HUGEINT",
+   "42",
+   "string, marked numeric"
+  ],
+  [
+   "FLOAT",
+   "1.5",
+   "float"
+  ],
+  [
+   "DOUBLE",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "VARCHAR",
+   "Ann",
+   "string"
+  ],
+  [
+   "ENUM('happy', 'sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "BLOB",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "TIMESTAMP",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "INTEGER[]",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "STRUCT(a INTEGER)",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "INTERVAL",
+   "1 day 2 hours",
+   "string"
   ]
  ],
  "duckdb-duckdb": [
@@ -7087,6 +8755,88 @@
    "2026-01-31 10:30:00Z"
   ]
  ],
+ "excel-delta": [
+  [
+   "true/false",
+   "true",
+   "boolean"
+  ],
+  [
+   "number",
+   "42",
+   "long"
+  ],
+  [
+   "number",
+   "0.1",
+   "double"
+  ],
+  [
+   "number",
+   "9007199254740992",
+   "long"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "007",
+   "string"
+  ],
+  [
+   "text",
+   "123.456",
+   "double"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "date and time",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "duration",
+   "49:30:00",
+   "string"
+  ],
+  [
+   "number, set to decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "text, set to numeric",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "text, set to uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "text, set to json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "date and time, set to timestamptz",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ]
+ ],
  "excel-duckdb": [
   [
    "true/false",
@@ -8113,6 +9863,78 @@
    "\\x00ff"
   ]
  ],
+ "json-delta": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "long"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string, marked numeric"
+  ],
+  [
+   "\"Ann\"",
+   "",
+   "string"
+  ],
+  [
+   "\"007\"",
+   "",
+   "string"
+  ],
+  [
+   "\"2026-01-31\"",
+   "",
+   "date"
+  ],
+  [
+   "\"10:30:00\"",
+   "time",
+   "string, marked time"
+  ],
+  [
+   "\"2026-01-31T10:30:00\"",
+   "",
+   "timestamp_ntz"
+  ],
+  [
+   "\"2026-01-31T10:30:00Z\"",
+   "",
+   "timestamp"
+  ],
+  [
+   "\"3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b\"",
+   "uuid",
+   "string, marked uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "string, marked json"
+  ],
+  [
+   "\"\\\\x00ff\"",
+   "binary",
+   "binary"
+  ]
+ ],
  "json-duckdb": [
   [
    "true",
@@ -9047,6 +10869,78 @@
    "\\x00ff",
    "binary",
    "\\x00ff"
+  ]
+ ],
+ "lines-delta": [
+  [
+   "true",
+   "",
+   "boolean"
+  ],
+  [
+   "42",
+   "",
+   "long"
+  ],
+  [
+   "0.1",
+   "",
+   "double"
+  ],
+  [
+   "2.50",
+   "decimal(12,2)",
+   "decimal(12,2)"
+  ],
+  [
+   "123.456",
+   "numeric",
+   "string, marked numeric"
+  ],
+  [
+   "Ann",
+   "",
+   "string"
+  ],
+  [
+   "007",
+   "",
+   "string"
+  ],
+  [
+   "2026-01-31",
+   "",
+   "date"
+  ],
+  [
+   "10:30:00",
+   "time",
+   "string, marked time"
+  ],
+  [
+   "2026-01-31T10:30:00",
+   "",
+   "timestamp_ntz"
+  ],
+  [
+   "2026-01-31T10:30:00Z",
+   "",
+   "timestamp"
+  ],
+  [
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "uuid",
+   "string, marked uuid"
+  ],
+  [
+   "{\"a\": 1}",
+   "json",
+   "string, marked json"
+  ],
+  [
+   "\\x00ff",
+   "binary",
+   "binary"
   ]
  ],
  "lines-duckdb": [
@@ -10183,6 +12077,128 @@
    "point",
    "point(1, 2)",
    "\\x0101000000000000000000f03f0000000000000040"
+  ]
+ ],
+ "mysql-delta": [
+  [
+   "tinyint(1)",
+   "1",
+   "boolean"
+  ],
+  [
+   "tinyint",
+   "7",
+   "short"
+  ],
+  [
+   "smallint",
+   "7",
+   "short"
+  ],
+  [
+   "int",
+   "42",
+   "integer"
+  ],
+  [
+   "int unsigned",
+   "42",
+   "long"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "bigint unsigned",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "decimal(60,3)",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum('happy','sad')",
+   "happy",
+   "string"
+  ],
+  [
+   "set('a','b')",
+   "a,b",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "00ff",
+   "binary"
+  ],
+  [
+   "blob",
+   "00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp"
+  ],
+  [
+   "year",
+   "2026",
+   "short"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "point",
+   "point(1, 2)",
+   "binary"
   ]
  ],
  "mysql-duckdb": [
@@ -11691,6 +13707,108 @@
    "1 days 2 hours"
   ]
  ],
+ "parquet-delta": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "int8",
+   "7",
+   "short"
+  ],
+  [
+   "int32",
+   "42",
+   "integer"
+  ],
+  [
+   "int64",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "uint64",
+   "42",
+   "decimal(20,0)"
+  ],
+  [
+   "float",
+   "1.5",
+   "float"
+  ],
+  [
+   "double",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "string",
+   "Ann",
+   "string"
+  ],
+  [
+   "binary",
+   "\\x00\\xFF",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "timestamp (UTC)",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "list",
+   "[1, 2]",
+   "string, marked json"
+  ],
+  [
+   "struct",
+   "{'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "map",
+   "map {'a': 1}",
+   "string, marked json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ]
+ ],
  "parquet-duckdb": [
   [
    "boolean",
@@ -13055,6 +15173,118 @@
    "inet",
    "10.0.0.1",
    "10.0.0.1/32"
+  ]
+ ],
+ "postgres-delta": [
+  [
+   "boolean",
+   "true",
+   "boolean"
+  ],
+  [
+   "smallint",
+   "7",
+   "short"
+  ],
+  [
+   "integer",
+   "42",
+   "integer"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "double precision",
+   "0.1",
+   "double"
+  ],
+  [
+   "numeric(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "numeric",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "text",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "enum",
+   "happy",
+   "string"
+  ],
+  [
+   "bytea",
+   "\\x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "timestamp",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "timestamptz",
+   "2026-01-31 10:30:00+00",
+   "timestamp"
+  ],
+  [
+   "uuid",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "jsonb",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "integer[]",
+   "{1,2}",
+   "string, marked json"
+  ],
+  [
+   "interval",
+   "1 day 2 hours",
+   "string"
+  ],
+  [
+   "inet",
+   "10.0.0.1",
+   "string"
   ]
  ],
  "postgres-duckdb": [
@@ -14553,6 +16783,128 @@
    "1"
   ]
  ],
+ "sqlserver-delta": [
+  [
+   "bit",
+   "1",
+   "boolean"
+  ],
+  [
+   "tinyint",
+   "7",
+   "short"
+  ],
+  [
+   "smallint",
+   "7",
+   "short"
+  ],
+  [
+   "int",
+   "42",
+   "integer"
+  ],
+  [
+   "bigint",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "real",
+   "1.5",
+   "float"
+  ],
+  [
+   "float",
+   "0.1",
+   "double"
+  ],
+  [
+   "decimal(12,2)",
+   "2.50",
+   "decimal(12,2)"
+  ],
+  [
+   "money",
+   "2.50",
+   "decimal(19,4)"
+  ],
+  [
+   "char(3)",
+   "Ann",
+   "string"
+  ],
+  [
+   "varchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "nvarchar(20)",
+   "Ann",
+   "string"
+  ],
+  [
+   "xml",
+   "<a/>",
+   "string"
+  ],
+  [
+   "varbinary(20)",
+   "0x00ff",
+   "binary"
+  ],
+  [
+   "date",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "time",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "datetime",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "datetime2",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "datetimeoffset",
+   "2026-01-31 10:30:00+00:00",
+   "timestamp"
+  ],
+  [
+   "uniqueidentifier",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "json",
+   "{\"a\": 1}",
+   "string, marked json"
+  ],
+  [
+   "geometry",
+   "geometry::Point(1, 2, 0)",
+   "binary"
+  ],
+  [
+   "hierarchyid",
+   "/1/",
+   "string"
+  ],
+  [
+   "sql_variant",
+   "cast(1 as sql_variant)",
+   "string"
+  ]
+ ],
  "sqlserver-duckdb": [
   [
    "bit",
@@ -15937,6 +18289,78 @@
    "JSON",
    "{\"a\": 1}",
    "{\"a\": 1}"
+  ]
+ ],
+ "sqlite-delta": [
+  [
+   "BOOLEAN",
+   "1",
+   "boolean"
+  ],
+  [
+   "SMALLINT",
+   "7",
+   "short"
+  ],
+  [
+   "INTEGER",
+   "9007199254740993",
+   "long"
+  ],
+  [
+   "REAL",
+   "0.1",
+   "double"
+  ],
+  [
+   "DECIMAL(12,2)",
+   "2.5",
+   "decimal(12,2)"
+  ],
+  [
+   "DECIMAL",
+   "123.456",
+   "string, marked numeric"
+  ],
+  [
+   "TEXT",
+   "Ann",
+   "string"
+  ],
+  [
+   "BLOB",
+   "00ff",
+   "binary"
+  ],
+  [
+   "DATE",
+   "2026-01-31",
+   "date"
+  ],
+  [
+   "TIME",
+   "10:30:00",
+   "string, marked time"
+  ],
+  [
+   "DATETIME",
+   "2026-01-31 10:30:00",
+   "timestamp_ntz"
+  ],
+  [
+   "TIMESTAMPTZ",
+   "2026-01-31 10:30:00Z",
+   "timestamp"
+  ],
+  [
+   "UUID",
+   "3f8a1c2e-0b5d-4e6f-9a7b-1c2d3e4f5a6b",
+   "string, marked uuid"
+  ],
+  [
+   "JSON",
+   "{\"a\": 1}",
+   "string, marked json"
   ]
  ],
  "sqlite-duckdb": [

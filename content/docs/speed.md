@@ -1,5 +1,5 @@
 title: Speed
-description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, DuckDB, Excel, JSON, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
+description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, Delta Lake, DuckDB, Excel, JSON, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
 kind: docs
 lead: How fast each connector reads and writes 6 million rows, next to other tools that do the same work. Excel files have 1 million rows. The tables show where another tool is faster.
 about: every connector, and how it was measured

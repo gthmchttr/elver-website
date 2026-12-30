@@ -5,6 +5,8 @@
         ELVER_RECORD_CLICKHOUSE=clickhouse://... \\
         ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
+ELVER_RECORD_DELTA_PYTHON is a Python with deltalake and pyarrow, for record_delta.py.
+
 Needs Python's packages duckdb, botocore and pyarrow, and the programs psql and mysql: ELVER_RECORD_PSQL and
 ELVER_RECORD_MYSQL_CLI are the commands that run them as an administrator, for example through
 `docker exec`. S3 is a server on this machine, such as RustFS. Each result is compared with the rows
@@ -53,6 +55,7 @@ BUCKET, BUCKET_IN_USE = "acme-lake", threading.Lock()
 MSSQL = os.environ["ELVER_RECORD_MSSQL"]
 CLICKHOUSE = os.environ["ELVER_RECORD_CLICKHOUSE"]
 CLICKHOUSE_CLI = shlex.split(os.environ.get("ELVER_RECORD_CLICKHOUSE_CLI", "clickhouse-client"))
+DELTA_PYTHON = os.environ.get("ELVER_RECORD_DELTA_PYTHON", sys.executable)
 MSSQL_CLI = shlex.split(os.environ["ELVER_RECORD_MSSQL_CLI"])
 ADDRESS = {"postgres": SERVER, "mysql": MYSQL, "sqlserver": MSSQL, "clickhouse": CLICKHOUSE}
 START = datetime.datetime(2026, 1, 1)
@@ -106,6 +109,30 @@ def clickhouse(sql, database="default"):
     if done.returncode:
         raise RuntimeError(done.stderr)
     return done.stdout.strip("\n")
+
+
+def delta(what, folder, **more):
+    """A Delta table made or changed by delta-rs."""
+    done = subprocess.run([DELTA_PYTHON, "-B", str(HERE / "record_delta.py"), what, str(folder)],
+                          input=json.dumps(more), text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stderr)
+    return done.stdout
+
+
+def delta_count(folder):
+    """The rows of a table, as its log has them."""
+    files = {}
+    for version in sorted((folder / "_delta_log").glob("*.json")):
+        actions = [json.loads(line) for line in version.read_text().splitlines()]
+        for action in sorted(actions, key=lambda a: "add" in a):
+            if "remove" in action:
+                files.pop(action["remove"]["path"], None)
+            elif "add" in action:
+                add = action["add"]
+                gone = (add.get("deletionVector") or {}).get("cardinality", 0)
+                files[add["path"]] = json.loads(add["stats"])["numRecords"] - gone
+    return sum(files.values())
 
 
 def mssql(sql, database="master"):
@@ -281,6 +308,12 @@ class Place:
                 rows[3999] = (None, *bad[1:]) if kind in scenarios.TYPED else (*bad[:2], "n/a", bad[3])
             write_file(d / f"data/orders/2026-01.{ext}", ORDER, rows)
             write_file(d / f"data/customers/2026-01.{ext}", CUSTOMER, customers())
+        elif kind == "delta":
+            rows = orders(1, ORDERS)
+            if self.name == "save":
+                rows[3999] = (None, *rows[3999][1:])
+            delta("make", d / "lake", feed=self.name in ("follow", "history"),
+                  tables={"orders": rows, "customers": customers()})
         elif kind == "sqlite":
             db = sqlite3.connect(d / "app.db")
             db.executescript(TABLES.format(text="text", time="timestamptz"))
@@ -300,16 +333,17 @@ class Place:
         elif self.name == "save" and kind == "sqlserver":
             self.sql("from", "alter table orders add note nvarchar(20);")
             self.sql("from", "update orders set note = nchar(55296) where id = 4000;")
-        elif self.name == "save" and kind not in scenarios.FILES:
+        elif self.name == "save" and kind not in scenarios.STORED:
             wrong = {"sqlite": "total = 'n/a'", "mysql": "updated_at = '0000-00-00'"}.get(kind, "updated_at = 'infinity'")
             self.sql("from", f"update orders set {wrong} where id = 4000")
         self.upload()
 
     def upload(self):
         """Files of the source to the bucket, if they belong there."""
-        if self.s3 and self.source in scenarios.FILES:
-            for path in (self.dir / "data").rglob("*.*"):
-                key = "raw/" + str(path.relative_to(self.dir / "data"))
+        if self.s3 and self.source in scenarios.STORED:
+            local = self.dir / ("lake" if self.source == "delta" else "data")
+            for path in local.rglob("*.*"):
+                key = "raw/" + str(path.relative_to(local))
                 self.s3.put_object(Bucket=BUCKET, Key=key, Body=path.read_bytes())
 
     def download(self):
@@ -330,6 +364,12 @@ class Place:
             write_file(d / f"data/visits/country=DE/2026-02.{ext}", ("id", "day", "amount"), [(6, "2026-02-05", "20.00")])
         elif kind in scenarios.FILES:
             write_file(d / f"data/orders/2026-02.{ext}", ORDER, [ADDED, CHANGED])
+            self.upload()
+        elif kind == "delta":
+            if self.name == "added":
+                delta("add", d / "lake", added=ADDED)
+            else:
+                delta("change", d / "lake", added=ADDED, changed=CHANGED[3])
             self.upload()
         elif kind in scenarios.SERVERS:
             run = {"postgres": psql, "mysql": mysql, "sqlserver": mssql, "clickhouse": clickhouse}[kind]
@@ -352,6 +392,10 @@ class Place:
             db.close()
 
     def count(self, table):
+        if self.to == "delta":
+            if self.s3:
+                self.download()
+            return delta_count(self.dir / ("out" if self.s3 else "warehouse") / table)
         if self.to in scenarios.FILES:
             if self.s3:
                 self.download()
@@ -399,6 +443,12 @@ class Place:
         if kind == "sqlserver":
             found = mssql(text, self.dbs[0 if side == "from" else -1][1])
             return found.split("\t") if found else None
+        if kind == "delta":  # Only the query that compares both sides, after a move.
+            import pyarrow.compute as pc
+
+            rows = duckdb.connect().execute(
+                f"select count(*), max(id), sum(total) from read_parquet('{self.dir}/lake/orders/*.parquet')").fetchone()
+            return rows
         name = dict(sqlite="app.db", duckdb="shop.duckdb") if side == "from" else dict(sqlite="copy.db", duckdb="warehouse.duckdb")
         db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
         row = None
@@ -463,6 +513,7 @@ def expected(name):
         "all": ("orders", ORDERS, ORDERS - 9), "whole": ("orders", ORDERS, ORDERS - 9),
         "large": ("orders", ORDERS, ORDERS - 9), "move": ("orders", ORDERS, ORDERS), "keep": ("orders", ORDERS, ORDERS + 1),
         "changed": ("orders", ORDERS, ORDERS + 1), "new": ("orders", ORDERS, ORDERS + 1),
+        "added": ("orders", ORDERS, ORDERS + 1),
         "follow": ("orders", ORDERS, ORDERS - 9), "history": ("orders", ORDERS, ORDERS + 12),
         "files": ("orders", ORDERS, ORDERS + 2), "update": ("orders", ORDERS, ORDERS + 1),
         "one": ("sales", 5, 6), "columns": ("customer_names", CUSTOMERS, CUSTOMERS),
@@ -482,7 +533,7 @@ def record(base, name, source, to):
             variable = scenarios.SERVERS[source][0]
             wrong = {variable: re.sub(r"(://[^:/@]*):[^@]*@", r"\1:wrong@", place.env[variable])}
             out["bad"] = place.show(f"elver check {file}", wrong, (1, 2))
-        elif name == "cloud" and source in scenarios.FILES:
+        elif name == "cloud" and source in scenarios.STORED:
             out["bad"] = place.show(f"elver check {file}", {"AWS_SECRET_ACCESS_KEY": "wrong"}, (1, 2))
         else:
             path = re.search(r'path: "?([\w.]+)', text)[1]
@@ -493,7 +544,7 @@ def record(base, name, source, to):
         out["plan"] = place.show(f"elver plan {file}")
         out["run"] = place.show(f"elver run {file}")
         table, first, second = expected(name)
-        if name == "whole" and to in scenarios.FILES:
+        if name == "whole" and to in scenarios.STORED:
             table = {"postgres": "public.", "duckdb": "main.", "sqlserver": "dbo."}.get(source, "") + table
         if source in scenarios.FILES and name in ("all", "folders", "split", "cloud"):
             second = ORDERS + 2
@@ -504,7 +555,7 @@ def record(base, name, source, to):
             out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
         if name == "save":
             out["errors"] = place.show(f"elver errors {file} orders")
-            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED:
+            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED | {"delta"}:
                 raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
         if name == "move":
             place.finish()
@@ -652,7 +703,7 @@ def main():
     templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse))
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse, delta))
                     for s, t in pairs}
             found = {key: run.result() for key, run in runs.items()}
             if some:

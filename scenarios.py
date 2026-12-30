@@ -7,7 +7,7 @@ file that was not run.
 import re
 
 NAMES = {
-    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "duckdb": "DuckDB",
+    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "delta": "Delta Lake", "duckdb": "DuckDB",
     "excel": "Excel files", "json": "JSON files", "lines": "Fixed-width and logfmt", "mysql": "MySQL", "parquet": "Parquet files",
     "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
@@ -19,13 +19,14 @@ SERVERS = {
     "postgres": ("PG_URL", "postgres://user:password@localhost:5432/shop"),
     "sqlserver": ("MSSQL_URL", "sqlserver://user:password@localhost:1433/shop"),
 }
-FOLLOWED = {"mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
-SEPARATE = {"clickhouse"}  # Each table commits on its own: no `together` as a destination.
-UNKEYED = {"clickhouse", "duckdb"}  # Their tables often have no key to tell.
+FOLLOWED = {"delta", "mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
+STORED = FILES | {"delta"}  # In folders and object stores.
+SEPARATE = {"clickhouse", "delta"}  # Each table commits on its own: no `together` as a destination.
+UNKEYED = {"clickhouse", "delta", "duckdb"}  # Their tables often have no key to tell.
 TEXT = {"csv", "json", "lines"}  # Their files are text, and do not say which types they hold.
 GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
 TYPED = FILES - GUESSED  # Their files say which types they hold.
-NEWER = {"arrow", "avro", "clickhouse", "excel", "lines", "sqlserver"}  # No download yet.
+NEWER = {"arrow", "avro", "clickhouse", "delta", "excel", "lines", "sqlserver"}  # No download yet.
 
 
 def ending(connector):
@@ -37,6 +38,7 @@ FROM = {
     **dict.fromkeys(FILES, "{ path: data }"),
     "lines": "{ path: data, format: logfmt }",
     "clickhouse": "{ url: ${CH_URL} }",
+    "delta": "{ path: lake }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
 }
@@ -44,6 +46,7 @@ TO = {
     **dict.fromkeys(FILES, "{ path: out }"),
     "lines": "{ path: out, format: logfmt }",
     "clickhouse": "{ url: ${CH_URL} }",
+    "delta": "{ path: warehouse }",
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
@@ -53,11 +56,13 @@ OWN = {
     **dict.fromkeys(["arrow", "avro", "parquet"], "from: { nanoseconds: cut }"),
     "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
     "lines": "from: { duplicate_keys: last }",
+    "delta": "from: { key: id }",
     **dict.fromkeys(["clickhouse", "duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
 }
 OWN_TO = {
     **dict.fromkeys(FILES, "to: { partition_by: country }"),
     "clickhouse": "to: { lock_timeout: 60 }",
+    "delta": "to: { partition_by: country }",
     "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
     "sqlserver": "to: { lock_timeout: 60 }",
 }
@@ -67,6 +72,7 @@ LABELS = {
     "all": "everything each time",
     "changed": "new and changed rows",
     "new": "new rows only",
+    "added": "rows added since the last run",
     "follow": "every change, with deletes",
     "history": "the history of every change",
     "files": "only new files",
@@ -99,6 +105,7 @@ def possible(name, source, to):
         "all": True,
         "changed": not from_files and not to_files,
         "new": not from_files,
+        "added": source == "delta",
         "follow": source in FOLLOWED and not to_files,
         "history": source in FOLLOWED,
         "files": from_files,
@@ -108,12 +115,12 @@ def possible(name, source, to):
         "whole": not from_files,
         "move": not from_files and not to_files and to not in SEPARATE,
         "columns": True,
-        "rows": not from_files,
+        "rows": not from_files and source != "delta",  # No `where` yet.
         "large": not from_files and not to_files,
         "values": from_files,
         "folders": to_files,
         "split": to_files,
-        "cloud": from_files or to_files,
+        "cloud": source in STORED or to in STORED,
         "skip": source in GUESSED,
         "save": True,
     }[name]
@@ -153,7 +160,7 @@ def pipeline(name, source, to):
         rest = "settings: { read: { cursor: id }, write: append }"
     elif name == "follow":
         rest = "settings: { read: resume, write: merge, together: true }"
-    elif name == "history" or name == "files":
+    elif name in ("history", "files", "added"):
         rest = "settings: { read: resume, write: append }"
     elif name == "update":
         rest = "settings: { read: resume, write: merge }"
@@ -188,6 +195,12 @@ def pipeline(name, source, to):
     elif name == "save":
         rest = "settings: { errors: true }"
 
+    if source == "delta" and name in ("changed", "follow", "history", "keep", "large", "save", "move"):
+        # A Delta table has no primary key, so `key` is set under the source.
+        if name in ("follow", "history", "large", "save") or "write: merge" in rest:
+            settings = "{ path: lake, key: id }"
+        rest = rest.replace(key, "") if key else rest
+        streams = streams.replace("\n  - orders: { key: id }", " [orders]")
     if to in SEPARATE:
         rest = rest.replace(", together: true", "")
 
@@ -203,10 +216,10 @@ def pipeline(name, source, to):
     elif name == "split":
         target = "\n    " + "\n    ".join(folder(to, "out") + ["max_file_rows: 2000"])
     elif name == "cloud":
-        if source in FILES:
-            settings = FROM[source].replace("data", "s3://acme-lake/raw")
-        if to in FILES:
-            target = TO[to].replace("out", "s3://acme-lake/shop")
+        if source in STORED:
+            settings = (settings or FROM[source]).replace("data", "s3://acme-lake/raw").replace("path: lake", "path: s3://acme-lake/raw")
+        if to in STORED:
+            target = TO[to].replace("out", "s3://acme-lake/shop").replace("path: warehouse", "path: s3://acme-lake/shop")
         rest = "storage:\n  s3://acme-lake: { region: eu-central-1 }"
     if settings:
         top = f"from: {{ {source}: {settings} }}"

@@ -3,6 +3,9 @@
 @when from=databases
 This loads two tables from {{from}} into {{to}}. Save it as `{{file}}`.
 
+@when from=delta
+Each folder in `lake` is one table.
+
 @when from=files
 This loads two tables from {{from}} into {{to}}. Each subfolder of `data` is one table. Save it as `{{file}}`.
 
@@ -112,6 +115,17 @@ They go under `to`, next to the name of the connector.
 - **`GEOMETRY` and `VARIANT` columns** are refused. Leave them out, or convert them in a view.
 - **Views** are read by one lane.
 
+@when from=delta
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **No `where` yet.**
+- **A Delta table has no primary key.** Name the `key` under `delta` if you want to merge.
+- **Updates and deletes** are loaded by `read: resume` only with a Change Data Feed and `key`. Without them, it stops after an update or delete, with `read in full again`. [Details](delta.html#resume-from-the-last-version)
+- **`void`, `interval` and `variant` columns** are refused.
+- **A read that loses files to `VACUUM`** starts again.
+
+@when from=delta to=delta
+- **A table cannot be loaded into itself.** Name another folder.
+
 @when from=duckdb to=duckdb
 - **One file cannot be both** source and destination.
 
@@ -196,6 +210,14 @@ They go under `to`, next to the name of the connector.
 - **Materialized views** on a target do not see the rows that Elver loads.
 - **`Array`, `Map`, `Tuple`, `JSON` and computed columns** of an existing table cannot be written.
 - **Dates and timestamps** go from 1900 to 2299.
+
+@when to=delta
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **Tables are not committed together,** because each has a log of its own.
+- **`merge` needs deletion vectors** and no Change Data Feed. New tables are made that way. [What is refused](delta.html#what-is-refused)
+- **The keys of a merge** stay in memory until its commit.
+- **The type of a column** never changes.
+- **Old files** stay until another program runs `VACUUM`.
 
 @when to=sqlserver
 - **No download yet:** [build this connector from source](install.html#build-from-source).
@@ -289,7 +311,13 @@ What each type becomes on this route. Values are never rounded or cut.
 @when from=files
 - [Files in a cloud or on the web](cloud.html)
 
-@when from=databases to=files
+@when from=delta
+- [Files in a cloud](cloud.html)
+
+@when from=sql to=delta
+- [Files in a cloud](cloud.html)
+
+@when from=sql to=files
 - [Files in a cloud](cloud.html)
 
 - [Bad rows](bad-rows.html): allow, save and correct them

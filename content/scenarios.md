@@ -14,6 +14,9 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 @when from=clickhouse,duckdb
 - **`key: id`** says which rows are the same. {{from}} tables often have no primary key to tell.
 
+@when from=delta
+- **`key: id`** under `delta` says which rows are the same. A Delta table has no primary key.
+
 - **Deleted rows stay** in {{to}}. Load everything now and then to remove them.
 - **Late rows:** the last five minutes are read again on each run, so a row that arrives a little late is not missed.
 
@@ -30,11 +33,18 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 - **Good for** rows that never change, such as events and logs.
 - **It does not see** rows that were changed or deleted, or that arrive late with a lower `id`.
 
-@when from=clickhouse,duckdb
+@when from=clickhouse,delta,duckdb
 - **The newest row waits** for the next run, because {{from}} does not say that `id` is unique. No row is loaded twice.
 
 @when from=mysql,postgres,sqlite,sqlserver
 - **Use a unique column.** If several rows can share the newest value, they wait for the next run, so that none is missed.
+
+# added
+title: Rows added since the last run
+Each run adds the rows that were written to the tables since the version that the last run read.
+
+- **It needs** no column that grows.
+- **If rows were updated or deleted,** it stops with `read in full again`. With a Change Data Feed and `key`, [every change](#follow) can be loaded.
 
 # follow
 title: Every change, with deletes
@@ -45,6 +55,11 @@ The first run copies the tables. Each later one loads every insert, update and d
 
 @when from=sqlserver
 - **This is CDC,** through Change Tracking: {{from}} says which rows changed, and the tables are not searched for them.
+
+@when from=delta
+- **This is CDC,** through the Change Data Feed of each table.
+- **It needs** `delta.enableChangeDataFeed` on each table, and `key` under `delta`.
+- **If `VACUUM` or the cleaning of the log removes** versions that were not loaded, Elver stops with `read in full again`.
 
 @when from=postgres
 - **It needs** a few settings in Postgres first: [prepare Postgres](postgres.html#cdc).
@@ -57,6 +72,9 @@ The first run copies the tables. Each later one loads every insert, update and d
 
 @when from=mysql,postgres to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** lets all tables share one place in the log, and commits their changes at once.
+
+@when from=delta to=mysql,postgres,sqlite,sqlserver,duckdb
+- **`together: true`** commits the changes of all tables at once.
 
 @when from=sqlserver to=mysql,postgres,sqlite,sqlserver,duckdb
 - **`together: true`** is for tables that belong together: each commit then holds whole transactions.
@@ -77,7 +95,7 @@ The first run copies the tables. Each later one loads every insert, update and d
 
 # history
 title: The history of every change
-@when from=mysql,postgres
+@when from=mysql,postgres,delta
 Each run adds one row for every insert, update and delete since the last one.
 
 @when from=sqlserver
@@ -87,6 +105,10 @@ Each run adds one row for every row that was inserted, updated or deleted since 
 
 @when from=mysql,postgres
 - **This is CDC:** the changes are read from the log of {{from}}.
+
+@when from=delta
+- **This is CDC,** through the Change Data Feed of each table.
+- **It needs** `delta.enableChangeDataFeed` on each table, and `key` under `delta`.
 
 @when from=sqlserver
 - **This is CDC,** through Change Tracking.
@@ -142,6 +164,9 @@ title: The whole database
 @when from=clickhouse
 `streams: all` takes every table of the database in the address. Without a database there, it takes those of all databases of the server, except its own.
 
+@when from=delta
+`streams: all` takes every table in the folder.
+
 @when from=duckdb
 `streams: all` takes every table of every schema. `streams: ["main.*"]` takes one schema.
 
@@ -159,6 +184,18 @@ title: The whole database
 
 @when to=clickhouse
 - **Each table** commits on its own, because ClickHouse has no transactions.
+
+@when to=delta
+- **Each table** commits on its own, because every Delta table has a log of its own.
+
+@when from=postgres to=delta
+- **Folder names keep their schema,** as in `warehouse/public.orders`. To choose a name, list the table with `as`.
+
+@when from=duckdb to=delta
+- **Folder names keep their schema,** as in `warehouse/main.orders`. To choose a name, list the table with `as`.
+
+@when from=sqlserver to=delta
+- **Folder names keep their schema,** as in `warehouse/dbo.orders`. To choose a name, list the table with `as`.
 
 @when from=postgres to=postgres
 - **Schemas stay:** `public.orders` arrives as `public.orders`, and `billing.invoices` as `billing.invoices`.
@@ -273,7 +310,7 @@ The load is split into several commits. After a failure, the next run continues 
 - **The rows appear** in {{to}} at the end, when all of them have arrived.
 - **The parts are read at different moments.** Leave `profile` out if the whole table has to be from one moment.
 
-@when from=clickhouse,duckdb
+@when from=clickhouse,delta,duckdb
 - **`key: id`** gives the load an order to continue in.
 
 # values
@@ -304,13 +341,13 @@ Begins a new file after 2,000 rows. All files of a load appear in one step.
 # cloud
 title: Files in RustFS, MinIO or S3 (beta)
 
-@when from=files to=files
+@when from=stored to=stored
 Reads from one folder of a bucket, and writes to another. Nothing else in the file changes.
 
-@when from=files to=databases
+@when from=stored to=sql
 Reads the files of a bucket instead of a folder on this machine. Nothing else in the file changes.
 
-@when from=databases to=files
+@when from=sql to=stored
 Writes to a bucket instead of a folder on this machine. Nothing else in the file changes.
 
 - **Beta** means that Amazon S3 is tested with servers that act like it, and not in the cloud itself. [What is tested](cloud.html).
@@ -341,7 +378,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=guessed
 - **Bad here:** an order whose `total` is not a number.
 
-@when from=typed
+@when from=delta,typed
 - **Bad here:** an order without the `id` that `key` asks for.
 
 @when from=sqlite
@@ -374,7 +411,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when to=mysql,postgres,sqlite,sqlserver,duckdb
 - **Both tables change** in the same commit.
 
-@when to=clickhouse
+@when to=clickhouse,delta
 - **`orders_errors`** is a table of its own, with its own commit.
 
 @when to=sqlserver

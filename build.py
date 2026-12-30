@@ -219,6 +219,8 @@ SETS = {
     "guessed": sorted(scenarios.GUESSED),
     "typed": sorted(scenarios.TYPED),
     "databases": sorted(set(scenarios.NAMES) - scenarios.FILES),
+    "stored": sorted(scenarios.STORED),
+    "sql": sorted(set(scenarios.NAMES) - scenarios.STORED),
 }
 
 
@@ -336,7 +338,7 @@ def options(which, source, to):
             "write: merge" if merges else "write: append", page + "write")
         if merges:
             add("key", "The columns that identify a row, for `merge`.",
-                "the primary key of the source" if source not in scenarios.FILES else f"`key` under `{source}`",
+                "the primary key of the source" if source not in scenarios.STORED else f"`key` under `{source}`",
                 "key: [order_id, line]", page + "key")
         add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
         add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`, or `1000` with `errors`",
@@ -349,7 +351,7 @@ def options(which, source, to):
             add("to", f"Settings of {SHORT[to]} for this table alone. Only under a table.",
                 "those at the top of the file", scenarios.OWN_TO[to], page + "from-and-to")
     elif which == "load":
-        if merges:
+        if merges and to != "delta":
             add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
         if both:
             add("profile", "How often to commit.", "`auto`", "profile: large", page + "profile")
@@ -357,7 +359,7 @@ def options(which, source, to):
             page + "parallelism")
         add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
             page + "name")
-        if source in scenarios.FILES or to in scenarios.FILES:
+        if source in scenarios.STORED or to in scenarios.STORED:
             add("storage", "Logins and servers for files in a cloud or on the web. It stands at the top of the file.",
                 "found where the tools of each cloud keep them", "storage: { s3://acme-lake: { region: eu-central-1 } }",
                 "cloud.html#settings")
@@ -411,6 +413,7 @@ NEXT = {
     "split": "The next run loads everything again", "cloud": "The next run loads everything again",
     "values": "The next run, after a folder for another country was added",
     "keep": CHANGED, "changed": CHANGED, "new": CHANGED, "follow": CHANGED, "history": CHANGED,
+    "added": "The next run, after one order was added",
     "files": "The next run, after one file with two rows was added",
     "update": "The next run, after one file with two rows was added",
     "one": "The next run, after one file was added",

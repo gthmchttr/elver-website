@@ -8,7 +8,7 @@ WORDS = {"read": "Reading", "write": "Writing"}
 # The connector of fixed-width and logfmt files has numbers for each of the two.
 PARTS = {"lines": ["fixed", "logfmt"]}
 CALLED = {
-    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "duckdb": "DuckDB", "excel": "Excel files",
+    "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "delta": "Delta Lake", "duckdb": "DuckDB", "excel": "Excel files",
     "json": "JSON files", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
     "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
@@ -36,7 +36,7 @@ def group(connector, side, caption):
             out += f'<td colspan="4">{m["stopped"]}</td></tr>'
             continue
         out += (f'<td class="time" style="--part:{100 * m["wall"] / slowest:.0f}%">{seconds(m["wall"])}</td>'
-                f'<td>{per_second(rows / m["wall"])}</td><td>{seconds(m["cpu"])}</td>'
+                f'<td>{per_second(rows / m["wall"])}</td><td>{seconds(m["cpu"]) if "cpu" in m else "not measured"}</td>'
                 f'<td>{max(round(m["peak"]), 1):,} MB</td></tr>')
     return out + "</tbody>"
 

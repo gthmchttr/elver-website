@@ -26,6 +26,7 @@ A table is split into parts that do not overlap, and several parts move at the s
 | ClickHouse | Parts of a table, and ranges of rows in a part | Each lane has its own connection |
 | MySQL | Ranges of the primary key | Each lane has its own connection |
 | SQL Server | Ranges of the first column of an index | Each lane has its own connection |
+| Delta Lake | Files and row groups. One lane for a Change Data Feed | Lanes write files, and one commit adds them |
 | DuckDB | Ranges of row numbers | Lanes fill one staging table together |
 | SQLite | Ranges of row numbers | One lane, because SQLite allows one writer |
 | CSV, JSON | Parts of a large plain file, or several files | Lanes fill one file together |
@@ -50,6 +51,8 @@ Run the pipeline again. The next run finds out what happened and carries on.
 MySQL ends a transaction whenever a table is made or changed. New tables and replaced ones are therefore filled under another name, and one `RENAME TABLE` puts all of them in place. That is the commit.
 
 In a database, the receipts live in a small table called `_etl_commits`. Next to files, they live in the folder `.elver`. Keep them: they are how Elver knows what is already there.
+
+A Delta table keeps its receipts in its own log, in the same commit as the rows.
 
 SQL Server can change its tables within a transaction, so tables, rows and receipts are committed in one, from staging tables that are filled first.
 
