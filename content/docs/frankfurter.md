@@ -4,7 +4,7 @@ kind: docs
 lead: Loads exchange rates of central banks from [Frankfurter](https://frankfurter.dev). It needs no key, and only reads.
 about: exchange rates, currencies, central banks
 ---
-> **Beta.** Tested with answers as the services document them, not yet on the services themselves. **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
+> **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
 
 ## A pipeline
 
@@ -26,7 +26,7 @@ elver run rates.yaml
 | Stream | Columns | Key |
 |---|---|---|
 | `rates` | `date` (date), `base` (text), `currency` (text), `rate` (numeric) | `date`, `base`, `currency` |
-| `currencies` | `currency` (text), `iso_numeric` (text), `name` (text), `symbol` (text), `subunit_to_unit` (int), `type` (text), `start_date` (date), `end_date` (date) | `currency` |
+| `currencies` | `currency` (text), `iso_numeric` (text), `name` (text), `symbol` (text), `subunit_to_unit` (decimal(38,0)), `type` (text), `start_date` (date), `end_date` (date) | `currency` |
 
 - **`rate`** has exactly the digits that the service sends. One `base` is `rate` of `currency`.
 - **On days without rates,** such as most weekends and holidays, there are no rows.

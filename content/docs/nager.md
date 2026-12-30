@@ -5,7 +5,7 @@ kind: docs
 lead: Loads public holidays from version 4 of the [Nager.Date](https://nagerholidays.com) API. It needs no key, and only reads.
 about: public holidays, calendar
 ---
-> **Beta.** Tested with answers as the services document them, not yet on the services themselves. **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
+> **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
 
 ## A pipeline
 

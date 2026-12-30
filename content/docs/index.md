@@ -9,7 +9,7 @@ about: every page of the docs
 
 ## Web APIs
 
-Four connectors load from web APIs. They are sources only, and go into every destination. **Beta, not in version 0.1.0:** [build from source](install.html#build-from-source).
+Four connectors load from web APIs. They are sources only, and go into every destination. Open-Meteo and `rest` are beta. **Not in version 0.1.0:** [build from source](install.html#build-from-source).
 
 - [Frankfurter](frankfurter.html): exchange rates of central banks.
 - [Nager.Date](nager.html): public holidays.
