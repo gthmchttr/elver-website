@@ -172,7 +172,7 @@ settings: { errors: true }
 
 ## together
 
-Whether the tables are loaded as one. Files, Delta tables and topics of Kafka cannot be written this way.
+Whether the tables are loaded as one. Files, Delta tables, Iceberg tables and topics of Kafka cannot be written this way.
 
 @accepts together
 

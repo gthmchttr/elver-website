@@ -1,5 +1,5 @@
 title: Speed
-description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, Delta Lake, DuckDB, Excel, JSON, Kafka, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
+description: How fast Elver reads and writes Arrow, Avro, ClickHouse, CSV, Delta Lake, DuckDB, Excel, Iceberg, JSON, Kafka, fixed-width, logfmt, MySQL, Parquet, Postgres, SQL Server and SQLite, compared with other tools.
 kind: docs
 lead: How fast each connector reads and writes 6 million rows, next to other tools that do the same work. Excel files have 1 million rows. The tables show where another tool is faster.
 about: every connector, and how it was measured
@@ -16,6 +16,7 @@ about: every connector, and how it was measured
 
 - **Reading** is from the source into nothing. Elver passes the rows to a test program that counts and drops them. A library keeps them all in memory, and a database program writes them to `/dev/null`.
 - **Writing** is from memory into the destination. For Elver, a test program sends an uncompressed Arrow file from memory. A library starts from an Arrow table in memory, and a database program from a CSV or tab-separated file in memory.
+- **Iceberg** is measured from and to Parquet files on a local disk. Reading is from a table into a Parquet file, and writing from a Parquet file into a table. Spark's time includes its start.
 - **Time** of a command is from its start to its end, and Elver is timed as a whole command, with its start-up. A library is timed for the call alone, without start-up and loading the library. It is the median of three runs. A run that takes longer than 2.5 minutes, or needs more memory than the machine has, is stopped.
 - **CPU** is the processor time of the tool and of the database server.
 - **Memory** is the most used at one time, without the database server. For writing, the rows to be written are not counted.

@@ -30,6 +30,9 @@ Each run loads the rows whose `updated_at` is above the last value. Rows that ex
 @when from=delta
 - **`key: id`** under `delta` says which rows are the same. A Delta table has no primary key.
 
+@when from=iceberg
+- **`key: id`** under `iceberg` says which rows are the same. These tables have no identifier fields.
+
 - **Deleted rows stay** in {{to}}. Load everything now and then to remove them.
 - **Late rows:** the last five minutes are read again on each run, so a row that arrives a little late is not missed.
 
@@ -49,7 +52,7 @@ Each run adds the rows whose `id` is above the last one, and leaves the others a
 - **Good for** rows that never change, such as events and logs.
 - **It does not see** rows that were changed or deleted, or that arrive late with a lower `id`.
 
-@when from=clickhouse,delta,duckdb
+@when from=clickhouse,delta,duckdb,iceberg
 - **The newest row waits** for the next run, because {{from}} does not say that `id` is unique. No row is loaded twice.
 
 @when from=mysql,postgres,sqlite,sqlserver
@@ -60,6 +63,9 @@ title: Rows added since the last run
 @when from=delta
 Each run adds the rows that were written to the tables since the version that the last run read.
 
+@when from=iceberg
+Each run adds the rows that were added to the tables since the snapshot that the last run read.
+
 @when from=kafka
 Each run adds the messages that came since the last one. The destination keeps the offsets.
 
@@ -68,6 +74,10 @@ Each run adds the messages that came since the last one. The destination keeps t
 @when from=kafka
 - **Run it as often as you need new rows,** or [keep it running](follow.html). A run ends at the last message that was there when it began.
 - **If messages expired** before they were loaded, Elver stops and asks for a full load.
+
+@when from=iceberg
+- **If rows were changed or deleted,** it stops with `read in full again`.
+- **If snapshots expired** before they were loaded, it stops too.
 
 @when from=delta
 - **If rows were updated or deleted,** it stops with `read in full again`. With a Change Data Feed and `key`, [every change](#follow) can be loaded.
@@ -217,6 +227,9 @@ title: The whole database
 @when from=delta
 `streams: all` takes every table in the folder.
 
+@when from=iceberg
+`streams: all` takes every table of the namespace in `namespace`. Without `namespace`, it takes those of all namespaces of the catalog.
+
 @when from=duckdb
 `streams: all` takes every table of every schema. `streams: ["main.*"]` takes one schema.
 
@@ -243,6 +256,18 @@ title: The whole database
 
 @when to=delta
 - **Each table** commits on its own, because every Delta table has a log of its own.
+
+@when to=iceberg
+- **Each table** commits on its own.
+
+@when from=postgres to=iceberg
+- **A schema becomes a namespace:** `public.orders` arrives in the namespace `public`, not in `warehouse`. To choose, list the table with `as`.
+
+@when from=duckdb to=iceberg
+- **A schema becomes a namespace:** `main.orders` arrives in the namespace `main`, not in `warehouse`. To choose, list the table with `as`.
+
+@when from=sqlserver to=iceberg
+- **A schema becomes a namespace:** `dbo.orders` arrives in the namespace `dbo`, not in `warehouse`. To choose, list the table with `as`.
 
 @when from=postgres to=delta
 - **Folder names keep their schema,** as in `warehouse/public.orders`. To choose a name, list the table with `as`.
@@ -351,7 +376,7 @@ Loads the orders for which a condition is true, and all customers. {{from}} appl
 - **For all tables at once,** write `where` at the top, next to the address or file.
 - **`elver plan` shows the condition** and has {{from}} check it, before anything moves.
 
-@when to=clickhouse,delta,duckdb,mysql,postgres,sqlite,sqlserver
+@when to=clickhouse,delta,iceberg,duckdb,mysql,postgres,sqlite,sqlserver
 - **With `write: merge` or `append`,** a row that no longer matches stays in {{to}}. Only `replace` removes it.
 
 @when to=kafka
@@ -369,7 +394,7 @@ The load is split into several commits. After a failure, the next run continues 
 - **The rows appear** in {{to}} at the end, when all of them have arrived.
 - **The parts are read at different moments.** Leave `profile` out if the whole table has to be from one moment.
 
-@when from=clickhouse,delta,duckdb
+@when from=clickhouse,delta,duckdb,iceberg
 - **`key: id`** gives the load an order to continue in.
 
 # values
@@ -437,7 +462,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=guessed,kafka
 - **Bad here:** an order whose `total` is not a number.
 
-@when from=delta,typed
+@when from=delta,iceberg,typed
 - **Bad here:** an order without the `id` that `key` asks for.
 
 @when from=sqlite
@@ -464,7 +489,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when from=excel
 - **Each bad row is kept** as a JSON object of its cells, with the file, the row and the reason.
 
-@when from=clickhouse,delta,duckdb,mysql,postgres,sqlite,sqlserver
+@when from=clickhouse,delta,duckdb,iceberg,mysql,postgres,sqlite,sqlserver
 - **Each bad row is kept** as a JSON object, with the table and the reason.
 
 @when from=kafka
@@ -473,7 +498,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 @when to=mysql,postgres,sqlite,sqlserver,duckdb
 - **Both tables change** in the same commit.
 
-@when to=clickhouse,delta
+@when to=clickhouse,delta,iceberg
 - **`orders_errors`** is a table of its own, with its own commit.
 
 @when to=sqlserver

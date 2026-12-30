@@ -249,7 +249,7 @@ def delta_types(folder):
     raise ValueError(f"{folder} has no columns")
 
 
-def record(place, psql, mysql, mssql, clickhouse, delta, kafka):
+def record(place, psql, mysql, mssql, clickhouse, delta, kafka, iceberg):
     """[source type or value, example, result] for each type."""
     source, to = place.source, place.to
     if source in ("arrow", "avro"):
@@ -277,6 +277,9 @@ def record(place, psql, mysql, mssql, clickhouse, delta, kafka):
     elif source == "delta":
         shown = json.loads(delta("types", place.dir / "lake"))
         settings = "{ path: lake/types }"
+    elif source == "iceberg":
+        shown = json.loads(iceberg("types"))
+        settings = scenarios.FROM[source]
     elif source == "excel":
         record_files.excel_write(place.dir / "types.xlsx", [("Sheet1", [
             [f"c{i}" for i in range(len(CELLS))], [cell for _, _, cell, _ in CELLS]])])
@@ -343,6 +346,8 @@ def record(place, psql, mysql, mssql, clickhouse, delta, kafka):
         [value] = json.loads(kafka("values", place.prefix + copy, topic="types"))
         row = json.loads(value, parse_float=Number)
         result = [text(row[f"c{i}"]) for i in range(len(shown))]
+    elif to == "iceberg":
+        result = json.loads(iceberg("columns", table="warehouse.types"))
     elif to == "delta":
         result = delta_types(place.dir / "warehouse/types")
     elif to == "csv":

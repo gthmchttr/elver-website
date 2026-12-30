@@ -49,7 +49,7 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 
 - **CSV and JSON rows** are kept exactly as they stand in the file.
 - **Rows of fixed-width and logfmt files** are saved in logfmt files.
-- **Rows of Arrow, Avro, Excel and Parquet files, of Delta tables and of databases, and messages of Kafka,** are kept as JSON objects.
+- **Rows of Arrow, Avro, Excel and Parquet files, of Delta and Iceberg tables and of databases, and messages of Kafka,** are kept as JSON objects.
 
 ## Correct and load them
 
@@ -64,7 +64,7 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 ## Good to know
 
 - **In databases,** bad rows are saved in the same commit as the good ones.
-- **In Delta Lake and ClickHouse,** they are in a table of their own, with its own commit.
+- **In Delta Lake, Iceberg and ClickHouse,** they are in a table of their own, with its own commit.
 - **In Kafka,** they are messages in the topic `orders_errors`, added again by each run that finds them.
 - **In files,** they are written just before the good ones. If a load is interrupted between the two, a bad row can be there twice, but none is lost.
 - **With `write: replace`,** the saved rows are replaced too, so they are always those of the last load.

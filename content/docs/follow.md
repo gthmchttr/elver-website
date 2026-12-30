@@ -43,6 +43,7 @@ Elver loads in rounds. Each round is a run like any other, with the same commits
 | Databases and Kafka | `10s` |
 | Folders of files | `5m` or more. Each round with new rows adds files |
 | Delta Lake | `5m` or more. Each round with new rows adds a version |
+| Iceberg | `5m` or more. Each round with new rows adds a snapshot |
 
 With a cursor and `write: merge`, rows that arrive late, with a value that was already loaded, can take up to 5 minutes.
 

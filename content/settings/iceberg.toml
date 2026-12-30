@@ -1,0 +1,138 @@
+[[both]]
+name = "catalog"
+meaning = "The address of an Iceberg REST catalog, such as Polaris, Lakekeeper, Nessie or Unity Catalog."
+accepts = [
+  '''An address: `https://catalog.example.com/api/catalog`, with or without `/v1`''',
+  '''`http://` needs `allow_http`''',
+]
+example = "catalog: https://catalog.example.com/api/catalog"
+
+[[both]]
+name = "warehouse"
+default = "none"
+meaning = "Which warehouse of the catalog, if it has several."
+accepts = [
+  '''The name that the catalog gives it: `warehouse: lake`''',
+]
+example = "warehouse: lake"
+
+[[both]]
+name = "namespace"
+default = "when reading, all namespaces"
+meaning = "The namespace of streams that have none. A stream `raw.orders` is the table `orders` in `raw`, whatever this says."
+accepts = [
+  '''A name: `namespace: sales`''',
+  '''A namespace within another, with a dot: `namespace: sales.raw`''',
+]
+example = "namespace: sales"
+
+[[both]]
+name = "token"
+default = "no token"
+meaning = "A bearer token for the catalog."
+accepts = [
+  '''Any text. Take it from an environment variable: `token: ${CATALOG_TOKEN}`''',
+]
+example = "token: ${CATALOG_TOKEN}"
+
+[[both]]
+name = "client_id"
+default = "none"
+meaning = "The application that gets its tokens by OAuth. New tokens are fetched before the old ones end."
+accepts = [
+  '''Any text. It goes with `client_secret`''',
+]
+example = '''client_id: elver
+client_secret: ${CATALOG_SECRET}'''
+
+[[both]]
+name = "client_secret"
+default = "none"
+meaning = "The secret of the application."
+accepts = [
+  '''Any text. It goes with `client_id`. Take it from an environment variable''',
+]
+example = '''client_id: elver
+client_secret: ${CATALOG_SECRET}'''
+
+[[both]]
+name = "scope"
+default = "`catalog`"
+meaning = "What the tokens are for."
+accepts = [
+  '''Any text that the catalog knows. In Polaris, a role: `scope: PRINCIPAL_ROLE:ALL`''',
+]
+example = "scope: PRINCIPAL_ROLE:ALL"
+
+[[both]]
+name = "token_url"
+default = "the catalog's own"
+meaning = "The address that gives out the tokens, if it is not the catalog."
+accepts = [
+  '''An address: `https://login.example.com/oauth2/token`''',
+]
+example = "token_url: https://login.example.com/oauth2/token"
+
+[[both]]
+name = "allow_http"
+default = "`false`"
+meaning = "Allows `http://`, where anybody on the way can read the login and change the tables."
+accepts = [
+  '''`true` or `false`''',
+]
+example = "allow_http: true"
+
+[[read]]
+name = "key"
+default = "the identifier fields of the table"
+meaning = "The columns that identify a row."
+accepts = [
+  '''One column: `key: id`''',
+  '''Several columns: `key: [order_id, line]`''',
+  '''One for each table: `key: { orders: id, lines: [order_id, line] }`''',
+]
+example = "key: id"
+
+[[write]]
+name = "compression"
+default = "`zstd`"
+meaning = "How to compress the data files."
+accepts = [
+  '''`zstd`''',
+  '''`snappy`''',
+  '''`gzip`''',
+  '''`lz4`''',
+  '''`none`''',
+]
+example = "compression: snappy"
+
+[[write]]
+name = "partition_by"
+default = "not divided"
+meaning = "How to divide the files of a new table. A table that exists keeps its own. To name another one for it is refused."
+accepts = [
+  '''A column: `partition_by: country`''',
+  '''A part of a time: `year(created)`, `month(created)`, `day(created)` or `hour(created)`''',
+  '''Buckets of a column: `"bucket(16, id)"`''',
+  '''The start of a value: `"truncate(4, code)"`''',
+  '''A list of them: `partition_by: [day(created), "bucket(16, id)"]`''',
+]
+example = "partition_by: month(updated_at)"
+
+[[write]]
+name = "max_file_rows"
+default = "no limit"
+meaning = "Begins a new file after this many rows."
+accepts = [
+  '''`1` or more''',
+]
+example = "max_file_rows: 1000000"
+
+[[write]]
+name = "max_file_size"
+default = "`256MB`"
+meaning = "Begins a new file at about this size."
+accepts = [
+  '''A size: `500KB`, `256MB` or `1GB`''',
+]
+example = "max_file_size: 128MB"

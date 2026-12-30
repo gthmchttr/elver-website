@@ -8,7 +8,7 @@ import re
 
 NAMES = {
     "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "delta": "Delta Lake", "duckdb": "DuckDB",
-    "excel": "Excel files", "json": "JSON files", "kafka": "Kafka", "lines": "Fixed-width and logfmt", "mysql": "MySQL", "parquet": "Parquet files",
+    "excel": "Excel files", "iceberg": "Iceberg", "json": "JSON files", "kafka": "Kafka", "lines": "Fixed-width and logfmt", "mysql": "MySQL", "parquet": "Parquet files",
     "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
 SHORT = {name: called.removesuffix(" files") for name, called in NAMES.items()} | {"lines": "Lines"}
@@ -21,12 +21,12 @@ SERVERS = {
 }
 FOLLOWED = {"delta", "mysql", "postgres", "sqlserver"}  # `read: resume` reads their changes.
 STORED = FILES | {"delta"}  # In folders and object stores.
-SEPARATE = {"clickhouse", "delta", "kafka"}  # Each table commits on its own: no `together` as a destination.
-UNKEYED = {"clickhouse", "delta", "duckdb"}  # Their tables often have no key to tell.
+SEPARATE = {"clickhouse", "delta", "iceberg", "kafka"}  # Each table commits on its own: no `together` as a destination.
+UNKEYED = {"clickhouse", "delta", "duckdb", "iceberg"}  # Their tables often have no key to tell.
 TEXT = {"csv", "json", "lines"}  # Their files are text, and do not say which types they hold.
 GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
 TYPED = FILES - GUESSED  # Their files say which types they hold.
-NEWER = {"arrow", "avro", "clickhouse", "delta", "excel", "kafka", "lines", "sqlserver"}  # No download yet.
+NEWER = {"arrow", "avro", "clickhouse", "delta", "excel", "iceberg", "kafka", "lines", "sqlserver"}  # No download yet.
 
 
 def ending(connector):
@@ -39,6 +39,7 @@ FROM = {
     "lines": "{ path: data, format: logfmt }",
     "clickhouse": "{ url: ${CH_URL} }",
     "delta": "{ path: lake }",
+    "iceberg": '{ catalog: "http://localhost:8181", allow_http: true, namespace: lake }',
     "kafka": '{ brokers: "localhost:9092", value: json }',
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: app.db }", "duckdb": "{ path: shop.duckdb }",
@@ -48,6 +49,7 @@ TO = {
     "lines": "{ path: out, format: logfmt }",
     "clickhouse": "{ url: ${CH_URL} }",
     "delta": "{ path: warehouse }",
+    "iceberg": '{ catalog: "http://localhost:8181", allow_http: true, namespace: warehouse }',
     "kafka": '{ brokers: "localhost:9092" }',
     "mysql": "{ url: ${MYSQL_URL} }", "postgres": "{ url: ${PG_URL} }",
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
@@ -59,6 +61,7 @@ OWN = {
     "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
     "lines": "from: { duplicate_keys: last }",
     "delta": "from: { key: id }",
+    "iceberg": "from: { key: id }",
     "kafka": "from: { value: raw }",
     **dict.fromkeys(["clickhouse", "duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
 }
@@ -66,6 +69,7 @@ OWN_TO = {
     **dict.fromkeys(FILES, "to: { partition_by: country }"),
     "clickhouse": "to: { lock_timeout: 60 }",
     "delta": "to: { partition_by: country }",
+    "iceberg": "to: { partition_by: month(updated_at) }",
     "kafka": "to: { partitions: 12 }",
     "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
     "sqlserver": "to: { lock_timeout: 60 }",
@@ -115,7 +119,7 @@ def possible(name, source, to):
         "all": True,
         "changed": not from_files and not to_files,
         "new": not from_files,
-        "added": source in ("delta", "kafka"),
+        "added": source in ("delta", "iceberg", "kafka"),
         "follow": (source in FOLLOWED or source == "kafka") and not to_files,
         "history": source in FOLLOWED or source == "kafka",
         "files": from_files,
@@ -125,7 +129,7 @@ def possible(name, source, to):
         "whole": not from_files,
         "move": not from_files and not to_files and to not in SEPARATE,
         "columns": True,
-        "rows": not from_files and source != "delta",  # No `where` yet.
+        "rows": not from_files and source not in ("delta", "iceberg"),  # No `where` yet.
         "large": not from_files and not to_files,
         "values": from_files,
         "folders": to_files,
@@ -209,10 +213,10 @@ def pipeline(name, source, to):
     elif name == "save":
         rest = "settings: { errors: true }"
 
-    if source == "delta" and name in ("changed", "follow", "history", "keep", "large", "save", "move"):
-        # A Delta table has no primary key, so `key` is set under the source.
+    if source in ("delta", "iceberg") and name in ("changed", "follow", "history", "keep", "large", "save", "move"):
+        # A Delta or Iceberg table has no primary key to tell, so `key` is set under the source.
         if name in ("follow", "history", "large", "save") or "write: merge" in rest:
-            settings = "{ path: lake, key: id }"
+            settings = FROM[source].replace(" }", ", key: id }")
         rest = rest.replace(key, "") if key else rest
         streams = streams.replace("\n  - orders: { key: id }", " [orders]")
     if source == "kafka" and name in ("skip", "save"):
@@ -246,13 +250,23 @@ def pipeline(name, source, to):
             target = TO[to].replace("out", "s3://acme-lake/shop").replace("path: warehouse", "path: s3://acme-lake/shop")
         added = "settings: { read: full, write: append }\n" if to == "kafka" else ""
         rest = added + "storage:\n  s3://acme-lake: { region: eu-central-1 }"
+    # The settings of a catalog are long, so each gets a line.
+    if to == "iceberg":
+        target = block(target)
     if settings:
         top = f"from: {{ {source}: {settings} }}"
+        if source == "iceberg":
+            top = under(source, block(settings)).replace("to:", "from:", 1)
         bottom = under(to, target) if target[0] == "\n" else f"to:   {{ {to}: {target} }}"
     else:
         top = f"from:\n  {source}:\n    " + "\n    ".join(lines)
         bottom = under(to, target) if target[0] == "\n" else f"to: {{ {to}: {target} }}"
     return file, "\n".join(filter(None, [top, bottom, streams, rest]))
+
+
+def block(settings):
+    """One setting on each line, to put under the name of a connector."""
+    return "\n    " + "\n    ".join(settings.removeprefix("{ ").removesuffix(" }").split(", "))
 
 
 def under(to, settings):

@@ -26,6 +26,7 @@ def of(name, source=None, to=None):
         if every:
             line("`resume` from Postgres, MySQL, MariaDB and SQL Server: reads every change since the last run, updates and deletes included.")
             line("`resume` from Delta Lake: reads the rows added since the last run. With a Change Data Feed and `key`, updates and deletes too.")
+            line("`resume` from Iceberg: reads the rows added since the last run.")
             line("`resume` from Kafka: reads the messages that came since the last run. With `changes: true`, updates and deletes too.")
             line(f"`resume` from {EVERY_FILE}: reads only files that were not loaded before.")
         elif source == "postgres":
@@ -43,6 +44,9 @@ def of(name, source=None, to=None):
         elif source == "delta":
             line("`resume`: reads the rows added since the last run. With a Change Data Feed and `key` under `delta`, "
                  "also updates and deletes. [What it needs](delta.html#resume-from-the-last-version).")
+        elif source == "iceberg":
+            line("`resume`: reads the rows added since the last run. If rows were changed or deleted, it stops. "
+                 "[What it needs](iceberg.html#resume-from-the-last-snapshot).")
         elif from_files:
             line("`resume`: reads only files that were not loaded before.")
     elif name == "write":
@@ -77,13 +81,14 @@ def of(name, source=None, to=None):
         line("A schema and a name, with a dot between them: `as: crm.people`"
              + (". In MySQL, a schema is a database" if every else ""), to in ("postgres", "duckdb"))
         line("A dot is part of the name of a topic: `as: crm.people`", not every and to == "kafka")
+        line("A namespace and a name, with a dot between them: `as: raw.orders`", not every and to == "iceberg")
         if to in ("mysql", "clickhouse"):
             line("A database and a name, with a dot between them: `as: crm.people`")
-        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", "delta", "kafka", *FILES))
+        line("It is the whole name. Without a schema, the table goes into the default one.", to not in ("sqlite", "delta", "iceberg", "kafka", *FILES))
     elif name == "from":
         line("Any setting of the source that is not about the connection, such as an address or a database file.")
-        line("`null` gives a setting its default back: `from: { where: null }`", source not in (*FILES, "delta", "kafka"))
-        line("`null` gives a setting its default back: `from: { key: null }`", source == "delta")
+        line("`null` gives a setting its default back: `from: { where: null }`", source not in (*FILES, "delta", "iceberg", "kafka"))
+        line("`null` gives a setting its default back: `from: { key: null }`", source in ("delta", "iceberg"))
         line("`null` gives a setting its default back: `from: { types: null }`", source in (*scenarios.GUESSED, "kafka"))
         line("A `path` of its own: all files found there are this table.", from_files)
     elif name == "to":

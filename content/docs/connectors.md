@@ -21,6 +21,8 @@ Four connectors load from web APIs. They are sources only, and go into every des
 
 `read: resume` loads only new days in Frankfurter and Open-Meteo, and new rows or days in `rest` where the description says which they are. Nager.Date is always read in full. `write: merge` needs a database or Kafka as destination; into files, use `append`. Into Kafka, name `append` or `merge`, because a topic cannot be replaced. `read: cursor` is not possible with a web API.
 
+[Iceberg](iceberg.html) is beta: it is tested with Apache's own test catalog, not yet with others.
+
 ## How new and changed rows are found
 
 | Source | From what | New rows | Changed rows | Deleted rows |
@@ -34,6 +36,8 @@ Four connectors load from web APIs. They are sources only, and go into every des
 | ClickHouse, SQLite, DuckDB | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | Delta Lake, `read: resume` | Its log, by version | Yes | With a Change Data Feed and `key` | With a Change Data Feed and `key` |
 | Delta Lake, `read: { cursor: … }` | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
+| Iceberg, `read: resume` | Its snapshots | Yes | No. The load stops | No. The load stops |
+| Iceberg, `read: { cursor: … }` | A column that grows, named by `cursor` | Yes | If the column grows with each change | No |
 | Kafka, `read: resume` | Its offsets | Yes | With `changes: true` | With `changes: true` |
 | Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt, `read: resume` | The list of files loaded so far | In new files | No. Put corrections in new files | No |
 | Any, `read: full` | The whole table | Yes | Yes | With `write: replace` |
@@ -41,6 +45,7 @@ Four connectors load from web APIs. They are sources only, and go into every des
 - **Reading the log** is CDC (change data capture). It does not search the tables after the first copy, and sees every change.
 - **CDC needs a few settings** on the server, in [Postgres](postgres.html#cdc) and in [MySQL and MariaDB](mysql.html#cdc).
 - **Delta Lake** keeps a log for each table. [What `resume` reads from it](delta.html#resume-from-the-last-version).
+- **Iceberg** says which rows a snapshot added. [What `resume` reads from it](iceberg.html#resume-from-the-last-snapshot).
 - **Kafka** has offsets and no cursor. A run ends at the last message that was there when it began. [Topics that are tables](kafka.html#topics-that-are-tables).
 - **SQLite and DuckDB** keep no log of changes that a program could read.
 - **A cursor** needs only a column, such as `updated_at`, and an index on it makes each run faster.
@@ -93,6 +98,7 @@ Continues from where the source itself says the last run ended.
 - **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
 - **Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt:** the list of files already loaded.
 - **Delta Lake:** the version of each table. Updates and deletes need a Change Data Feed and `key`.
+- **Iceberg:** the snapshot of each table. It reads added rows only.
 - **Kafka:** the offsets of each partition. Updates and deletes need `changes: true`.
 - **ClickHouse, SQLite and DuckDB** keep no such record. Use a cursor.
 

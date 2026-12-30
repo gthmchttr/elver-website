@@ -7,7 +7,7 @@ import scenarios
 NAMES = scenarios.SHORT
 FILES = tuple(c for c in NAMES if c in scenarios.FILES)
 TABLES = tuple(c for c in NAMES if c not in scenarios.FILES)
-DATABASES = tuple(c for c in TABLES if c not in ("delta", "kafka"))
+DATABASES = tuple(c for c in TABLES if c not in ("delta", "iceberg", "kafka"))
 WORDS = {"yes": "Yes", "part": "Partly", "no": "No"}
 NOTHING = '<span class="none">Not for tables</span>'
 MODES, FILE = "connectors.html#", "pipeline-file.html#"
@@ -30,6 +30,7 @@ READ = [
         "sqlserver": ("yes", "every change", "Every insert, update and delete since the last run, through Change Tracking"),
         "clickhouse": ("no", "", "ClickHouse keeps no change log for a table. Use a cursor"),
         "delta": ("yes", "new rows", "The rows added since the last version loaded. With a Change Data Feed and `key`, every insert, update and delete"),
+        "iceberg": ("yes", "new rows", "The rows added since the last snapshot loaded. If rows were changed or deleted, the load stops"),
         "duckdb": ("no", "", "DuckDB keeps no change log. Use a cursor"),
         "sqlite": ("no", "", "SQLite keeps no change log. Use a cursor"),
         "kafka": ("yes", "new messages", "The messages that came since the last run. With `changes: true`, inserts, updates and deletes of rows"),
@@ -40,12 +41,14 @@ READ = [
         "sqlserver": ("yes", "with resume", "With `read: resume`"),
         "postgres": ("yes", "with resume", "With `read: resume`"),
         "delta": ("part", "with a feed", "With `read: resume`, a Change Data Feed and `key`"),
+        "iceberg": ("no", "", "Use `read: full` with `write: replace` to drop them"),
         "kafka": ("part", "with changes", "With `read: resume` and `changes: true`: a message without a value deletes a row"),
     }),
     ("Load only some rows", "where", FILE + "from-and-to", {
         **each(FILES, "no", "", "Every row of a file is loaded"),
         **each(TABLES, "yes", "", "Rows for which a condition in SQL is true"),
         "delta": ("no", "", "Not yet. A read with a cursor skips what is older"),
+        "iceberg": ("no", "", "Not yet. A read with a cursor skips what is older"),
         "kafka": ("no", "", "Every message is loaded"),
     }),
     ("Several tables from the same moment", "together", FILE + "together",
@@ -64,18 +67,21 @@ READ = [
         "mysql": ("part", "with a key", "Tables whose primary key starts with a number or text, yes. Others are read by one lane"),
         "clickhouse": ("part", "MergeTree", "Tables of the MergeTree family, yes. Views, and tables whose engine combines rows, are read by one query"),
         "delta": ("yes", "", "Files and row groups are read at the same time. A Change Data Feed is read by one lane"),
+        "iceberg": ("yes", "", "Files and row groups are read at the same time"),
         "kafka": ("yes", "partitions", "Partitions are read at the same time, by up to 8 lanes"),
     }),
     ("Folders named after values", "partitions", "#read-partitions",
      each(FILES, "yes", "", "A folder like `country=IN` gives a column `country`")),
     ("Files in a cloud or on the web", "storage", "cloud.html", {
-        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses") for c in FILES} | {"delta": ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2")}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses") for c in FILES} | {"delta": ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2"),
+                          "iceberg": ("part", "some tested", "Tested with RustFS, and with Azurite, which acts like Azure. Amazon S3 and Azure themselves are not tested")}),
 ]
 WRITE = [
     ("Add rows", "write: append", MODES + "write-append", {
         **each(FILES, "yes", "in a folder", "Adds a new file, so `path` must be a folder"),
         **each(TABLES, "yes", "", "Leaves existing rows alone"),
         "delta": ("yes", "", "Adds files, and leaves existing rows alone"),
+        "iceberg": ("yes", "", "Adds files, and leaves existing rows alone"),
         "kafka": ("yes", "", "Each row is a new message"),
     }),
     ("Swap everything", "write: replace", MODES + "write-replace",
@@ -85,6 +91,7 @@ WRITE = [
         **each(FILES, "no", "", "Files have no keys, so a row cannot be found and changed"),
         **each(TABLES, "yes", "", "Updates rows whose key exists, and adds the others"),
         "delta": ("yes", "", "Marks old rows as deleted in deletion vectors, and adds the new ones"),
+        "iceberg": ("yes", "format v2", "In tables of format version 2, marks old rows as deleted in files of positions and adds the new ones. Refused in version 3"),
         "kafka": ("yes", "compacted topics", "Writes the last row of each key into a topic with `cleanup.policy=compact`"),
     }),
     ("Remove deleted rows", "", "", {
@@ -98,6 +105,7 @@ WRITE = [
         **each(TABLES, "yes", "", "All tables change together, or none does"),
         "clickhouse": ("no", "", "ClickHouse has no transactions. Each table commits on its own"),
         "delta": ("no", "", "Every Delta table has a log of its own, so each commits on its own"),
+        "iceberg": ("no", "", "Each table commits on its own"),
         "kafka": ("no", "", "A transaction belongs to one topic. Streams are committed one by one"),
     }),
     ("Write one table in parallel", "parallelism", FILE + "parallelism", {
@@ -105,12 +113,14 @@ WRITE = [
         "sqlite": ("no", "", "SQLite allows one writer at a time"),
         "excel": ("no", "", "Lanes write a workbook one after another"),
         "delta": ("yes", "", "Lanes write files, and one commit adds them all"),
+        "iceberg": ("yes", "", "Lanes write files, and one commit adds them all"),
         "kafka": ("yes", "", "Lanes send messages in one transaction"),
     }),
     ("Take in new columns", "", "", {
         **each(FILES, "yes", "in new files", "In new files. Older ones stay as they are"),
         **each(TABLES, "yes", "", "Adds them to the table"),
         "delta": ("yes", "", "Adds them in the commit that needs them. The type of a column never changes"),
+        "iceberg": ("yes", "", "Adds them in the commit that needs them. `int`, `real` and `decimal` columns can become wider"),
         "kafka": ("yes", "in new messages", "New messages have them. Older ones stay as they are"),
     }),
     ("Save bad rows", "errors", "bad-rows.html#", {
@@ -118,16 +128,19 @@ WRITE = [
         **each(TABLES, "yes", "", "In the same commit as the good rows"),
         "clickhouse": ("yes", "", "In a table next to the target"),
         "delta": ("yes", "", "In a table next to the target, with its own commit"),
+        "iceberg": ("yes", "", "In a table next to the target, with its own commit"),
         "kafka": ("yes", "", "In a topic next to the target, with its own transaction"),
     }),
     ("A folder for each value", "partition_by", "#write-partition-by",
      each(FILES, "yes", "", "Such as `country=IN`, or one for each day or month")
-     | {"delta": ("yes", "new tables", "Columns that divide the files of a new table")}),
+     | {"delta": ("yes", "new tables", "Columns that divide the files of a new table"),
+        "iceberg": ("yes", "new tables", "Columns, or transforms of them such as `month(updated_at)`, that divide the files of a new table")}),
     ("Files of a limited size", "max_file_size", "#write-max-file-size",
      each(FILES, "yes", "", "Begins a new file after a size or a number of rows")
-     | {"delta": ("yes", "", "Begins a new file after about a size, or a number of rows")}),
+     | {"delta": ("yes", "", "Begins a new file after about a size, or a number of rows"),
+        "iceberg": ("yes", "", "Begins a new file after about a size, or a number of rows")}),
     ("Files in a cloud", "storage", "cloud.html", {
-        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2") for c in FILES + ("delta",)}),
+        c: ("part", "some beta", "RustFS and MinIO. As beta also Amazon S3, Google Cloud Storage, Azure and Cloudflare R2") for c in FILES + ("delta",)} | {"iceberg": ("part", "some tested", "Tested with RustFS, and with Azurite, which acts like Azure. Amazon S3 and Azure themselves are not tested")}),
     ("Continue a large load after a failure", "profile: large", FILE + "profile",
      each(NAMES, "yes", "", "Goes on after the last part that was saved")),
 ]
@@ -176,5 +189,5 @@ def all_of_them():
         return f"<h3>{name}</h3>" + draw("all", f"What connectors for {name.lower()} support", head,
                                          [("As a source", rows(READ)), ("As a destination", rows(WRITE))])
 
-    return (table("Files", FILES) + table("Table formats", ("delta",)) + table("Databases", DATABASES)
+    return (table("Files", FILES) + table("Table formats", ("delta", "iceberg")) + table("Databases", DATABASES)
             + table("Streaming", ("kafka",)))

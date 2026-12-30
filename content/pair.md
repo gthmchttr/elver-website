@@ -12,10 +12,19 @@ This loads the topics `orders` and `customers` into {{to}}. Their values are JSO
 @when from=delta
 Each folder in `lake` is one table.
 
+@when from=iceberg
+The tables are those of the namespace `lake`.
+
 @when from=files
 This loads two tables from {{from}} into {{to}}. Each subfolder of `data` is one table. Save it as `{{file}}`.
 
 @pair yaml
+
+@when to=iceberg
+`catalog` is the address of an Iceberg REST catalog. The one here runs on this machine and has no login. [How to name and log in to yours](iceberg.html#the-catalog).
+
+@when from=iceberg to=arrow,avro,clickhouse,csv,delta,duckdb,excel,json,kafka,lines,mysql,parquet,postgres,sqlite,sqlserver
+`catalog` is the address of an Iceberg REST catalog. The one here runs on this machine and has no login. [How to name and log in to yours](iceberg.html#the-catalog).
 
 @when to=kafka
 A topic cannot be replaced, so the pipeline names `write`. With `full` and `append`, every run sends all rows again.
@@ -135,6 +144,16 @@ They go under `to`, next to the name of the connector.
 @when from=delta to=delta
 - **A table cannot be loaded into itself.** Name another folder.
 
+@when from=iceberg
+- **Beta:** tested with Apache's own test catalog, not yet with others.
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A REST catalog is needed.** Glue and S3 Tables are not supported.
+- **No `where` yet.**
+- **Name the `key`** under `iceberg` if you want to merge and the tables have no identifier fields.
+- **`read: resume` loads added rows only.** If rows were changed or deleted, it stops with `read in full again`. [Details](iceberg.html#resume-from-the-last-snapshot)
+- **Data files in Avro or ORC,** format version 4, and types such as `variant` or `geometry` are refused.
+- **A read that loses files because a snapshot expired** starts again.
+
 @when from=duckdb to=duckdb
 - **One file cannot be both** source and destination.
 
@@ -248,6 +267,16 @@ They go under `to`, next to the name of the connector.
 - **The keys of a merge** stay in memory until its commit.
 - **The type of a column** never changes.
 - **Old files** stay until another program runs `VACUUM`.
+
+@when to=iceberg
+- **Beta:** tested with Apache's own test catalog, not yet with others.
+- **No download yet:** [build this connector from source](install.html#build-from-source).
+- **A REST catalog is needed.** Glue and S3 Tables are not supported.
+- **Tables are not committed together.** Each commits on its own.
+- **`merge` needs format version 2.** Tables of version 3 can be appended to and replaced. New tables have version 2. [What is refused](iceberg.html#what-is-refused)
+- **The keys of a merge** stay in memory until its commit.
+- **Types only become wider:** `int` to `bigint`, `real` to `double`, and more digits in a `decimal`.
+- **Old snapshots and small files** stay until another program removes or joins them.
 
 @when to=sqlserver
 - **No download yet:** [build this connector from source](install.html#build-from-source).

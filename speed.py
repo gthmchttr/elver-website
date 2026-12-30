@@ -9,7 +9,7 @@ WORDS = {"read": "Reading", "write": "Writing"}
 PARTS = {"lines": ["fixed", "logfmt"]}
 CALLED = {
     "arrow": "Arrow files", "avro": "Avro files", "clickhouse": "ClickHouse", "csv": "CSV files", "delta": "Delta Lake", "duckdb": "DuckDB", "excel": "Excel files",
-    "json": "JSON files", "kafka": "Kafka", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
+    "iceberg": "Iceberg", "json": "JSON files", "kafka": "Kafka", "fixed": "Fixed-width files", "logfmt": "logfmt files", "mysql": "MySQL",
     "parquet": "Parquet files", "postgres": "Postgres", "sqlserver": "SQL Server", "sqlite": "SQLite",
 }
 

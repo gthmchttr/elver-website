@@ -343,7 +343,7 @@ def options(which, source, to):
         if merges:
             add("key", "The columns that identify a row, for `merge`.",
                 "the key of the messages with `changes: true`, else none" if source == "kafka"
-                else "the primary key of the source" if source not in scenarios.STORED else f"`key` under `{source}`",
+                else "the primary key of the source" if source not in (*scenarios.STORED, "iceberg") else f"`key` under `{source}`",
                 "key: [order_id, line]", page + "key")
         add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
         add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`, or `1000` with `errors`",
@@ -356,7 +356,7 @@ def options(which, source, to):
             add("to", f"Settings of {SHORT[to]} for this table alone. Only under a table.",
                 "those at the top of the file", scenarios.OWN_TO[to], page + "from-and-to")
     elif which == "load":
-        if merges and to not in ("delta", "kafka"):
+        if merges and to not in ("delta", "iceberg", "kafka"):
             add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
         if both:
             add("profile", "How often to commit.", "`auto`", "profile: large", page + "profile")
@@ -364,7 +364,7 @@ def options(which, source, to):
             page + "parallelism")
         add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
             page + "name")
-        if source in scenarios.STORED or to in scenarios.STORED:
+        if "iceberg" in (source, to) or source in scenarios.STORED or to in scenarios.STORED:
             add("storage", "Logins and servers for files in a cloud or on the web. It stands at the top of the file.",
                 "found where the tools of each cloud keep them", "storage: { s3://acme-lake: { region: eu-central-1 } }",
                 "cloud.html#settings")

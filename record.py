@@ -6,6 +6,9 @@
         ELVER_RECORD_S3=http://... ELVER_RECORD_S3_KEYS=id:secret record.py [source ...]
 
 ELVER_RECORD_DELTA_PYTHON is a Python with deltalake and pyarrow, for record_delta.py.
+ELVER_RECORD_ICEBERG is the address of an Iceberg REST catalog that keeps its files on this machine,
+and ELVER_RECORD_ICEBERG_PYTHON a Python with pyiceberg and pyarrow, for record_iceberg.py. Both are
+`http://localhost:8181` and this Python if left out.
 ELVER_RECORD_KAFKA is the address of a Kafka broker, and ELVER_RECORD_KAFKA_PYTHON a Python with
 confluent-kafka, for record_kafka.py.
 
@@ -59,6 +62,10 @@ MSSQL = os.environ["ELVER_RECORD_MSSQL"]
 CLICKHOUSE = os.environ["ELVER_RECORD_CLICKHOUSE"]
 CLICKHOUSE_CLI = shlex.split(os.environ.get("ELVER_RECORD_CLICKHOUSE_CLI", "clickhouse-client"))
 DELTA_PYTHON = os.environ.get("ELVER_RECORD_DELTA_PYTHON", sys.executable)
+ICEBERG = os.environ.get("ELVER_RECORD_ICEBERG", "http://localhost:8181")
+ICEBERG_PYTHON = os.environ.get("ELVER_RECORD_ICEBERG_PYTHON", sys.executable)
+# The pages show the same namespaces in every pipeline, so one at a time uses the catalog.
+CATALOG_IN_USE = threading.Lock()
 KAFKA = os.environ.get("ELVER_RECORD_KAFKA", "127.0.0.1:9092")
 KAFKA_PYTHON = os.environ.get("ELVER_RECORD_KAFKA_PYTHON", sys.executable)
 # Each place has topics of its own, by a prefix that the pages do not show.
@@ -121,6 +128,15 @@ def clickhouse(sql, database="default"):
 def delta(what, folder, **more):
     """A Delta table made or changed by delta-rs."""
     done = subprocess.run([DELTA_PYTHON, "-B", str(HERE / "record_delta.py"), what, str(folder)],
+                          input=json.dumps(more), text=True, capture_output=True)
+    if done.returncode:
+        raise RuntimeError(done.stderr)
+    return done.stdout
+
+
+def iceberg(what, **more):
+    """Iceberg tables made, changed or read by another program."""
+    done = subprocess.run([ICEBERG_PYTHON, "-B", str(HERE / "record_iceberg.py"), what, ICEBERG],
                           input=json.dumps(more), text=True, capture_output=True)
     if done.returncode:
         raise RuntimeError(done.stderr)
@@ -274,6 +290,10 @@ class Place:
         for connector, called, full in [(source, tag, True), (to, tag + "_to", False)]:
             if connector in scenarios.SERVERS:
                 self.env[next(known)] = self.database(connector, called, full)
+        self.catalog = "iceberg" in (source, to)
+        if self.catalog:
+            CATALOG_IN_USE.acquire()
+            iceberg("drop")
         self.s3 = None
         if name == "cloud":
             BUCKET_IN_USE.acquire()
@@ -342,6 +362,11 @@ class Place:
                 rows[3999] = (None, *rows[3999][1:])
             delta("make", d / "lake", feed=self.name in ("follow", "history"),
                   tables={"orders": rows, "customers": customers()})
+        elif kind == "iceberg":
+            rows = orders(1, ORDERS)
+            if self.name == "save":
+                rows[3999] = (None, *rows[3999][1:])
+            iceberg("make", tables={"orders": rows, "customers": customers()})
         elif kind == "kafka":
             rows = [message(ORDER, row) for row in orders(1, ORDERS)]
             if self.name in ("skip", "save"):
@@ -367,7 +392,7 @@ class Place:
         elif self.name == "save" and kind == "sqlserver":
             self.sql("from", "alter table orders add note nvarchar(20);")
             self.sql("from", "update orders set note = nchar(55296) where id = 4000;")
-        elif self.name == "save" and kind not in (*scenarios.STORED, "kafka"):
+        elif self.name == "save" and kind not in (*scenarios.STORED, "iceberg", "kafka"):
             wrong = {"sqlite": "total = 'n/a'", "mysql": "updated_at = '0000-00-00'"}.get(kind, "updated_at = 'infinity'")
             self.sql("from", f"update orders set {wrong} where id = 4000")
         self.upload()
@@ -405,6 +430,11 @@ class Place:
         elif kind in scenarios.FILES:
             write_file(d / f"data/orders/2026-02.{ext}", ORDER, [ADDED, CHANGED])
             self.upload()
+        elif kind == "iceberg":
+            if self.name == "added":
+                iceberg("add", added=ADDED)
+            else:
+                iceberg("change", added=ADDED, changed=CHANGED[3])
         elif kind == "kafka":
             messages = [message(ORDER, ADDED)]
             if self.name != "added":
@@ -439,6 +469,8 @@ class Place:
             db.close()
 
     def count(self, table, keys=False):
+        if self.to == "iceberg":
+            return int(iceberg("count", table=table if "." in table else f"warehouse.{table}"))
         if self.to == "kafka":
             copy = "copy." if self.source == "kafka" else ""
             return int(kafka("count", self.prefix + copy, topic=table, keys=keys))
@@ -499,6 +531,8 @@ class Place:
             rows = duckdb.connect().execute(
                 f"select count(*), max(id), sum(total) from read_parquet('{self.dir}/lake/orders/*.parquet')").fetchone()
             return rows
+        if kind == "iceberg":
+            return json.loads(iceberg("compare"))
         name = dict(sqlite="app.db", duckdb="shop.duckdb") if side == "from" else dict(sqlite="copy.db", duckdb="warehouse.duckdb")
         db = (sqlite3 if kind == "sqlite" else duckdb).connect(str(self.dir / name[kind]))
         row = None
@@ -520,6 +554,9 @@ class Place:
     def close(self):
         if self.s3:
             BUCKET_IN_USE.release()
+        if self.catalog:
+            iceberg("drop")
+            CATALOG_IN_USE.release()
         for connector, name in self.dbs:
             if connector == "sqlserver":
                 mssql_drop(name)
@@ -588,6 +625,10 @@ def record(base, name, source, to):
             out["bad"] = place.show(f"elver check {file}", wrong, (1, 2))
         elif name == "cloud" and source in scenarios.STORED:
             out["bad"] = place.show(f"elver check {file}", {"AWS_SECRET_ACCESS_KEY": "wrong"}, (1, 2))
+        elif source == "iceberg":
+            (place.dir / file).write_text(place.on_disk(text).replace("localhost:8181", "localhost:1") + "\n")
+            out["bad"] = place.show(f"elver check {file}", codes=(1, 2)).replace("localhost:1", "localhost:8181")
+            (place.dir / file).write_text(place.on_disk(text) + "\n")
         elif source == "kafka":
             (place.dir / file).write_text(place.on_disk(text).replace(KAFKA, "127.0.0.1:1") + "\n")
             out["bad"] = place.show(f"elver check {file}", codes=(1, 2)).replace("127.0.0.1:1", "localhost:9092")
@@ -601,7 +642,7 @@ def record(base, name, source, to):
         out["plan"] = place.show(f"elver plan {file}")
         out["run"] = place.show(f"elver run {file}")
         table, first, second = expected(name)
-        if name == "whole" and to in scenarios.STORED:
+        if name == "whole" and (to in scenarios.STORED or to == "iceberg"):
             table = {"postgres": "public.", "duckdb": "main.", "sqlserver": "dbo."}.get(source, "") + table
         if source in scenarios.FILES and name in ("all", "folders", "split", "cloud"):
             second = ORDERS + 2
@@ -620,7 +661,7 @@ def record(base, name, source, to):
             out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
         if name == "save":
             out["errors"] = place.show(f"elver errors {file} orders")
-            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED | {"delta"}:
+            if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED | {"delta", "iceberg"}:
                 raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
         if name == "move":
             place.finish()
@@ -768,7 +809,7 @@ def main():
     templates()
     with tempfile.TemporaryDirectory() as base, ThreadPoolExecutor(4) as pool:
         if "types" in wanted:
-            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse, delta, kafka))
+            runs = {f"{s}-{t}": pool.submit(in_place, base, "types", s, t, lambda p: record_types.record(p, psql, mysql, mssql, clickhouse, delta, kafka, iceberg))
                     for s, t in pairs}
             found = {key: run.result() for key, run in runs.items()}
             if some:

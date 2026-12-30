@@ -23,6 +23,8 @@ def complete(connector, side, setting):
         s["sample"] = s["sample"].strip("\n")
     if connector == "delta":
         s.setdefault("base", "path: lake" if side == "read" else "path: warehouse")
+    elif connector == "iceberg":
+        s.setdefault("base", "catalog: https://catalog.example.com/api/catalog")
     elif connector in scenarios.FILES:
         s.setdefault("base", f"path: {s.get('file')}" if side == "read" else "path: out")
     elif connector == "kafka":

@@ -2,7 +2,7 @@ title: Files in a cloud or on the web
 menu: Cloud and web files
 description: Read and write Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt files, and Delta Lake tables, in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.
 kind: docs
-lead: The connectors for Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt read and write files in S3, Google Cloud Storage and Azure, and read files from the web. [Delta Lake](delta.html) reads and writes its tables in the same stores, but not on the web.
+lead: The connectors for Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt read and write files in S3, Google Cloud Storage and Azure, and read files from the web. [Delta Lake](delta.html) reads and writes its tables in the same stores, but not on the web. [Iceberg](iceberg.html#what-is-tested) tables are where their catalog says, and `storage` gives the login for them if the catalog does not.
 about: S3, Google, Azure, R2, RustFS, MinIO, web addresses
 ---
 **RustFS and MinIO** are tested directly: all tests of the file connectors run on them.
