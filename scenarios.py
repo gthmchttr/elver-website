@@ -99,7 +99,7 @@ def possible(name, source, to):
         "all": True,
         "changed": not from_files and not to_files,
         "new": not from_files,
-        "follow": source in FOLLOWED and not to_files and to not in SEPARATE,
+        "follow": source in FOLLOWED and not to_files,
         "history": source in FOLLOWED,
         "files": from_files,
         "update": from_files and not to_files,

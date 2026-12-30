@@ -81,7 +81,6 @@ Rows go into a table named `_elver_stage_…` next to the target and are counted
 
 ## Limits
 
-- **With `read: resume` and `write: merge`** from Postgres, MySQL or SQL Server, a delete fails if a column of the target other than the key is not `Nullable`. Nothing is committed.
 - **Materialized views** on a target do not see the rows that Elver loads.
 - **Do not write to a table by other means** while Elver merges into it or replaces it. Rows written just before it publishes are lost.
 - **After a crash of the server, run the pipeline again soon.** A partition that was being moved can be in both tables. The next load drops the copy, unless the server has merged it in the meantime, which it can forget after about eight minutes.

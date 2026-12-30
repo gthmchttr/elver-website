@@ -190,7 +190,6 @@ They go under `to`, next to the name of the connector.
 - **Versions:** tested with ClickHouse 26.8 and 26.12. ClickHouse Cloud cannot be a destination.
 - **Tables must be of the MergeTree family,** not `Replicated` or `Shared`, in a database with the engine `Atomic`. Views and `Distributed` tables are refused.
 - **Tables are not committed together,** because ClickHouse has no transactions.
-- **With `read: resume` and `write: merge`,** a delete fails if a column of the target other than the key is not `Nullable`.
 - **`append` moves one partition at a time,** so a reader can see part of a load.
 - **`merge` writes a new copy of the table,** which needs time and disk space.
 - **Do not write to a table by other means** while Elver merges into it or replaces it, or rows can be lost.
