@@ -7,6 +7,15 @@ about: every page of the docs
 ---
 {{matrix}}
 
+## Web APIs
+
+Four connectors load from web APIs. They are sources only, and go into every destination. **Beta, not in version 0.1.0:** [build from source](install.html#build-from-source).
+
+- [Frankfurter](frankfurter.html): exchange rates of central banks.
+- [Nager.Date](nager.html): public holidays.
+- [Open-Meteo](open-meteo.html): weather history and forecasts.
+- [Any web API](rest.html): any other API that answers in JSON.
+
 ## New here?
 
 1. [Install Elver](install.html).
