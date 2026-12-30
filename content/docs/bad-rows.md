@@ -65,7 +65,7 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 
 - **In databases,** bad rows are saved in the same commit as the good ones.
 - **In Delta Lake and ClickHouse,** they are in a table of their own, with its own commit.
-- **In Kafka,** they are messages in the topic `orders_errors`, added again by each run that finds them. `elver errors` cannot read them from Kafka: read the topic with a consumer.
+- **In Kafka,** they are messages in the topic `orders_errors`, added again by each run that finds them.
 - **In files,** they are written just before the good ones. If a load is interrupted between the two, a bad row can be there twice, but none is lost.
 - **With `write: replace`,** the saved rows are replaced too, so they are always those of the last load.
 - **With a cursor or `resume`,** a bad row is not read again until it changes. Save bad rows there, or they are only counted.

@@ -483,8 +483,7 @@ Loads all good rows of `orders` into `orders`, and saves the bad ones in `orders
 - **`orders_errors`** is written just before `orders`.
 
 @when to=kafka
-- **`orders_errors`** is a topic of its own, with its own transaction. Read the saved rows from it with a consumer: `elver errors` cannot read them from Kafka. [More about bad rows](bad-rows.html).
+- **`orders_errors`** is a topic of its own, with its own transaction.
 - **Each run that finds the bad row adds it to the topic again,** with the same `id`.
 
-@when to=tables
 - **To get them back,** run `elver errors orders.yaml orders`. [More about bad rows](bad-rows.html).

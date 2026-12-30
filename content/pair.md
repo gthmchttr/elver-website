@@ -218,7 +218,6 @@ They go under `to`, next to the name of the connector.
 - **Streams are committed one by one,** so `together: true` is refused.
 - **Each value is a JSON object.** Avro is not written.
 - **A topic that exists is left as it is.** For `merge` it needs `cleanup.policy=compact`.
-- **`elver errors`** cannot read saved bad rows from Kafka. Read the topic `orders_errors` with a consumer.
 
 @when to=mysql
 - **Versions:** MySQL 8.0 and newer, MariaDB 10.11 and newer.

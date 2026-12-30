@@ -554,7 +554,7 @@ class Place:
         text = out.decode().replace("\r\n", "\n")
         text = re.sub(r"[^\n]*\r\x1b\[2K", "", text)
         text = re.sub(r"\x1b\[[0-9;]*[mK]", "", text).strip("\n")
-        text = text.replace("<prefix>", "").replace(self.prefix, "").replace(KAFKA, "localhost:9092")
+        text = text.replace(self.prefix, "").replace(KAFKA, "localhost:9092")
         if run.wait() not in codes:
             raise RuntimeError(f"{command} ended with {run.returncode}:\n{text}")
         return f"$ {command}\n{text}"
@@ -618,7 +618,7 @@ def record(base, name, source, to):
         found = [place.count(table, keys)]
         if name in ("folders", "split"):
             out["files"] = place.show("ls -1 out/orders", {"QUOTING_STYLE": "literal"})
-        if name == "save" and to != "kafka":  # `elver errors` cannot read them from Kafka.
+        if name == "save":
             out["errors"] = place.show(f"elver errors {file} orders")
             if place.count("orders_errors") != 1 or "4000" not in out["errors"] and source not in scenarios.TYPED | {"delta"}:
                 raise RuntimeError(f"saved {place.count('orders_errors')} rows: {out['errors']}")
