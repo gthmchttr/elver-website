@@ -6,8 +6,6 @@ about: also deltalake, lakehouse, Spark, Databricks, DuckDB, Change Data Feed, d
 ---
 {{routes}}
 
-> **Not in version 0.1.0.** [Build this connector from source](install.html#build-from-source).
-
 ## What it can do
 
 @support delta

@@ -4,7 +4,7 @@ kind: docs
 lead: Loads from any web API that answers in JSON, as you describe it in the pipeline file. It only reads, and cannot load data into an API.
 about: REST, JSON API, pagination, bearer token
 ---
-> **Beta.** Tested with answers as the services document them, not yet on the services themselves. The format of the description may change with a later version. **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
+> **Beta.** Tested with answers as the services document them, not yet on the services themselves. The format of the description may change with a later version.
 
 ## A full example
 

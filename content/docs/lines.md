@@ -6,8 +6,6 @@ about: fixed width, fixed-width, fwf, flat files, mainframe, logfmt, log files, 
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## The two formats
 
 **A fixed-width file** gives every column a number of characters:

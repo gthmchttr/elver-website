@@ -6,8 +6,6 @@ about: xlsx, xls, ods, LibreOffice, sheets, formulas, error cells, dates
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## What it can do
 
 @support excel

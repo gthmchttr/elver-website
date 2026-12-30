@@ -93,7 +93,6 @@ They go under `to`, next to the name of the connector.
 - **Dates without a month or day,** such as `0000-00-00`, make a bad row, unless you set `zero_dates`.
 
 @when from=clickhouse
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** tested with ClickHouse 26.8 and 26.12. Elver uses the HTTP interface, port 8123 or 8443, not port 9000.
 - **No change log:** `read: resume` is not possible. Use a cursor for new and changed rows.
 - **Deletes** are only noticed when the whole table is loaded.
@@ -107,7 +106,6 @@ They go under `to`, next to the name of the connector.
 - **A table cannot be loaded into itself.** Name another database or another table.
 
 @when from=sqlserver
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
 - **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
 - **Snapshot isolation** has to be allowed in the database, unless you set `consistency`. [How to](sqlserver.html#before-the-first-load)
@@ -134,7 +132,6 @@ They go under `to`, next to the name of the connector.
 - **Views** are read by one lane.
 
 @when from=delta
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **No `where` yet.**
 - **A Delta table has no primary key.** Name the `key` under `delta` if you want to merge.
 - **Updates and deletes** are loaded by `read: resume` only with a Change Data Feed and `key`. Without them, it stops after an update or delete, with `read in full again`. [Details](delta.html#resume-from-the-last-version)
@@ -146,7 +143,6 @@ They go under `to`, next to the name of the connector.
 
 @when from=iceberg
 - **Beta:** tested with Apache's own test catalog, not yet with others.
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A REST catalog is needed.** Glue and S3 Tables are not supported.
 - **No `where` yet.**
 - **Name the `key`** under `iceberg` if you want to merge and the tables have no identifier fields.
@@ -158,7 +154,6 @@ They go under `to`, next to the name of the connector.
 - **One file cannot be both** source and destination.
 
 @when from=kafka
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** Kafka 3.9 and newer, tested with 3.9 and 4.4. Redpanda is tested by hand.
 - **No cursor and no `where`.** Use `read: resume`.
 - **Without `value`,** each message is loaded as it is, as bytes.
@@ -178,7 +173,6 @@ They go under `to`, next to the name of the connector.
 - **No keys:** name them with `key` if you want to merge.
 
 @when from=arrow
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A file compressed as a whole,** such as `.arrow.gz`, is refused.
 - **Union types** are refused.
 - **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
@@ -187,7 +181,6 @@ They go under `to`, next to the name of the connector.
 - **No keys:** name them with `key` if you want to merge.
 
 @when from=avro
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **The top of the schema** has to be a record.
 - **A block or a row larger than 256 MB** and `bzip2` compression are refused.
 - **Times finer than a microsecond** make a bad row, unless you set `nanoseconds`.
@@ -195,7 +188,6 @@ They go under `to`, next to the name of the connector.
 - **No keys:** name them with `key` if you want to merge.
 
 @when from=excel
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **One sheet of each workbook** is the table. Without `sheet`, it is the first one that is not hidden.
 - **A workbook is read by one lane.** Several smaller ones are faster than a large one.
 - **A formula that was never calculated,** and an error such as `#DIV/0!`, make a bad row.
@@ -205,7 +197,6 @@ They go under `to`, next to the name of the connector.
 - **No keys:** name them with `key` if you want to merge.
 
 @when from=lines
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A file needs `format`** unless its name ends in `.fwf` or `.logfmt`. All tables of one side have the same format.
 - **Files must be UTF-8.** A line can have up to 128 MB.
 - **Fixed-width files need `columns`.** Widths are characters, not bytes.
@@ -232,7 +223,6 @@ They go under `to`, next to the name of the connector.
 
 @when to=kafka
 - **Consumers need `isolation.level=read_committed`.**
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **No `replace`:** a topic cannot be emptied and filled in one step. Use `append`, or `merge` into a compacted topic.
 - **Streams are committed one by one,** so `together: true` is refused.
 - **Each value is a JSON object.** Avro is not written.
@@ -249,7 +239,6 @@ They go under `to`, next to the name of the connector.
 - **Disk space:** a replace holds the old and the new rows for a moment.
 
 @when to=clickhouse
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** tested with ClickHouse 26.8 and 26.12. ClickHouse Cloud cannot be a destination.
 - **Tables must be of the MergeTree family,** not `Replicated` or `Shared`, in a database with the engine `Atomic`. Views and `Distributed` tables are refused.
 - **Tables are not committed together,** because ClickHouse has no transactions.
@@ -261,7 +250,6 @@ They go under `to`, next to the name of the connector.
 - **Dates and timestamps** go from 1900 to 2299.
 
 @when to=delta
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Tables are not committed together,** because each has a log of its own.
 - **`merge` needs deletion vectors** and no Change Data Feed. New tables are made that way. [What is refused](delta.html#what-is-refused)
 - **The keys of a merge** stay in memory until its commit.
@@ -270,7 +258,6 @@ They go under `to`, next to the name of the connector.
 
 @when to=iceberg
 - **Beta:** tested with Apache's own test catalog, not yet with others.
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A REST catalog is needed.** Glue and S3 Tables are not supported.
 - **Tables are not committed together.** Each commits on its own.
 - **`merge` needs format version 2.** Tables of version 3 can be appended to and replaced. New tables have version 2. [What is refused](iceberg.html#what-is-refused)
@@ -279,7 +266,6 @@ They go under `to`, next to the name of the connector.
 - **Old snapshots and small files** stay until another program removes or joins them.
 
 @when to=sqlserver
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **Versions:** SQL Server 2017 and newer, tested with 2019, 2022 and 2025 on Linux. Azure SQL is not tested.
 - **Logins** of SQL Server and of Microsoft Entra ID work. Windows logins do not.
 - **A table that a foreign key points to** cannot be replaced if that would delete or change rows of other tables. Use `merge`.
@@ -318,26 +304,22 @@ They go under `to`, next to the name of the connector.
 - **Files do not hold types.** Set them again when you read the files.
 
 @when to=arrow
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **`numeric` without a precision** is written as text, because Arrow decimals have a fixed one.
 - **A new column** is only in new files. Some programs need to be told to read files with different columns together.
 
 @when to=avro
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **`numeric` and `json`** are written as strings, which other programs read as strings.
 - **A column name** with other characters than letters, digits and `_` is written in another form. Elver reads the name back.
 - **`zstd`** is not read by DuckDB and Polars. The default, `snappy`, is.
 - **A new column** is only in new files. Some programs need to be told to read files with different columns together.
 
 @when to=lines
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A value that would read back as something else** fails the load. Nothing is ever cut.
 - **Fixed-width:** `text`, `json`, `binary` and `numeric` have no widest value, so such a table needs `columns`.
 - **logfmt:** a null leaves the key out.
 - **A new column** is only in new files.
 
 @when to=excel
-- **No download yet:** [build this connector from source](install.html#build-from-source).
 - **A sheet holds 1,048,576 rows,** the header among them, and 16,384 columns. A folder gets a new workbook when a sheet is full. A single file that would pass a limit is refused.
 - **A cell holds 32,767 characters.** A longer value fails the load.
 - **What a cell cannot hold exactly** is written as text, such as a very large `bigint`.

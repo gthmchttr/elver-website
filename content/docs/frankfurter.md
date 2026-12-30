@@ -4,8 +4,6 @@ kind: docs
 lead: Loads exchange rates of central banks from [Frankfurter](https://frankfurter.dev). It needs no key, and only reads.
 about: exchange rates, currencies, central banks
 ---
-> **Not in version 0.1.0;** build from source: [Elver and this connector](install.html#build-from-source).
-
 ## A pipeline
 
 ```yaml title="rates.yaml"

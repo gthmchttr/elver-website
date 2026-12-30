@@ -6,8 +6,6 @@ about: also Apache Kafka, Redpanda, streaming, topics, events, schema registry, 
 ---
 {{routes}}
 
-> **Not in version 0.1.0.** [Build this connector from source](install.html#build-from-source).
-
 > **Consumers need `isolation.level=read_committed`.** This goes for everyone who reads topics that Elver writes. Kafka's own default is `read_uncommitted`. Such a consumer also gets rows of loads that failed, and gets them again when the load is repeated. The writer cannot prevent that.
 
 ## What it can do

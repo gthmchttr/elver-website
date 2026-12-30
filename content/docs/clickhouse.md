@@ -6,8 +6,6 @@ about: also click house, MergeTree, ReplacingMergeTree, HTTP, rights, read-only 
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## What it can do
 
 @support clickhouse

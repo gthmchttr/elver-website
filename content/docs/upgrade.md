@@ -26,14 +26,14 @@ Get the new source, build it, and copy the programs over the old ones, as in [In
 git pull
 (cd core && cargo build --release --locked)
 for c in arrow avro clickhouse csv delta excel iceberg json kafka lines parquet duckdb mysql postgres \
-  sqlite sqlserver; do
+  sqlite sqlserver frankfurter nager open-meteo rest; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```
 
 ### If you use containers
 
-Build your image again with the newer tags. A tag such as `0.1` always means the newest `0.1` version.
+Build your image again with the newer tags. A tag such as `0.2` always means the newest `0.2` version.
 
 ```sh title="In the folder with the Dockerfile"
 docker build --pull -t my-elver .

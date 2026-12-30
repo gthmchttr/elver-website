@@ -26,7 +26,6 @@ UNKEYED = {"clickhouse", "delta", "duckdb", "iceberg"}  # Their tables often hav
 TEXT = {"csv", "json", "lines"}  # Their files are text, and do not say which types they hold.
 GUESSED = TEXT | {"excel"}  # Elver works out their types, or takes them from `types`.
 TYPED = FILES - GUESSED  # Their files say which types they hold.
-NEWER = {"arrow", "avro", "clickhouse", "delta", "excel", "iceberg", "kafka", "lines", "sqlserver"}  # No download yet.
 
 
 def ending(connector):

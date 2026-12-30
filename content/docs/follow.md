@@ -23,8 +23,6 @@ following orders
 5 rows in 0.2 s: orders 5
 ```
 
-`--follow` is not in version 0.1.0: [build from source](install.html#build-from-source).
-
 ## How it works
 
 Elver loads in rounds. Each round is a run like any other, with the same commits. If Elver is killed at any moment, start it again: no row is lost or doubled.

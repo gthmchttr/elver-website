@@ -6,8 +6,6 @@ about: Arrow IPC, Feather, pyarrow, Polars, batches, types
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## What it can do
 
 @support arrow

@@ -6,8 +6,6 @@ about: MSSQL; CDC, change data capture, Change Tracking, snapshot isolation, rig
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## What it can do
 
 @support sqlserver

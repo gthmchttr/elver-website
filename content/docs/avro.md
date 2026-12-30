@@ -6,8 +6,6 @@ about: Avro, schema, codecs, snappy, unions, types
 ---
 {{routes}}
 
-There is no download of this connector yet. [Build it from source](install.html#build-from-source).
-
 ## What it can do
 
 @support avro

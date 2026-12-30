@@ -42,8 +42,6 @@ from:
 
 ## GeoJSON
 
-> **Newer than version 0.1.0.** Until the next release, [build the connector from source](install.html#build-from-source).
-
 A file that ends in `.geojson` is read as GeoJSON. Any other file is with `format: geojson`. Each feature becomes a row:
 
 - **`properties`** become the columns.

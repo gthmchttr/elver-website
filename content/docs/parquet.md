@@ -49,8 +49,6 @@ Each column keeps its type, and JSON and UUIDs are marked as such. `numeric` wit
 
 ## GeoParquet
 
-> **Newer than version 0.1.0.** Until the next release, [build the connector from source](install.html#build-from-source).
-
 Name the column that holds geometries, and the files are [GeoParquet](https://geoparquet.org) 1.1. GeoPandas, GDAL and other programs then find the geometries and the area they cover.
 
 ```yaml part

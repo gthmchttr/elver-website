@@ -4,8 +4,6 @@ kind: docs
 lead: Elver starts a program, and loads what it prints or gives it the rows.
 about: run, env, timeout, scripts, APIs, exit codes
 ---
-> **Not in version 0.1.0.** Until the next release, [build Elver and its connectors from source](install.html#build-from-source).
-
 Set `run` in place of `path`. It works with every connector for files: Arrow, Avro, CSV, Excel, fixed-width and logfmt, JSON and Parquet. For fixed-width and logfmt, set `format`. It is a list of the program and its arguments, and no shell takes part unless you name one.
 
 ## Read from a program

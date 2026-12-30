@@ -20,9 +20,13 @@ curl -fsSLO \
 sh install.sh csv duckdb
 ```
 
-- **The connectors** are `arrow`, `avro`, `clickhouse`, `csv`, `delta`, `excel`, `iceberg`, `json`, `kafka`, `lines`, `parquet`, `duckdb`, `mysql`, `postgres`, `sqlserver` and `sqlite`. `mysql` is also for MariaDB. `arrow`, `avro`, `clickhouse`, `delta`, `excel`, `iceberg`, `kafka`, `lines` and `sqlserver` have no download and no image yet: [build them from source](#build-from-source). The same is true for the [web APIs](connectors.html#web-apis): `frankfurter`, `nager`, `open-meteo` and `rest`.
+- **Files:** `arrow`, `avro`, `csv`, `excel`, `json`, `lines` (fixed-width and logfmt) and `parquet`
+- **Tables of a data lake:** `delta` and `iceberg`
+- **Databases and streams:** `clickhouse`, `duckdb`, `kafka`, `mysql` (also for MariaDB), `postgres`, `sqlite` and `sqlserver`
+- **[Web APIs](connectors.html#web-apis):** `frankfurter`, `nager`, `open-meteo` and `rest`
+- **Beta:** `iceberg`, `open-meteo` and `rest`. They install like all others, and their pages say what is not tested yet.
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
-- **A certain version:** `sh install.sh --version 0.1.0 csv@0.1.0`
+- **A certain version:** `sh install.sh --version 0.2.0 csv@0.1.1`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.
 
 If your shell does not find `elver` then, add the directory to your `PATH`:
@@ -42,7 +46,7 @@ Elver installs them itself, next to `elver`:
 
 ```sh title="In your shell"
 elver install postgres          # one more connector
-elver install postgres@0.1.0    # a certain version
+elver install postgres@0.1.1    # a certain version
 elver upgrade                   # Elver and all its connectors
 ```
 
@@ -55,7 +59,7 @@ Each program is an archive on the [releases page](https://github.com/gthmchttr/e
 ```sh title="In the folder with the downloads"
 sha256sum --check --ignore-missing SHA256SUMS
 gh attestation verify --repo gthmchttr/elver \
-  elver-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+  elver-0.2.0-x86_64-unknown-linux-gnu.tar.gz
 ```
 
 On a Mac, use `shasum -a 256 --check --ignore-missing SHA256SUMS`. The second line needs the [GitHub command line tool](https://cli.github.com).
@@ -119,13 +123,13 @@ All images are at `ghcr.io/gthmchttr/elver`, for x86-64 and ARM64. One holds the
 
 | Tag | What is in it |
 |---|---|
-| `0.1.0`, `0.1`, `latest` | Elver |
-| `csv-0.1.0`, `csv-0.1`, `csv` | The connector for CSV, and the same for `json`, `parquet`, `duckdb`, `mysql`, `postgres` and `sqlite` |
+| `0.2.0`, `0.2`, `latest` | Elver |
+| `csv-0.1.1`, `csv-0.1`, `csv` | The connector for CSV, and the same for every other connector |
 
 Put together an image with what your pipelines need:
 
 ```sh title="Dockerfile"
-FROM ghcr.io/gthmchttr/elver:0.1
+FROM ghcr.io/gthmchttr/elver:0.2
 COPY --from=ghcr.io/gthmchttr/elver:csv-0.1 / /
 COPY --from=ghcr.io/gthmchttr/elver:duckdb-0.1 / /
 COPY --from=ghcr.io/gthmchttr/elver:postgres-0.1 / /

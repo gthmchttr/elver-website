@@ -6,7 +6,7 @@ about: also Apache Iceberg, lakehouse, REST catalog, Polaris, Lakekeeper, Nessie
 ---
 {{routes}}
 
-> **Beta.** Tested with Apache's own test catalog, not yet with others. **Not in version 0.1.0;** [build this connector from source](install.html#build-from-source).
+> **Beta.** Tested with Apache's own test catalog, not yet with others.
 
 ## What it can do
 
