@@ -18,7 +18,7 @@ sh install.sh csv duckdb
 - **Tables of a data lake:** `delta` and `iceberg`
 - **Databases and streams:** `clickhouse`, `duckdb`, `kafka`, `mysql` (also for MariaDB), `postgres`, `sqlite` and `sqlserver`
 - **[Web APIs](connectors.html#web-apis):** `frankfurter`, `nager`, `open-meteo` and `rest`
-- **Beta:** `iceberg`, `open-meteo` and `rest`. They install like all others, and their pages say what is not tested yet.
+- **Beta:** `iceberg` and `rest`. They install like all others, and their pages say what is not tested yet.
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
 - **A certain version:** `sh install.sh --version 0.2.0 csv@0.1.1`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.

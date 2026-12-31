@@ -12,7 +12,7 @@ about: incremental loads, upsert, full, cursor, resume, append, replace, merge, 
 
 ## Web APIs
 
-Four connectors load from web APIs. They are sources only, and go into every destination. Open-Meteo and `rest` are beta.
+Four connectors load from web APIs. They are sources only, and go into every destination. `rest` is beta.
 
 - [Frankfurter](frankfurter.html): exchange rates of central banks.
 - [Nager.Date](nager.html): public holidays.

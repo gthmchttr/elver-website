@@ -5,8 +5,6 @@ kind: docs
 lead: Loads weather history and forecasts from [Open-Meteo](https://open-meteo.com). It only reads.
 about: weather, forecast, temperature, history
 ---
-> **Beta.** History is tested on the real service. Forecasts are tested with answers as Open-Meteo documents them.
-
 > **The free service is for non-commercial use only.** For commercial use, buy access and set `key`. The data has the licence CC BY 4.0: name Open-Meteo where you show it.
 
 ## A pipeline
