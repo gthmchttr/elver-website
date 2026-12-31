@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files in a cloud or on the web | Elver docs</title>
+<meta name="description" content="Read and write Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt files, and Delta Lake tables, in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.">
+<meta property="og:title" content="Files in a cloud or on the web | Elver docs">
+<meta property="og:description" content="Read and write Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt files, and Delta Lake tables, in S3, Google Cloud Storage, Azure, Cloudflare R2, RustFS and MinIO with Elver, and read files from web addresses.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html" aria-current="page">Cloud and web files</a><ul class="parts"><li><a href="#at-a-glance">At a glance</a></li><li><a href="#rustfs">RustFS</a></li><li><a href="#minio">MinIO</a></li><li><a href="#amazon-s3-beta">Amazon S3 (beta)</a></li><li><a href="#google-cloud-storage-beta">Google Cloud Storage (beta)</a></li><li><a href="#azure-beta">Azure (beta)</a></li><li><a href="#cloudflare-r2-beta">Cloudflare R2 (beta)</a></li><li><a href="#a-file-on-the-web-beta">A file on the web (beta)</a></li><li><a href="#a-google-sheet">A Google Sheet</a></li><li><a href="#settings">Settings</a></li><li><a href="#logins">Logins</a></li><li><a href="#when-new-files-appear">When new files appear</a></li><li><a href="#limits">Limits</a></li></ul></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html">Keep loading</a></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html">Programs</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html" aria-current="page">Cloud and web files</a><ul class="parts"><li><a href="#at-a-glance">At a glance</a></li><li><a href="#rustfs">RustFS</a></li><li><a href="#minio">MinIO</a></li><li><a href="#amazon-s3-beta">Amazon S3 (beta)</a></li><li><a href="#google-cloud-storage-beta">Google Cloud Storage (beta)</a></li><li><a href="#azure-beta">Azure (beta)</a></li><li><a href="#cloudflare-r2-beta">Cloudflare R2 (beta)</a></li><li><a href="#a-file-on-the-web-beta">A file on the web (beta)</a></li><li><a href="#a-google-sheet">A Google Sheet</a></li><li><a href="#settings">Settings</a></li><li><a href="#logins">Logins</a></li><li><a href="#when-new-files-appear">When new files appear</a></li><li><a href="#limits">Limits</a></li></ul></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html">Keep loading</a></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html">Programs</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Files in a cloud or on the web</h1>
+<p class="lead">The connectors for Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt read and write files in S3, Google Cloud Storage and Azure, and read files from the web. <a href="delta.html">Delta Lake</a> reads and writes its tables in the same stores, but not on the web. <a href="iceberg.html#what-is-tested">Iceberg</a> tables are where their catalog says, and <code>storage</code> gives the login for them if the catalog does not.</p>
+<div class="row"><p><strong>RustFS and MinIO</strong> are tested directly: all tests of the file connectors run on them.</p><p><strong>Amazon S3, Google Cloud Storage, Azure, Cloudflare R2 and web addresses are beta.</strong> They are tested with servers that act like them on a test machine: RustFS and MinIO for S3, Google's test server, Azurite for Azure, and Cloudflare's local R2. They are not tested in the clouds themselves, so check what a load brings.</p></div>
+<div class="row pair"><div><h2 id="at-a-glance">At a glance</h2><p>Put an address where a path would stand. Nothing else in the pipeline changes.</p></div><div class="side"><figure class="code"><figcaption>orders.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>:
+  <span class="k">csv</span>:
+    <span class="k">path</span>: <span class="s">"s3://acme-lake/raw/orders/*.csv.gz"</span>
+    <span class="k">stream</span>: orders
+<span class="b">to</span>:   { <span class="k">parquet</span>: { <span class="k">path</span>: s3://acme-lake/clean } }
+<span class="k">streams</span>: [orders]
+<span class="k">storage</span>:
+  <span class="k">s3://acme-lake</span>: { <span class="k">region</span>: eu-central-1 }</code></pre></figure></div></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Store</th><th scope="col">State</th><th scope="col">Address</th><th scope="col">Read</th><th scope="col">Write</th></tr></thead><tbody><tr><th scope="row">RustFS, MinIO</th><td>Tested</td><td><code>s3://bucket/folder</code>, with an <code>endpoint</code></td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Amazon S3</th><td>Beta</td><td><code>s3://bucket/folder</code></td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Cloudflare R2</th><td>Beta</td><td><code>s3://bucket/folder</code>, with an <code>endpoint</code></td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Google Cloud Storage</th><td>Beta</td><td><code>gs://bucket/folder</code></td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Azure</th><td>Beta</td><td><code>az://container/folder</code></td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">The web</th><td>Beta</td><td><code>https://example.com/data.csv</code></td><td>One file</td><td>No</td></tr></tbody></table></div></div>
+<div class="row"><p>Files, folders, patterns, compression and all other settings work as they do on this machine. So do <code>append</code>, <code>replace</code>, and <code>read: resume</code> for only new files.</p></div>
+<div class="row pair"><div><h2 id="rustfs">RustFS</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">parquet</span>: { <span class="k">path</span>: s3://lake/orders } }
+<span class="k">storage</span>:
+  <span class="k">s3://lake</span>:
+    <span class="k">endpoint</span>: http://rustfs.internal:9000
+    <span class="k">access_key_id</span>: <span class="v">${RUSTFS_ACCESS_KEY}</span>
+    <span class="k">secret_access_key</span>: <span class="v">${RUSTFS_SECRET_KEY}</span></code></pre></figure></div></div>
+<div class="row pair"><div><h2 id="minio">MinIO</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="b">to</span>: { <span class="k">parquet</span>: { <span class="k">path</span>: s3://archive } }
+<span class="k">storage</span>:
+  <span class="k">s3://archive</span>:
+    <span class="k">endpoint</span>: https://minio.internal:9000
+    <span class="k">access_key_id</span>: <span class="v">${MINIO_USER}</span>
+    <span class="k">secret_access_key</span>: <span class="v">${MINIO_PASSWORD}</span></code></pre></figure></div></div>
+<div class="row"><p>For RustFS and MinIO:</p><ul><li><strong>The connection is encrypted</strong> if the address of the server starts with <code>https://</code>, and not if it starts with <code>http://</code>.</li><li><strong>Buckets need no name of their own</strong> on the network. They are addressed as <code>http://rustfs.internal:9000/lake</code>.</li><li><strong>Set <code>region</code></strong> if the server was given one.</li></ul></div>
+<div class="row pair"><div><h2 id="amazon-s3-beta">Amazon S3 (beta)</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">csv</span>: { <span class="k">path</span>: s3://acme-lake/raw } }
+<span class="k">storage</span>:
+  <span class="k">s3://acme-lake</span>:
+    <span class="k">region</span>: eu-central-1</code></pre></figure></div></div>
+<div class="row"><ul><li><strong>Logins</strong> are found where the AWS tools keep them: variables such as <code>AWS_ACCESS_KEY_ID</code>, and the role of a machine or container.</li><li><strong><code>region</code></strong> can be left out. Elver then asks for it.</li><li><strong>A profile</strong> needs the command line tool of AWS: <code>profile: reporting</code>.</li><li><strong>Another role:</strong> <code>role: arn:aws:iam::123456789012:role/elver</code></li></ul></div>
+<div class="row pair"><div><h2 id="google-cloud-storage-beta">Google Cloud Storage (beta)</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="b">to</span>: { <span class="k">parquet</span>: { <span class="k">path</span>: gs://acme-warehouse } }
+<span class="k">storage</span>:
+  <span class="k">gs://acme-warehouse</span>:
+    <span class="k">credentials</span>: /etc/keys/elver.json</code></pre></figure></div></div>
+<div class="row"><ul><li><strong><code>credentials</code></strong> is the path of a file, not its content.</li><li><strong>Without it,</strong> the file that <code>GOOGLE_APPLICATION_CREDENTIALS</code> names is used, or the identity of the machine.</li></ul></div>
+<div class="row pair"><div><h2 id="azure-beta">Azure (beta)</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">json</span>: { <span class="k">path</span>: az://sales/2026 } }
+<span class="k">storage</span>:
+  <span class="k">az://sales</span>:
+    <span class="k">account</span>: acmesales
+    <span class="k">account_key</span>: <span class="v">${AZURE_KEY}</span></code></pre></figure></div></div>
+<div class="row"><ul><li><strong>The container</strong> comes first in the address: <code>az://container/folder</code>.</li><li><strong>Addresses of a data lake</strong> work too: <code>abfss://container@account.dfs.core.windows.net/folder</code>.</li><li><strong>Other logins:</strong> a <code>sas_token</code>, an application with <code>tenant_id</code>, <code>client_id</code> and <code>client_secret</code>, or the identity of the machine.</li></ul></div>
+<div class="row pair"><div><h2 id="cloudflare-r2-beta">Cloudflare R2 (beta)</h2></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="b">to</span>: { <span class="k">csv</span>: { <span class="k">path</span>: s3://exports } }
+<span class="k">storage</span>:
+  <span class="k">s3://exports</span>:
+    <span class="k">endpoint</span>: https://&lt;account&gt;.r2.cloudflarestorage.com
+    <span class="k">region</span>: auto
+    <span class="k">access_key_id</span>: <span class="v">${R2_KEY_ID}</span>
+    <span class="k">secret_access_key</span>: <span class="v">${R2_SECRET}</span></code></pre></figure></div></div>
+<div class="row pair"><div><h2 id="a-file-on-the-web-beta">A file on the web (beta)</h2><p>One file at an <code>https://</code> address can be read. Patterns and folders cannot.</p></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">csv</span>: { <span class="k">path</span>: <span class="s">"https://example.com/exports/orders.csv"</span> } }
+<span class="k">storage</span>:
+  <span class="k">https://example.com/exports</span>:
+    <span class="k">headers</span>: { <span class="k">Authorization</span>: <span class="s">"Bearer ${TOKEN}"</span> }</code></pre></figure></div></div>
+<div class="row"><ul><li><strong>The table has the name of the file,</strong> here <code>orders</code>. If the address does not end in a file name, set <code>stream</code>.</li><li><strong>A login</strong> is only sent to that server, also if it passes the request on to another one.</li><li><strong>The answer of an API</strong> can be read with the connector <code>json</code>, if it is a single page.</li><li><strong><code>http://</code> addresses</strong> need <code>allow_http: true</code>, because anybody on the way can read and change the data.</li><li><strong>If the server cannot send parts of a file,</strong> one lane reads it from start to end, and a Parquet or Arrow file can have at most 32 MB.</li></ul></div>
+<div class="row pair"><div><h2 id="a-google-sheet">A Google Sheet</h2><p>It can be read if it is published. In the sheet, choose File, Share, Publish to web, then one sheet and CSV. Anybody who has the address can read the sheet.</p></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="a">from</span>:
+  <span class="k">csv</span>:
+    <span class="k">path</span>: <span class="s">"https://docs.google.com/spreadsheets/d/e/&lt;id&gt;/pub?output=csv"</span>
+    <span class="k">stream</span>: budget</code></pre></figure></div></div>
+<div class="row pair"><div><h2 id="settings">Settings</h2><p>They stand under <code>storage</code>, at the top of the file, by address. The longest address that fits a <code>path</code> counts, and it is used alone, not together with shorter ones.</p></div><div class="side"><figure class="code"><pre tabindex="0"><code><span class="k">storage</span>:
+  <span class="k">s3://acme-lake</span>: { <span class="k">region</span>: eu-central-1 }
+  <span class="k">s3://partner/exports</span>:
+    <span class="k">access_key_id</span>: <span class="v">${PARTNER_ID}</span>
+    <span class="k">secret_access_key</span>: <span class="v">${PARTNER_KEY}</span></code></pre></figure></div></div>
+<div class="row"><p>For S3, R2, RustFS and MinIO:</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it is</th><th scope="col">If left out</th></tr></thead><tbody><tr><th scope="row"><code>region</code></th><td>The region of the bucket, such as <code>eu-central-1</code></td><td>Elver asks for it</td></tr><tr><th scope="row"><code>endpoint</code></th><td>The address of the server, such as <code>http://localhost:9000</code></td><td>Amazon S3</td></tr><tr><th scope="row"><code>access_key_id</code>, <code>secret_access_key</code></th><td>An access key. Both or none</td><td>Found as described below</td></tr><tr><th scope="row"><code>session_token</code></th><td>Goes with a temporary access key</td><td>None</td></tr><tr><th scope="row"><code>profile</code></th><td>A profile of the AWS command line tool</td><td>None</td></tr><tr><th scope="row"><code>role</code></th><td>A role to take on</td><td>None</td></tr></tbody></table></div></div>
+<div class="row"><p>For Google Cloud Storage:</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it is</th><th scope="col">If left out</th></tr></thead><tbody><tr><th scope="row"><code>credentials</code></th><td>The path of a file with credentials</td><td>Found as described below</td></tr><tr><th scope="row"><code>endpoint</code></th><td>The address of another server</td><td>Google</td></tr></tbody></table></div></div>
+<div class="row"><p>For Azure:</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it is</th><th scope="col">If left out</th></tr></thead><tbody><tr><th scope="row"><code>account</code></th><td>The name of the storage account</td><td>The one in the address, or in the environment</td></tr><tr><th scope="row"><code>account_key</code></th><td>The key of the account</td><td>Found as described below</td></tr><tr><th scope="row"><code>sas_token</code></th><td>A shared access signature</td><td>None</td></tr><tr><th scope="row"><code>tenant_id</code>, <code>client_id</code>, <code>client_secret</code></th><td>An application</td><td>None</td></tr><tr><th scope="row"><code>endpoint</code></th><td>The address of another server</td><td>Azure</td></tr></tbody></table></div></div>
+<div class="row"><p>For web addresses:</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it is</th><th scope="col">If left out</th></tr></thead><tbody><tr><th scope="row"><code>headers</code></th><td>Headers to send, for example for a login: <code>{ Authorization: "Bearer ${TOKEN}" }</code></td><td>None</td></tr><tr><th scope="row"><code>query</code></th><td>What follows <code>?</code> in the address, if it is secret</td><td>Nothing</td></tr><tr><th scope="row"><code>allow_http</code></th><td><code>true</code> allows addresses with <code>http://</code></td><td><code>false</code></td></tr></tbody></table></div></div>
+<div class="row"><h2 id="logins">Logins</h2><p>They come from the first of these that has any:</p><ol><li><code>storage</code> in the pipeline file</li><li>The environment variables that the tools of the cloud use, such as <code>AWS_ACCESS_KEY_ID</code>, <code>GOOGLE_APPLICATION_CREDENTIALS</code> and <code>AZURE_STORAGE_ACCOUNT_KEY</code></li><li>The identity of the machine or container</li></ol><ul><li><strong>Keep keys in environment variables,</strong> and write <code>${NAME}</code> in the file.</li><li><strong>Never put a key into an address.</strong> Elver refuses it.</li></ul></div>
+<div class="row"><h2 id="when-new-files-appear">When new files appear</h2><p>For Elver, a load is complete or not there, whatever happens. Other programs that list a bucket can see more:</p><ul><li><strong>Several files appear one after another,</strong> usually within seconds.</li><li><strong>With <code>write: replace</code>,</strong> old and new files are there together for that time, so rows are there twice. After a crash it lasts until the next run, which finishes this first.</li><li><strong>One file for one other,</strong> such as <code>s3://acme-lake/{stream}.csv</code>, is a single step.</li></ul></div>
+<div class="row"><h2 id="limits">Limits</h2><ul><li><strong>Names of files</strong> end in eight more characters, such as <code>orders-000001-5f3a9c21.csv</code>.</li><li><strong>Keep <code>.elver</code></strong> next to the files. It says what is already there.</li><li><strong>One load at a time</strong> writes a target. If a run is killed on another machine, the target is free again after about a minute.</li><li><strong>A file that changes</strong> while it is read fails the load.</li><li><strong>A web server that tells neither version nor time of a file:</strong> a change while it is read can go unnoticed. Elver compares the size, if the server tells it, and the first megabyte.</li><li><strong>A row of a CSV file of more than 8 MB</strong> can fail the load of a plain file that is read in several parts. The message says to set <code>parallelism: 1</code>.</li><li><strong>A single file loaded in several commits</strong> is put together at the end, and its data moves through this machine twice.</li><li><strong>What a killed run had uploaded</strong> is not visible, but the store charges for it. The next run removes it. Also set a rule in the bucket that deletes unfinished uploads after 7 days.</li></ul></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="sqlserver.html"><span>Previous</span> SQL Server</a><a rel="next" href="frankfurter.html"><span>Next</span> Frankfurter</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#at-a-glance">At a glance</a></li><li><a href="#rustfs">RustFS</a></li><li><a href="#minio">MinIO</a></li><li><a href="#amazon-s3-beta">Amazon S3 (beta)</a></li><li><a href="#google-cloud-storage-beta">Google Cloud Storage (beta)</a></li><li><a href="#azure-beta">Azure (beta)</a></li><li><a href="#cloudflare-r2-beta">Cloudflare R2 (beta)</a></li><li><a href="#a-file-on-the-web-beta">A file on the web (beta)</a></li><li><a href="#a-google-sheet">A Google Sheet</a></li><li><a href="#settings">Settings</a></li><li><a href="#logins">Logins</a></li><li><a href="#when-new-files-appear">When new files appear</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.2.1. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

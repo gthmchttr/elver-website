@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep loading | Elver docs</title>
+<meta name="description" content="Let Elver stay and load what is new every few seconds, with elver run --follow.">
+<meta property="og:title" content="Keep loading | Elver docs">
+<meta property="og:description" content="Let Elver stay and load what is new every few seconds, with elver run --follow.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html">Cloud and web files</a></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html" aria-current="page">Keep loading</a><ul class="parts"><li><a href="#an-example">An example</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#how-often">How often</a></li><li><a href="#when-something-fails">When something fails</a></li><li><a href="#stop-it">Stop it</a></li><li><a href="#keep-it-running">Keep it running</a></li><li><a href="#see-how-far-it-is">See how far it is</a></li></ul></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html">Programs</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html">Cloud and web files</a></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html" aria-current="page">Keep loading</a><ul class="parts"><li><a href="#an-example">An example</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#how-often">How often</a></li><li><a href="#when-something-fails">When something fails</a></li><li><a href="#stop-it">Stop it</a></li><li><a href="#keep-it-running">Keep it running</a></li><li><a href="#see-how-far-it-is">See how far it is</a></li></ul></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html">Programs</a></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Keep loading</h1>
+<p class="lead">With <code>--follow</code>, Elver stays and loads what is new every few seconds, until you stop it.</p>
+<div class="row pair"><div><h2 id="an-example">An example</h2><p>This adds new orders as they come in.</p></div><div class="side"><figure class="code"><figcaption>orders.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">sqlite</span>: { <span class="k">path</span>: shop.db } }
+<span class="b">to</span>: { <span class="k">duckdb</span>: { <span class="k">path</span>: warehouse.duckdb } }
+<span class="k">streams</span>:
+  - <span class="k">orders</span>: { <span class="k">read</span>: { <span class="k">cursor</span>: id }, <span class="k">write</span>: append }</code></pre></figure><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>$ elver run orders.yaml --follow
+connecting to sqlite and duckdb
+following orders
+1,200 rows in 0.1 s: orders 1,200
+5 rows in 0.2 s: orders 5</code></pre></figure></div></div>
+<div class="row"><h2 id="how-it-works">How it works</h2><p>Elver loads in rounds. Each round is a run like any other, with the same commits. If Elver is killed at any moment, start it again: no row is lost or doubled.</p><ul><li><strong>Every table must be able to go on,</strong> with <a href="loading.html"><code>read: resume</code></a> or a cursor. A full read is refused, and so are <code>path: "-"</code> and <a href="programs.html">programs</a>.</li><li><strong>CDC works the same way:</strong> with <code>read: resume</code> on a database, inserts, updates and deletes arrive every few seconds.</li><li><strong>New columns</strong> are taken up by the next round, and so are new tables with <code>streams: all</code>.</li><li><strong>Between rounds,</strong> no table is locked and no transaction stays open.</li></ul></div>
+<div class="row"><h2 id="how-often">How often</h2><p><code>--every</code> is the least time from the start of one round to the start of the next. It is <code>10s</code> unless you say otherwise, such as <code>1s</code>, <code>5m</code> or <code>1h</code>. If there is more to load, the next round begins at once.</p></div>
+<div class="row"><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Destination</th><th scope="col">Suggested</th></tr></thead><tbody><tr><th scope="row">Databases and Kafka</th><td><code>10s</code></td></tr><tr><th scope="row">Folders of files</th><td><code>5m</code> or more. Each round with new rows adds files</td></tr><tr><th scope="row">Delta Lake</th><td><code>5m</code> or more. Each round with new rows adds a version</td></tr><tr><th scope="row">Iceberg</th><td><code>5m</code> or more. Each round with new rows adds a snapshot</td></tr></tbody></table></div></div>
+<div class="row"><p>With a cursor and <code>write: merge</code>, rows that arrive late, with a value that was already loaded, can take up to 5 minutes.</p></div>
+<div class="row"><h2 id="when-something-fails">When something fails</h2><ul><li><strong>Trouble that may pass,</strong> such as a lost connection or a server that restarts, is waited for. Elver tries again after 1 second, then after longer pauses of up to a minute, for as long as it takes. Other tables go on meanwhile.</li><li><strong>Anything else ends it,</strong> such as a wrong setting or too many bad rows. The other tables finish their round first. The exit code is <code>1</code>, or <code>2</code> if the round could not be planned.</li></ul></div>
+<div class="row"><h2 id="stop-it">Stop it</h2><p>Ctrl-C and <code>SIGTERM</code> stop it in good order, with exit code <code>0</code>. The next start carries on from there.</p></div>
+<div class="row pair"><div><h2 id="keep-it-running">Keep it running</h2><p>Let Docker start it again if it ever ends with a failure:</p></div><div class="side"><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>docker run -d --restart on-failure --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" -e PG_URL my-elver run orders.yaml --follow</code></pre></figure></div></div>
+<div class="row"><p><a href="install.html#container-images">How to put the image together</a>.</p></div>
+<div class="row pair"><div><h2 id="see-how-far-it-is">See how far it is</h2><p><code>elver status orders.yaml</code> shows when it last looked, what is in the way, and the rounds that loaded something.</p></div><div class="side"><figure class="code"><figcaption>In your shell</figcaption><pre tabindex="0"><code>$ elver status orders.yaml
+orders: following, last looked just now
+
+  stream  last loaded  holds
+  orders  just now     up to id 1205
+
+  run (UTC)            result      rows   time  rejected
+  2026-12-30 08:29:55  following      0      -         0
+  2026-12-30 08:29:49  succeeded      5  6.0 s         0
+  2026-12-30 08:29:49  succeeded  1,200  0.2 s         0</code></pre></figure></div></div>
+<div class="row"><p><code>--json</code> prints one line for each round that loaded something.</p></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="schedule.html"><span>Previous</span> Run it on a schedule</a><a rel="next" href="pipes.html"><span>Next</span> Shell pipes</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#an-example">An example</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#how-often">How often</a></li><li><a href="#when-something-fails">When something fails</a></li><li><a href="#stop-it">Stop it</a></li><li><a href="#keep-it-running">Keep it running</a></li><li><a href="#see-how-far-it-is">See how far it is</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.2.1. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

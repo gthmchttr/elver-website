@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programs | Elver docs</title>
+<meta name="description" content="Load what a program prints, or hand rows to one, with run in Elver.">
+<meta property="og:title" content="Programs | Elver docs">
+<meta property="og:description" content="Load what a program prints, or hand rows to one, with run in Elver.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" href="../assets/recursive.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/docs.css">
+
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="../index.html"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 16c5-7 9-7 13 0s9 5 11-2 3-7 5-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Elver</a>
+<nav aria-label="Main">
+<a href="../docs/index.html">Docs</a>
+<a href="../docs/connectors.html">Connectors</a>
+<a href="https://github.com/gthmchttr/elver">GitHub</a>
+</nav>
+</header>
+<div class="shell">
+<button class="find small" type="button" data-find>Search</button>
+<details class="menu small">
+<summary>All pages</summary>
+<nav aria-label="Documentation"><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html">Cloud and web files</a></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html">Keep loading</a></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html" aria-current="page">Programs</a><ul class="parts"><li><a href="#read-from-a-program">Read from a program</a></li><li><a href="#write-to-a-program">Write to a program</a></li><li><a href="#if-it-fails">If it fails</a></li><li><a href="#settings">Settings</a></li><li><a href="#limits">Limits</a></li><li><a href="#other-commands">Other commands</a></li></ul></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+</details>
+<nav class="menu wide" aria-label="Documentation"><button class="find" type="button" data-find>Search <kbd>/</kbd></button><p>Start</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="upgrade.html">Upgrade and uninstall</a></li></ul><p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li></ul><p>Connectors</p><ul><li><a href="arrow.html">Arrow</a></li><li><a href="avro.html">Avro</a></li><li><a href="clickhouse.html">ClickHouse</a></li><li><a href="csv.html">CSV</a></li><li><a href="delta.html">Delta Lake</a></li><li><a href="duckdb.html">DuckDB</a></li><li><a href="excel.html">Excel</a></li><li><a href="iceberg.html">Iceberg</a></li><li><a href="json.html">JSON</a></li><li><a href="kafka.html">Kafka</a></li><li><a href="lines.html">Fixed-width and logfmt</a></li><li><a href="mysql.html">MySQL</a></li><li><a href="parquet.html">Parquet</a></li><li><a href="postgres.html">Postgres</a></li><li><a href="sqlite.html">SQLite</a></li><li><a href="sqlserver.html">SQL Server</a></li><li><a href="cloud.html">Cloud and web files</a></li></ul><p>Web APIs</p><ul><li><a href="frankfurter.html">Frankfurter</a></li><li><a href="nager.html">Nager.Date (holidays)</a></li><li><a href="openholidays.html">OpenHolidays (public and school holidays)</a></li><li><a href="open-meteo.html">Open-Meteo (weather)</a></li><li><a href="nws.html">National Weather Service (US weather)</a></li><li><a href="rest.html">Any web API (rest)</a></li></ul><p>Reference</p><ul><li><a href="commands.html">Commands</a></li><li><a href="pipeline-file.html">The pipeline file</a></li><li><a href="connectors.html">Read and write modes</a></li><li><a href="bad-rows.html">Bad rows</a></li><li><a href="types.html">Types</a></li><li><a href="speed.html">Speed</a></li></ul><p>Running it</p><ul><li><a href="schedule.html">Run it on a schedule</a></li><li><a href="follow.html">Keep loading</a></li><li><a href="pipes.html">Shell pipes</a></li><li><a href="programs.html" aria-current="page">Programs</a><ul class="parts"><li><a href="#read-from-a-program">Read from a program</a></li><li><a href="#write-to-a-program">Write to a program</a></li><li><a href="#if-it-fails">If it fails</a></li><li><a href="#settings">Settings</a></li><li><a href="#limits">Limits</a></li><li><a href="#other-commands">Other commands</a></li></ul></li><li><a href="before-you-go-live.html">Before you go live</a></li><li><a href="troubleshooting.html">When something fails</a></li></ul><p>Inside Elver</p><ul><li><a href="loading.html">How loading works</a></li><li><a href="building-a-connector.html">Build a connector</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<article>
+<h1>Programs</h1>
+<p class="lead">Elver starts a program, and loads what it prints or gives it the rows.</p>
+<div class="row"><p>Set <code>run</code> in place of <code>path</code>. It works with every connector for files: Arrow, Avro, CSV, Excel, fixed-width and logfmt, JSON and Parquet. For fixed-width and logfmt, set <code>format</code>. It is a list of the program and its arguments, and no shell takes part unless you name one.</p></div>
+<div class="row pair"><div><h2 id="read-from-a-program">Read from a program</h2><p>The output is one table. It is called <code>output</code> unless you set <code>stream</code>.</p></div><div class="side"><figure class="code"><figcaption>load.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">json</span>: { <span class="k">run</span>: [./orders.sh], <span class="k">stream</span>: orders } }
+<span class="b">to</span>:   { <span class="k">csv</span>: { <span class="k">path</span>: out } }
+<span class="k">streams</span>: [orders]</code></pre></figure></div></div>
+<div class="row pair"><div><p>The program starts in the folder of the pipeline file. This one stands for anything that prints rows, such as a script that calls an API:</p></div><div class="side"><figure class="code"><figcaption>orders.sh</figcaption><pre tabindex="0"><code><span class="c">#!/bin/sh</span>
+echo '{"id": 1, "customer": "Ann", "total": 2.50}'
+echo '{"id": 2, "customer": "Ben", "total": 40.00}'
+echo '{"id": 3, "customer": "Cleo", "total": 7.25}'</code></pre></figure><figure class="code"><figcaption>elver run load.yaml</figcaption><pre tabindex="0"><code>Loaded 1 stream. 3 rows in 0.0 s, 69 rows/s
+
+  stream  result  rows   time  rows/s  rejected
+  orders  loaded     3  0.0 s     644         -</code></pre></figure></div></div>
+<div class="row"><ul><li><strong>Nothing is read before the program has succeeded,</strong> which means it ended with exit code 0.</li><li><strong>The output is first kept in a temporary file,</strong> so all settings work, and a retry reads the same again. That needs room for all of it. <code>TMPDIR</code> names another directory.</li><li><strong><code>read: resume</code> is refused.</strong> There is no position to continue from. A cursor column works.</li></ul></div>
+<div class="row pair"><div><h2 id="write-to-a-program">Write to a program</h2><p>The program gets all rows of one table as its standard input.</p></div><div class="side"><figure class="code"><figcaption>send.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">csv</span>: { <span class="k">path</span>: out/orders, <span class="k">stream</span>: orders } }
+<span class="b">to</span>:   { <span class="k">csv</span>: { <span class="k">run</span>: [./load.sh], <span class="k">timeout</span>: 10m } }
+<span class="k">streams</span>: [orders]</code></pre></figure><figure class="code"><figcaption>load.sh</figcaption><pre tabindex="0"><code><span class="c">#!/bin/sh</span>
+cat &gt; inbox.csv</code></pre></figure></div></div>
+<div class="row pair"><div><p>After <code>elver run send.yaml</code>, the file holds what the program was given:</p></div><div class="side"><figure class="code"><figcaption>inbox.csv</figcaption><pre tabindex="0"><code>id,customer,total
+1,Ann,2.5
+2,Ben,40.0
+3,Cleo,7.25</code></pre></figure></div></div>
+<div class="row"><ul><li><strong>The program starts when all rows are ready.</strong> It never gets only some of them.</li><li><strong>Exit code 0 is success,</strong> whether it has read everything or not. What it prints is dropped.</li><li><strong><code>write</code> must be <code>replace</code>,</strong> which is the default. What that does to earlier rows is up to the program.</li></ul></div>
+<div class="row pair"><div><h2 id="if-it-fails">If it fails</h2><p>A program that reads for you and fails loads nothing. Here <code>orders.sh</code> ends with exit code 1:</p></div><div class="side"><figure class="code"><figcaption>elver run load.yaml</figcaption><pre tabindex="0"><code>failed: source json: the program "./orders.sh" ended
+    with exit code 1. It said:
+the server did not answer
+  destination changed: no, it was refused before any
+    data moved
+  next: look at the message and the connector's log,
+    then run again</code></pre></figure></div></div>
+<div class="row pair"><div><p>A program that gets the rows may have done part of its work. Elver cannot know, so it does not start it again by itself. This one is given a token and refuses it:</p></div><div class="side"><figure class="code"><figcaption>send.yaml</figcaption><pre tabindex="0"><code><span class="a">from</span>: { <span class="k">csv</span>: { <span class="k">path</span>: out/orders, <span class="k">stream</span>: orders } }
+<span class="b">to</span>:
+  <span class="k">csv</span>:
+    <span class="k">run</span>: [./broken.sh]
+    <span class="k">env</span>: { <span class="k">TOKEN</span>: <span class="s">"${TOKEN}"</span> }
+<span class="k">streams</span>: [orders]</code></pre></figure><figure class="code"><figcaption>broken.sh</figcaption><pre tabindex="0"><code><span class="c">#!/bin/sh</span>
+echo "token $TOKEN was refused" &gt;&amp;2
+exit 1</code></pre></figure><figure class="code"><figcaption>elver run send.yaml</figcaption><pre tabindex="0"><code>failed: orders: sink csv: the program "./broken.sh"
+    ended with exit code 1. It said:
+token *** was refused
+  destination changed: unknown, the last commit got
+    no answer, and this destination keeps no record
+    of what was sent, so it is not tried again
+  next: check what arrived before running again,
+    because every run sends all rows</code></pre></figure></div></div>
+<div class="row"><p>The message ends with what the program wrote to standard error. After a cancel or a timeout, the program and everything it has started are stopped.</p></div>
+<div class="row"><h2 id="settings">Settings</h2><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Setting</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row"><code>run</code></th><td>The program and its arguments. Write <code>$$</code> for a <code>$</code>, as everywhere in the pipeline file</td></tr><tr><th scope="row"><code>env</code></th><td>Variables for the program, on top of those Elver has. Every value of three or more characters, except <code>true</code> and <code>false</code>, is secret: messages, logs and the run database show <code>&#42;&#42;&#42;</code> in its place</td></tr><tr><th scope="row"><code>timeout</code></th><td>How long it may take, like <code>90s</code>, <code>10m</code> or <code>2h</code>. No limit unless set</td></tr></tbody></table></div></div>
+<div class="row"><h2 id="limits">Limits</h2><ul><li><strong>One program for a source, and one stream for a destination.</strong></li><li><strong>No output</strong> from a program that reads for you is an error.</li><li><strong>A program that leaves something running</strong> which keeps its output open fails the load after five seconds.</li><li><strong>A secret that the program changes,</strong> such as by encoding it, can still show in a message.</li><li><strong>A program that leaves its process group,</strong> as with <code>setsid</code>, is not stopped.</li><li><strong>Refused when writing:</strong> <code>errors</code>, <code>profile: large</code>, <code>partition_by</code>, <code>max_file_rows</code> and <code>max_file_size</code>.</li></ul></div>
+<div class="row"><h2 id="other-commands">Other commands</h2><div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Command</th><th scope="col">What happens to the program</th></tr></thead><tbody><tr><th scope="row"><code>elver check</code></th><td>Never runs it. It only looks whether it is there</td></tr><tr><th scope="row"><code>elver plan</code></th><td>Runs a program that reads, once. One that writes is not run</td></tr><tr><th scope="row"><code>elver preview</code></th><td>Runs a program that reads, once. One that writes is not run</td></tr><tr><th scope="row"><code>elver run</code></th><td>Runs it once. Only <code>run</code> starts a program that writes</td></tr></tbody></table></div></div>
+<div class="row"><p>To use a pipe in your shell, see <a href="pipes.html">Shell pipes</a>.</p></div>
+</article>
+<nav class="around" aria-label="Previous and next page"><a rel="prev" href="pipes.html"><span>Previous</span> Shell pipes</a><a rel="next" href="before-you-go-live.html"><span>Next</span> Before you go live</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#read-from-a-program">Read from a program</a></li><li><a href="#write-to-a-program">Write to a program</a></li><li><a href="#if-it-fails">If it fails</a></li><li><a href="#settings">Settings</a></li><li><a href="#limits">Limits</a></li><li><a href="#other-commands">Other commands</a></li></ul></nav>
+</div>
+
+<dialog id="search" aria-label="Search the documentation">
+<form method="dialog"><input id="words" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><button>Close</button></form>
+<ol id="hits"></ol>
+<p id="none" role="status"></p>
+</dialog>
+<script id="search-js" src="../assets/search.js" defer></script>
+
+<footer class="foot">
+<p>Elver 0.2.1. Loads data between files and databases.</p>
+<p><a href="../assets/recursive-OFL.txt">Font licence</a></p>
+</footer>
+</body>
+</html>
