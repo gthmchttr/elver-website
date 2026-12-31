@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes Avro files. Each file says which types its fields have, so nothing has to be guessed.
 about: Avro, schema, codecs, snappy, unions, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance avro
 
 ## What it can do
 
@@ -154,10 +158,12 @@ While writing, each lane keeps one block in memory. Set [`block_rows`](#write-bl
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings avro read
 
 ## Settings for writing
 
 @settings avro write
+
+## With other connectors
+
+{{routes}}

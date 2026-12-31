@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to Postgres 15 to 19, and follows changes through its log.
 about: CDC, change data capture, rights, locks, slots, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance postgres
 
 ## What it can do
 
@@ -164,3 +168,7 @@ They are the same for a source and a destination.
 ## Settings for writing
 
 @settings postgres write
+
+## With other connectors
+
+{{routes}}

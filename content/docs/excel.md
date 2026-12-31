@@ -4,7 +4,11 @@ kind: docs
 lead: Reads `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` spreadsheets, and writes `.xlsx` and `.ods`.
 about: xlsx, xls, ods, LibreOffice, sheets, formulas, error cells, dates
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance excel
 
 ## What it can do
 
@@ -162,10 +166,12 @@ This writes files such as `out/public/orders/country=IN/day_month=2026-01/public
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings excel read
 
 ## Settings for writing
 
 @settings excel write
+
+## With other connectors
+
+{{routes}}

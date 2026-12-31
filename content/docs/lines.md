@@ -4,8 +4,6 @@ kind: docs
 lead: Reads and writes files with one row on each line: fixed-width files and logfmt, plain, gzip or zstd.
 about: fixed width, fixed-width, fwf, flat files, mainframe, logfmt, log files, key=value
 ---
-{{routes}}
-
 ## The two formats
 
 **A fixed-width file** gives every column a number of characters:
@@ -39,6 +37,12 @@ streams: [app]
 ```
 
 [`format`](#read-format) is `fixed` or `logfmt`. A file needs it unless its name ends in `.fwf` or `.logfmt`, also with `.gz` or `.zst` after that. A folder, or a pattern like `logs/*`, needs it too. All tables of one side have the same format.
+
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance lines
 
 ## What it can do
 
@@ -171,10 +175,12 @@ This writes files such as `out/public/orders/country=IN/day_month=2026-01/public
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings lines read
 
 ## Settings for writing
 
 @settings lines write
+
+## With other connectors
+
+{{routes}}

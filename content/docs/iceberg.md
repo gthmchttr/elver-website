@@ -4,9 +4,13 @@ kind: docs
 lead: Reads and writes Apache Iceberg tables of a REST catalog.
 about: also Apache Iceberg, lakehouse, REST catalog, Polaris, Lakekeeper, Nessie, Unity Catalog, Spark, PyIceberg
 ---
-{{routes}}
-
 > **Beta.** Tested with Apache's own test catalog, not yet with others.
+
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance iceberg
 
 ## What it can do
 
@@ -147,3 +151,7 @@ They go under `from` and under `to`.
 ## Settings for writing
 
 @settings iceberg write
+
+## With other connectors
+
+{{routes}}

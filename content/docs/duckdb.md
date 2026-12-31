@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to DuckDB 2 database files. DuckDB is built in, so nothing else has to be installed.
 about: locks, memory, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance duckdb
 
 ## What it can do
 
@@ -93,3 +97,7 @@ They are the same for a source and a destination.
 ## Settings for reading
 
 @settings duckdb read
+
+## With other connectors
+
+{{routes}}

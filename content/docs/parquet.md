@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes Parquet files. They hold their own types, so nothing has to be guessed.
 about: GeoParquet, geometry, WKB, maps, folders, types, row groups
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance parquet
 
 ## What it can do
 
@@ -136,10 +140,12 @@ Files compressed with snappy, zstd, gzip, brotli or lz4 can be read. Encrypted o
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings parquet read
 
 ## Settings for writing
 
 @settings parquet write
+
+## With other connectors
+
+{{routes}}

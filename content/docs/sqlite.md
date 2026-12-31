@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to SQLite database files. SQLite 3.55 is built in, so nothing else has to be installed.
 about: locks, types, triggers
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance sqlite
 
 ## What it can do
 
@@ -117,3 +121,7 @@ streams:
 ## Settings for writing
 
 @settings sqlite write
+
+## With other connectors
+
+{{routes}}

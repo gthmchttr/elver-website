@@ -391,8 +391,8 @@ def matrix():
     """Links to all routes, a line for each source."""
     links = lambda s: "".join(
         f'<li><a href="{route(s, t)}" aria-label="{route_title(s, t)}">{SHORT[t]}</a></li>' for t in scenarios.NAMES)
-    return ('<div class="matrix">'
-            + "".join(f"<p>From {SHORT[s]} to</p><ul>{links(s)}</ul>" for s in scenarios.NAMES) + "</div>")
+    return ('<details class="try"><summary>All of them as links</summary><div class="matrix">'
+            + "".join(f"<p>From {SHORT[s]} to</p><ul>{links(s)}</ul>" for s in scenarios.NAMES) + "</div></details>")
 
 
 def routes(name):
@@ -422,20 +422,27 @@ def example(connector, side, s):
              **dict.fromkeys(scenarios.TYPED, f'sql title="The rows of {s["file"]}"')}.get(
                 connector, f'text title="{s["file"]}"'), s["sample"])
         body += (
-            f'<details class="try"><summary>See what it changes</summary>{before}'
+            f"{before}"
             f'<p>{s.get("label", "Without it")}</p>{terminal(runs["without"])}'
-            f"<p>With it</p>{terminal(runs['with'])}</details>"
+            f"<p>With it</p>{terminal(runs['with'])}"
         )
-    return out + [("code", body)]
+    label = "Example, and what it changes" if runs else "Example"
+    return out + [("text", f'<details class="try"><summary>{label}</summary>{body}</details>')]
 
 
 def examples(connector, side):
-    out, names = [], []
-    for c, its, s in settings.load():
-        if (c, its) == (connector, side):
-            names.append(f'<a href="#{side}-{slug(s["name"])}">{s["name"]}</a>')
-            out += example(connector, side, s)
-    return [("wide", f'<p class="names">{" ".join(names)}</p>')] + out
+    return [part for c, its, s in settings.load() if (c, its) == (connector, side) for part in example(connector, side, s)]
+
+
+def glance(connector):
+    """The names of all settings of a connector, as links."""
+    out = ""
+    for side, title in (("both", "Both sides"), ("read", "Reading"), ("write", "Writing")):
+        names = [s["name"] for c, its, s in settings.load() if (c, its) == (connector, side)]
+        if names:
+            links = " ".join(f'<a href="#{side}-{slug(n)}">{n}</a>' for n in names)
+            out += f'<dt>{title}</dt><dd class="names">{links}</dd>'
+    return f'<dl class="glance">{out}</dl>'
 
 
 def render(text, pair=None):
@@ -479,6 +486,8 @@ def render(text, pair=None):
             out.append(("wide", support.all_of_them() if part[1] == "all" else support.one(part[1], inline)))
         elif block == "@tools":
             out.append(("wide", table(speed.tools())))
+        elif part := re.fullmatch(r"@glance (\w+)", block):
+            out.append(("wide", glance(part[1])))
         elif wanted := re.fullmatch(r"@settings (\w+) (\w+)", block):
             out += examples(wanted[1], wanted[2])
         elif block.startswith("<"):
@@ -617,14 +626,12 @@ def menu(current, headings, pages, source=None):
             items += f'<li><a href="{name}.html"{here}>{title}</a>{inner}</li>'
         out += f"<p>{group}</p><ul>{items}</ul>"
         if group == "Start":
-            out += "<p>Load data</p>"
-            for s in scenarios.NAMES:
-                items = ""
-                for t in scenarios.NAMES:
-                    here = ' aria-current="page"' if f"{s}-to-{t}" == current else ""
-                    inner = f'<ul class="parts">{parts(headings)}</ul>' if here else ""
-                    items += f'<li><a href="{route(s, t)}"{here}>to {SHORT[t]}</a>{inner}</li>'
-                out += f'<details{" open" if s == source else ""}><summary>From {SHORT[s]}</summary><ul>{items}</ul></details>'
+            out += '<p>Load data</p><ul><li><a href="index.html#source-and-destination">Source and destination</a></li>'
+            if source:
+                title = route_title(source, current.removeprefix(source + "-to-"))
+                out += (f'<li><a href="{current}.html" aria-current="page">{title}</a>'
+                        f'<ul class="parts">{parts(headings)}</ul></li>')
+            out += "</ul>"
     return out
 
 
@@ -649,16 +656,23 @@ def fill(template, values):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
 
 
-def picker(source, to):
-    """The title of a route: choosing another source or destination opens its page."""
+def picker(source, to, title=True):
+    """The title of a route: choosing another source or destination opens its page.
+
+    Elsewhere it stands above a link to the page that is chosen.
+    """
     def choices(value):
         return "".join(f'<option value="{n}"{" selected" if n == value else ""}>{t}</option>' for n, t in SHORT.items())
 
+    tag, end = f'<h1 class="pick" aria-label="{route_title(source, to)}">', "</h1>"
+    if not title:
+        tag = '<div class="pick">'
+        end = f'</div><p><a class="go" id="go" href="{route(source, to)}">Open <span>{route_title(source, to)}</span></a></p>'
     return (
-        f'<h1 class="pick" aria-label="{route_title(source, to)}">'
+        tag +
         f'<label class="f"><small>Source</small><select id="from" autocomplete="off">{choices(source)}</select></label> '
         f'<span>to</span> '
-        f'<label class="t"><small>Destination</small><select id="to" autocomplete="off">{choices(to)}</select></label></h1>'
+        f'<label class="t"><small>Destination</small><select id="to" autocomplete="off">{choices(to)}</select></label>' + end
     )
 
 
@@ -731,14 +745,14 @@ def main():
             "content": content,
             "toc": toc,
             "around": around,
-            "script": '<script src="../assets/route.js" defer></script>' if source else "",
+            "script": '<script src="../assets/route.js" defer></script>' if source or name == "index" else "",
         })
         write(f"docs/{name}.html", "../", {**meta, "title": f'{meta["title"]} | Elver docs'}, main, sheets)
 
     index = []
     for i, name in enumerate(DOCS):
         meta, text = pages[name]
-        text = text.replace("{{shelf}}", shelf(pages)).replace("{{matrix}}", matrix())
+        text = text.replace("{{shelf}}", shelf(pages)).replace("{{matrix}}", matrix()).replace("{{picker}}", picker("postgres", "duckdb", title=False))
         blocks, headings = render(text.replace("{{routes}}", routes(name) if name in SHORT else ""))
         content = arrange(blocks)
         if name != "index":

@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes Arrow IPC files, also called Feather V2. They hold their own types, so nothing has to be guessed.
 about: Arrow IPC, Feather, pyarrow, Polars, batches, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance arrow
 
 ## What it can do
 
@@ -132,10 +136,12 @@ A file that is compressed as a whole, such as `orders.arrow.gz`, is refused. Arr
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings arrow read
 
 ## Settings for writing
 
 @settings arrow write
+
+## With other connectors
+
+{{routes}}

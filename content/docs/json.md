@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes JSON files: one object on each line, an array of objects, or GeoJSON. Plain, or compressed with gzip or zstd.
 about: lines, arrays, nested objects, GeoJSON, geometry, maps
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance json
 
 ## What it can do
 
@@ -158,12 +162,12 @@ A large file with one object on each line is read in several parts at once. A li
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings json read
 
 ## Settings for writing
 
-Each with an example and what it changes.
-
 @settings json write
+
+## With other connectors
+
+{{routes}}

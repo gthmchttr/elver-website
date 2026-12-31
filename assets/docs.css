@@ -59,7 +59,7 @@ article p code, article li code, article td code, article th code { background: 
 .term .ok { color: var(--good); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
 .term .name { all: unset; color: var(--aqua); } .term .dim { color: var(--deepsoft); }
 
-h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variation-settings: "MONO" 0; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.35em min(0.75em, 4vw); }
+.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variation-settings: "MONO" 0; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.35em min(0.75em, 4vw); }
 .pick label { display: grid; }
 .pick > span { align-self: flex-end; padding-bottom: 0.07em; }
 .pick small { font: 600 0.9375rem/1.4 var(--body); letter-spacing: 0; color: var(--soft); }
@@ -68,10 +68,6 @@ h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variatio
 .pick .f select { color: var(--from); } .pick .t select { color: var(--to); }
 .steps .term { font-size: 0.9375rem; line-height: 1.9; }
 .steps .term .cmd { margin: 0; }
-.menu details { padding: 0.1rem 0; }
-.menu details summary { padding: 0.18rem 0; cursor: pointer; line-height: 1.35; font-weight: 400; }
-.menu details[open] summary { font-weight: 600; }
-.menu details > ul { padding-left: 1.1rem; margin-bottom: 0.4rem; }
 .accepts li + li { margin-top: 0.3rem; }
 .accepts ul { margin: 0.3rem 0 0; }
 .matrix p { font-weight: 600; margin: 0; }
@@ -123,6 +119,11 @@ article .table { max-width: 45rem; }
 #hits a:hover, #hits a:focus { background: var(--sheet); }
 #hits span { color: var(--soft); font-size: 0.9375rem; } #hits small { display: block; color: var(--soft); font-size: 0.875rem; line-height: 1.45; }
 #none:empty { display: none; } #none { padding: 0.8rem; color: var(--soft); }
+.glance { max-width: 64rem; }
+.glance dt { font-weight: 600; margin-top: 0.8rem; }
+.glance dd { margin: 0.3rem 0 0; }
+.go { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 0.5rem; background: var(--to); color: var(--page); font-weight: 600; text-decoration: none; }
+.go:hover { text-decoration: underline; }
 .names { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font: 0.9375rem var(--mono); }
 .try { margin-top: 0.75rem; }
 .try summary { cursor: pointer; color: var(--to); font-weight: 600; }

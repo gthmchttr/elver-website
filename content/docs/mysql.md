@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to MySQL 8.0 and newer, and MariaDB 10.11 and newer, and follows changes through their binary log.
 about: also MariaDB; CDC, change data capture, binary log, binlog, rights, locks, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance mysql
 
 ## What it can do
 
@@ -251,3 +255,7 @@ They are the same for a source and a destination.
 ## Settings for writing
 
 @settings mysql write
+
+## With other connectors
+
+{{routes}}

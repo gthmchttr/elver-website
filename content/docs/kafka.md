@@ -4,9 +4,13 @@ kind: docs
 lead: Reads topics of Apache Kafka into tables, and writes tables into topics.
 about: also Apache Kafka, Redpanda, streaming, topics, events, schema registry, Avro, compaction
 ---
-{{routes}}
-
 > **Consumers need `isolation.level=read_committed`.** This goes for everyone who reads topics that Elver writes. Kafka's own default is `read_uncommitted`. Such a consumer also gets rows of loads that failed, and gets them again when the load is repeated. The writer cannot prevent that.
+
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance kafka
 
 ## What it can do
 
@@ -109,3 +113,7 @@ They go under `from: { kafka: … }` or `to: { kafka: … }`.
 ## Settings of the destination
 
 @settings kafka write
+
+## With other connectors
+
+{{routes}}

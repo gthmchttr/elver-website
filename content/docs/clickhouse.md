@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to ClickHouse over its HTTP interface.
 about: also click house, MergeTree, ReplacingMergeTree, HTTP, rights, read-only user, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance clickhouse
 
 ## What it can do
 
@@ -150,3 +154,7 @@ They are the same for a source and a destination.
 ## Settings for writing
 
 @settings clickhouse write
+
+## With other connectors
+
+{{routes}}

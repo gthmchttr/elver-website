@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes Delta Lake tables, on this machine and in object stores.
 about: also deltalake, lakehouse, Spark, Databricks, DuckDB, Change Data Feed, deletion vectors
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance delta
 
 ## What it can do
 
@@ -125,3 +129,7 @@ Files and row groups are read at the same time. Only the columns you load are re
 ## Settings for writing
 
 @settings delta write
+
+## With other connectors
+
+{{routes}}

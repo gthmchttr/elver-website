@@ -8,7 +8,7 @@ accepts = [
   '''A folder: `data`. Each file and each folder in it becomes a table, and a folder is read at any depth. Files count if they end in `.csv`, `.tsv` or `.txt`''',
   '''A pattern: `*` stands for any text in a name, `?` for one character, `[a-c]` for one of several, and `**` for folders at any depth''',
   '''An address in an object store, such as `s3://bucket/folder`, or one file at `https://`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
-  '''`"-"`: standard input, newer than version 0.1.0. [Shell pipes](pipes.html)''',
+  '''`"-"`: standard input. [Shell pipes](pipes.html)''',
   '''Files that end in `.gz` or `.zst` after that are decompressed''',
 ]
 example = "path: data"
@@ -23,7 +23,7 @@ name = "run"
 default = "`path` is used"
 meaning = "A program to run in place of `path`. What it prints is read once it has succeeded."
 accepts = [
-  '''The program and its arguments, such as `[./orders.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+  '''The program and its arguments, such as `[./orders.sh]`. [Programs](programs.html)''',
 ]
 example = 'run: [./orders.sh]'
 base = ""
@@ -43,7 +43,7 @@ name = "timeout"
 default = "no limit"
 meaning = "How long the program of `run` may take."
 accepts = [
-  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+  '''A time such as `90s`, `10m` or `2h`. [Programs](programs.html)''',
 ]
 example = 'timeout: 10m'
 base = "run: [./orders.sh]"
@@ -235,7 +235,7 @@ accepts = [
   '''One file for each table: `out/{stream}.csv`''',
   '''One file: `out/orders.csv`, if you load a single table''',
   '''An address in an object store, such as `s3://bucket/folder`. This is beta, except for RustFS and MinIO. [Files in a cloud](cloud.html)''',
-  '''`"-"`: standard output, newer than version 0.1.0. [Shell pipes](pipes.html)''',
+  '''`"-"`: standard output. [Shell pipes](pipes.html)''',
   '''The name of a file ends in `.csv`, `.tsv` or `.txt`, or in `.gz` or `.zst` after that''',
 ]
 example = 'path: "out/{stream}.csv"'
@@ -248,7 +248,7 @@ name = "run"
 default = "`path` is used"
 meaning = "A program to run in place of `path`. It gets all rows as its standard input, once."
 accepts = [
-  '''The program and its arguments, such as `[./load.sh]`, newer than version 0.1.0. [Programs](programs.html)''',
+  '''The program and its arguments, such as `[./load.sh]`. [Programs](programs.html)''',
 ]
 example = 'run: [./load.sh]'
 base = ""
@@ -268,7 +268,7 @@ name = "timeout"
 default = "no limit"
 meaning = "How long the program of `run` may take."
 accepts = [
-  '''A time such as `90s`, `10m` or `2h`, newer than version 0.1.0. [Programs](programs.html)''',
+  '''A time such as `90s`, `10m` or `2h`. [Programs](programs.html)''',
 ]
 example = 'timeout: 10m'
 base = "run: [./load.sh]"

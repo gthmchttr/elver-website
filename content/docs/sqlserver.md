@@ -4,7 +4,11 @@ kind: docs
 lead: Reads from and writes to SQL Server 2017 and newer, with CDC through Change Tracking.
 about: MSSQL; CDC, change data capture, Change Tracking, snapshot isolation, rights, locks, types
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance sqlserver
 
 ## What it can do
 
@@ -228,3 +232,7 @@ They are the same for a source and a destination.
 ## Settings for writing
 
 @settings sqlserver write
+
+## With other connectors
+
+{{routes}}

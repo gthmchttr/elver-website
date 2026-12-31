@@ -25,6 +25,8 @@ Or pick a source and a destination, and copy the example.
 
 ## Source and destination
 
+{{picker}}
+
 {{matrix}}
 
 {{shelf}}

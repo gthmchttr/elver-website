@@ -4,7 +4,11 @@ kind: docs
 lead: Reads and writes CSV files, plain or compressed with gzip or zstd.
 about: folders, types, compression
 ---
-{{routes}}
+## Settings at a glance
+
+Each name leads to what it does, what it accepts and an example.
+
+@glance csv
 
 ## What it can do
 
@@ -126,12 +130,12 @@ One large plain file is read in several parts at once. A compressed file is read
 
 ## Settings for reading
 
-Each with an example and what it changes.
-
 @settings csv read
 
 ## Settings for writing
 
-Each with an example and what it changes.
-
 @settings csv write
+
+## With other connectors
+
+{{routes}}
