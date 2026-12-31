@@ -20,7 +20,7 @@ sh install.sh csv duckdb
 - **[Web APIs](connectors.html#web-apis):** `frankfurter`, `nager`, `open-meteo` and `rest`
 - **Beta:** `iceberg` and `rest`. They install like all others, and their pages say what is not tested yet.
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
-- **A certain version:** `sh install.sh --version 0.2.0 csv@0.1.1`
+- **A certain version:** `sh install.sh --version 0.2.1 csv@0.1.1`
 - **It compares every download** with the checksums of the release. If one differs, nothing is installed.
 
 If your shell does not find `elver` then, add the directory to your `PATH`:
@@ -53,7 +53,7 @@ Each program is an archive on the [releases page](https://github.com/gthmchttr/e
 ```sh title="In the folder with the downloads"
 sha256sum --check --ignore-missing SHA256SUMS
 gh attestation verify --repo gthmchttr/elver \
-  elver-0.2.0-x86_64-unknown-linux-gnu.tar.gz
+  elver-0.2.1-x86_64-unknown-linux-gnu.tar.gz
 ```
 
 On a Mac, use `shasum -a 256 --check --ignore-missing SHA256SUMS`. The second line needs the [GitHub command line tool](https://cli.github.com).
@@ -117,7 +117,7 @@ All images are at `ghcr.io/gthmchttr/elver`, for x86-64 and ARM64. One holds the
 
 | Tag | What is in it |
 |---|---|
-| `0.2.0`, `0.2`, `latest` | Elver |
+| `0.2.1`, `0.2`, `latest` | Elver |
 | `csv-0.1.1`, `csv-0.1`, `csv` | The connector for CSV, and the same for every other connector |
 
 Put together an image with what your pipelines need:

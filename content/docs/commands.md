@@ -21,7 +21,7 @@ about: options, output, exit codes
 
 ## init
 
-Writes a file to start from, with every setting explained in it.
+Writes a file to start from, with every setting explained in it. Without `--from` or `--to`, it asks: it lists the installed connectors that can be a source, or a destination, and takes a number or a name. Where nobody can answer, as in a script, it says what is missing and stops.
 
 ```sh title="In your shell"
 elver init orders.yaml --from postgres --to duckdb
