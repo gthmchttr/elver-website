@@ -26,7 +26,7 @@ DIST = HERE / "dist"
 GROUPS = {
     "Start": ["index", "install", "upgrade"],
     "Connectors": [*sorted(scenarios.NAMES), "cloud"],
-    "Web APIs": ["frankfurter", "nager", "open-meteo", "rest"],
+    "Web APIs": ["frankfurter", "nager", "openholidays", "open-meteo", "nws", "rest"],
     "Reference": ["commands", "pipeline-file", "connectors", "bad-rows", "types", "speed"],
     "Running it": ["schedule", "follow", "pipes", "programs", "before-you-go-live", "troubleshooting"],
     "Inside Elver": ["loading", "building-a-connector", "glossary"],

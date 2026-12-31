@@ -17,7 +17,7 @@ sh install.sh csv duckdb
 - **Files:** `arrow`, `avro`, `csv`, `excel`, `json`, `lines` (fixed-width and logfmt) and `parquet`
 - **Tables of a data lake:** `delta` and `iceberg`
 - **Databases and streams:** `clickhouse`, `duckdb`, `kafka`, `mysql` (also for MariaDB), `postgres`, `sqlite` and `sqlserver`
-- **[Web APIs](connectors.html#web-apis):** `frankfurter`, `nager`, `open-meteo` and `rest`
+- **[Web APIs](connectors.html#web-apis):** `frankfurter`, `nager`, `openholidays`, `open-meteo`, `nws` and `rest`
 - **Beta:** `iceberg` and `rest`. They install like all others, and their pages say what is not tested yet.
 - **Everything goes to `~/.local/bin`.** Another place: `sh install.sh --dir /opt/elver csv duckdb`
 - **A certain version:** `sh install.sh --version 0.2.1 csv@0.1.1`
@@ -72,14 +72,15 @@ You need:
 - For the Kafka connector also CMake and Perl
 - An internet connection: the DuckDB connector downloads the official DuckDB library while it builds
 
-This builds the command and all twenty connectors. Leave out the ones you do not need.
+This builds the command and all twenty-two connectors. Leave out the ones you do not need.
 
 ```sh title="In your shell"
 git clone https://github.com/gthmchttr/elver
 cd elver
 (cd core && cargo build --release --locked)
 for c in arrow avro clickhouse csv delta excel iceberg json kafka lines parquet duckdb mysql postgres \
-  sqlite sqlserver frankfurter nager open-meteo rest; do
+  sqlite sqlserver frankfurter nager openholidays \
+  open-meteo nws rest; do
   (cd connectors/$c && cargo build --release --locked)
 done
 ```
@@ -97,9 +98,9 @@ cp connectors/*/target/release/elver-connector-{mysql,postgres} \
   ~/.local/bin/
 cp connectors/*/target/release/elver-connector-{sqlite,sqlserver} \
   ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{frankfurter,nager} \
+cp connectors/*/target/release/elver-connector-{frankfurter,nager,openholidays} \
   ~/.local/bin/
-cp connectors/*/target/release/elver-connector-{open-meteo,rest} \
+cp connectors/*/target/release/elver-connector-{open-meteo,nws,rest} \
   ~/.local/bin/
 ```
 

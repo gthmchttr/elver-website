@@ -16,10 +16,12 @@ Four connectors load from web APIs. They are sources only, and go into every des
 
 - [Frankfurter](frankfurter.html): exchange rates of central banks.
 - [Nager.Date](nager.html): public holidays.
+- [OpenHolidays](openholidays.html): public and school holidays.
 - [Open-Meteo](open-meteo.html): weather history and forecasts.
+- [National Weather Service](nws.html): US weather and alerts.
 - [Any web API](rest.html): any other API that answers in JSON.
 
-`read: resume` loads only new days in Frankfurter and Open-Meteo, and new rows or days in `rest` where the description says which they are. Nager.Date is always read in full. `write: merge` needs a database or Kafka as destination; into files, use `append`. Into Kafka, name `append` or `merge`, because a topic cannot be replaced. `read: cursor` is not possible with a web API.
+`read: resume` loads only new days in Frankfurter and Open-Meteo, new observations of the National Weather Service, and new rows or days in `rest` where the description says which they are. Nager.Date and OpenHolidays are always read in full. `write: merge` needs a database or Kafka as destination; into files, use `append`. Into Kafka, name `append` or `merge`, because a topic cannot be replaced. `read: cursor` is not possible with a web API.
 
 [Iceberg](iceberg.html) is beta: it is tested with Apache's own test catalog, not yet with others.
 
