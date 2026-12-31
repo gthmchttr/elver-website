@@ -59,7 +59,20 @@ The bad rows of `orders` are now in `orders_errors`. To use another name, write 
 
 1. Save them to a file: `elver errors orders.yaml orders > fix.csv`
 2. Correct the file.
-3. Load it with a pipeline of its own that uses `write: append` or `write: merge`, or put it next to the other files.
+3. Load it with a pipeline of its own, which names the table and the key:
+
+```yaml title="fix.yaml"
+from:
+  csv:
+    path: fix.csv
+    stream: orders
+    types: { orders: { total: "decimal(12,2)" } }
+to: { duckdb: { path: warehouse.duckdb } }
+streams: [orders]
+settings: { write: merge, key: id }
+```
+
+If `orders.yaml` replaces the table on each run, correct the source too. Its next run removes these rows again.
 
 ## Good to know
 

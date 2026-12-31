@@ -2,24 +2,29 @@ title: Documentation
 menu: Overview
 description: Load data between Arrow, Avro, CSV, Delta Lake, Excel, Iceberg, JSON, Parquet, fixed-width, logfmt, Kafka, ClickHouse, MySQL, Postgres, SQL Server, SQLite and DuckDB with Elver. Pick a source and a destination.
 kind: docs
-lead: Pick a source and a destination. Each page has an example, every setting, the speed, the limits and a guide.
+lead: Pick a source and a destination. Each page has an example, a guide, the speed, types and limits.
 about: every page of the docs
 ---
+## Your first load
+
+[Install Elver](install.html), then let it write a pipeline file:
+
+```sh title="In your shell"
+elver install csv duckdb
+elver init orders.yaml --from csv --to duckdb
+```
+
+Open `orders.yaml` and fill in `path` twice: the folder of your CSV files, and a name for the database, such as `warehouse.duckdb`. Then load:
+
+```sh title="In your shell"
+elver check orders.yaml
+elver run orders.yaml
+```
+
+Or pick a source and a destination, and copy the example.
+
+## Source and destination
+
 {{matrix}}
-
-## Web APIs
-
-Four connectors load from web APIs. They are sources only, and go into every destination. Open-Meteo and `rest` are beta.
-
-- [Frankfurter](frankfurter.html): exchange rates of central banks.
-- [Nager.Date](nager.html): public holidays.
-- [Open-Meteo](open-meteo.html): weather history and forecasts.
-- [Any web API](rest.html): any other API that answers in JSON.
-
-## New here?
-
-1. [Install Elver](install.html).
-2. Pick a source and a destination above, and copy the example.
-3. Run `elver check`, `elver plan` and `elver run`.
 
 {{shelf}}

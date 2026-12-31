@@ -80,7 +80,10 @@ Each run adds the messages that came since the last one. The destination keeps t
 - **If snapshots expired** before they were loaded, it stops too.
 
 @when from=delta
-- **If rows were updated or deleted,** it stops with `read in full again`. With a Change Data Feed and `key`, [every change](#follow) can be loaded.
+- **If rows were updated or deleted,** it stops with `read in full again`.
+
+@when from=delta to=databases
+- **With a Change Data Feed and `key`,** [every change](#follow) can be loaded.
 
 # follow
 title: Every change, with deletes

@@ -54,26 +54,6 @@ TO = {
     "sqlserver": "{ url: ${MSSQL_URL} }", "sqlite": "{ path: copy.db }", "duckdb": "{ path: warehouse.duckdb }",
 }
 
-# An example of settings for one table.
-OWN = {
-    **dict.fromkeys(["arrow", "avro", "parquet"], "from: { nanoseconds: cut }"),
-    "csv": 'from: { delimiter: ";" }', "excel": "from: { sheet: Summary }", "json": "from: { sample_rows: 0 }",
-    "lines": "from: { duplicate_keys: last }",
-    "delta": "from: { key: id }",
-    "iceberg": "from: { key: id }",
-    "kafka": "from: { value: raw }",
-    **dict.fromkeys(["clickhouse", "duckdb", "mysql", "postgres", "sqlite", "sqlserver"], 'from: { where: "total > 100" }'),
-}
-OWN_TO = {
-    **dict.fromkeys(FILES, "to: { partition_by: country }"),
-    "clickhouse": "to: { lock_timeout: 60 }",
-    "delta": "to: { partition_by: country }",
-    "iceberg": "to: { partition_by: month(updated_at) }",
-    "kafka": "to: { partitions: 12 }",
-    "mysql": "to: { json_type: longtext }", "postgres": "to: { json_type: jsonb }",
-    "sqlserver": "to: { lock_timeout: 60 }",
-}
-
 # In the order of the menu: how it is called after "Load from Postgres to DuckDB,".
 LABELS = {
     "all": "everything each time",

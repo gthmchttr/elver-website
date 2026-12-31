@@ -2,7 +2,7 @@ title: Read and write modes
 description: What each Elver connector can read and write, and what every mode does.
 kind: docs
 lead: Every load answers two questions: what to read, and how to write it.
-about: full, cursor, resume, append, replace, merge, change data capture, CDC
+about: incremental loads, upsert, full, cursor, resume, append, replace, merge, change data capture, CDC
 ---
 ## What each connector supports
 
@@ -92,7 +92,7 @@ With `append`, rows that share the newest value wait for a later run, because mo
 
 ## read: resume
 
-Continues from where the source itself says the last run ended.
+Continues from where the source itself says the last run ended. Like a cursor, it makes a load incremental.
 
 - **Postgres:** a place in its change log, which covers updates and deletes. [Prepare Postgres](postgres.html#cdc) first.
 - **MySQL and MariaDB:** a place in the binary log, which covers updates and deletes. [Prepare MySQL](mysql.html#cdc) first.
@@ -124,7 +124,7 @@ settings: { read: { cursor: id }, write: append }
 
 ## write: merge
 
-Finds rows by their key. A row whose key exists is updated, and any other row is added. If a key arrives more than once in a load, the newest row wins.
+Finds rows by their key, also called an upsert. A row whose key exists is updated, and any other row is added. If a key arrives more than once in a load, the newest row wins.
 
 The key is the primary key of the source. If it has none, name the columns:
 

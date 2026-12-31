@@ -34,7 +34,13 @@ For files in a cloud or on the web, `storage` holds [logins and servers](cloud.h
 
 What to read on each run. [When to use which](connectors.html).
 
-@accepts read
+- `full`: reads everything on every run. Always complete, and simplest for small tables.
+- `{ cursor: column }`: reads only the rows whose value in that column is above the highest one loaded so far. The column must grow with every new or changed row, such as `updated_at` or a rising `id`. It does not see deleted rows.
+- `resume` from Postgres, MySQL, MariaDB and SQL Server: reads every change since the last run, updates and deletes included.
+- `resume` from Delta Lake: reads the rows added since the last run. With a Change Data Feed and `key`, updates and deletes too.
+- `resume` from Iceberg: reads the rows added since the last run.
+- `resume` from Kafka: reads the messages that came since the last run. With `changes: true`, updates and deletes too.
+- `resume` from Arrow, Avro, CSV, Excel, JSON, Parquet, fixed-width and logfmt files: reads only files that were not loaded before.
 
 **If left out:** `full`. With `write: append` it is `resume`.
 
@@ -46,7 +52,10 @@ settings: { read: { cursor: updated_at } }
 
 How to write it. [When to use which](connectors.html).
 
-@accepts write
+- `replace`: swaps the old contents for the new, all at once at the end. Needs `read: full`. Not into Kafka.
+- `append`: adds rows and leaves the existing ones alone.
+- `merge` into Kafka: writes the last row of each key into a compacted topic. A deleted row is a message without a value.
+- `merge`: updates the rows whose key exists, and adds the others. After `resume` from Postgres, MySQL, MariaDB, SQL Server or a Delta Lake Change Data Feed, it also removes rows that were deleted. Not for files.
 
 **If left out:** `replace` with `read: full`, and `merge` with the others.
 
@@ -58,7 +67,8 @@ settings: { read: full, write: merge }
 
 The column or columns that identify a row. `merge` finds rows by it.
 
-@accepts key
+- One column: `key: id`
+- Several columns, if only together they identify a row: `key: [order_id, line]`
 
 **If left out:** the primary key of the source.
 
@@ -75,7 +85,11 @@ streams:
 
 Another name in the destination.
 
-@accepts as
+- A name: `as: people`
+- A schema and a name, with a dot between them: `as: crm.people`. In MySQL, a schema is a database.
+- A dot is part of the name of a topic: `as: crm.people`
+- A namespace and a name, with a dot between them: `as: raw.orders`
+- It is the whole name. Without a schema, the table goes into the default one.
 
 **If left out:** the same name, as the destination [would write it](#names-in-the-destination).
 
@@ -90,11 +104,16 @@ Settings of the two connectors for one table, in place of those at the top of th
 
 Under `from`:
 
-@accepts from
+- Any setting of the source that is not about the connection, such as an address or a database file.
+- `null` gives a setting its default back: `from: { where: null }`
+- `null` gives a setting its default back: `from: { key: null }`
+- `null` gives a setting its default back: `from: { types: null }`
+- A `path` of its own: all files found there are this table.
 
 Under `to`:
 
-@accepts to
+- Any setting of the destination that is not about the connection, such as an address or a database file.
+- A `path` of its own, for example in another folder.
 
 ```yaml part
 from: { csv: { path: exports } }
@@ -137,7 +156,8 @@ streams:
 
 Load only these. The others are not even read.
 
-@accepts columns
+- One column: `columns: id`
+- A list: `columns: [id, name]`. Include the columns that `key` and the cursor use.
 
 **If left out:** all columns.
 
@@ -150,7 +170,10 @@ streams:
 
 How many bad rows to leave out of each table before the load fails.
 
-@accepts max_rejected
+- `0`: the first bad row stops the load of that table.
+- A higher number: up to that many bad rows are left out of each table and reported. One more stops its load.
+- A share: `2%` of the rows of each table.
+- `all`: any number, even if no good row is left. With a number or a share, a full read in which every row is bad still fails.
 
 **If left out:** `0`, so one bad row stops the load. With `errors`, it is `1000`.
 
@@ -162,7 +185,9 @@ settings: { max_rejected: 100 }
 
 Whether to save the bad rows, and where. [Bad rows](bad-rows.html) shows what is saved and how to correct it.
 
-@accepts errors
+- `true`: saves the bad rows of `orders` in `orders_errors`, next to it.
+- A name with `{stream}` in it: `errors: "bad_{stream}"` saves them in `bad_orders`.
+- `false`: does not save them.
 
 **If left out:** `false`.
 
@@ -174,7 +199,9 @@ settings: { errors: true }
 
 Whether the tables are loaded as one. Files, Delta tables, Iceberg tables and topics of Kafka cannot be written this way.
 
-@accepts together
+- `false`: each table is read and committed on its own, so one can succeed while another fails.
+- `true`: all tables are read as of the same moment and appear at the same moment. If one fails, none is changed.
+- `true`: all tables appear at the same moment. Topics are looked at one after another, not as of one moment.
 
 **If left out:** `false`. Each table is read and committed on its own.
 
@@ -186,7 +213,9 @@ settings: { together: true }
 
 How often to commit.
 
-@accepts profile
+- `auto`: a full read is one commit. Reading with a cursor makes several for tables above 10 GB. `resume` always makes several.
+- `small`: one commit for each table. If the load fails, it starts again.
+- `large`: several commits, and a failed load continues after the last one. With `read: full`, parts of the table are read at different moments.
 
 **If left out:** `auto`.
 
@@ -198,7 +227,8 @@ settings: { profile: large }
 
 How many lanes move data at a time.
 
-@accepts parallelism
+- `1`: one lane, which keeps the order of rows and is easiest on the source.
+- A higher number: up to that many lanes read and write at the same time.
 
 **If left out:** one for each processor core.
 
@@ -210,7 +240,7 @@ settings: { parallelism: 2 }
 
 The name under which the pipeline finds its saved place.
 
-@accepts name
+- Any text. Keep it the same when you rename the file, and the pipeline continues where it stopped.
 
 **If left out:** the file name without `.yaml`.
 

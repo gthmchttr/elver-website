@@ -6,9 +6,7 @@ about: how values travel
 ---
 ## What each type becomes
 
-It depends on both sides, so the table is on the page of each route:
-
-{{matrix}}
+It depends on both sides, so the table is on the page of each [source and destination](index.html#source-and-destination), under Types.
 
 ## What Elver never does
 

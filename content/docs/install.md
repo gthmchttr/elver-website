@@ -1,15 +1,9 @@
 title: Install
 description: Install Elver on Linux or macOS from a release, build it from source, or use the container images.
 kind: docs
-lead: Elver is one command, `elver`, and one small program for each connector. Download them ready to run, build them from source, or use a container image.
+lead: Elver is one command, `elver`, and one small program for each connector. [Download them](#download-a-release) ready to run, [build them from source](#build-from-source), or use a [container image](#container-images).
 about: from a release, from source, or as a container
 ---
-| | [Download a release](#download-a-release) | [Build from source](#build-from-source) | [Container image](#container-images) |
-|---|---|---|---|
-| Good for | Most people | The newest state of the program, or your own changes | Servers and job runners that run containers |
-| Runs on | Linux and macOS | Linux and macOS | Anything that runs Linux containers |
-| Needs | `curl` and `tar` | Rust and a C and C++ compiler | Docker or Podman |
-
 ## Download a release
 
 The installer needs no administrator. Name the connectors you want, for example the ones for CSV and DuckDB:
@@ -178,6 +172,14 @@ docker run --rm \
 - **For a server in another container,** add `--network` with the name of its network, and use the name of that container as the host.
 - **Several variables:** repeat `-e`, or put them in a file and use `--env-file`.
 - **Keys for a cloud** go the same way: `-e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY`
+
+## The three ways compared
+
+| | [Download a release](#download-a-release) | [Build from source](#build-from-source) | [Container image](#container-images) |
+|---|---|---|---|
+| Good for | Most people | The newest state of the program, or your own changes | Servers and job runners that run containers |
+| Runs on | Linux and macOS | Linux and macOS | Anything that runs Linux containers |
+| Needs | `curl` and `tar` | Rust and a C and C++ compiler | Docker or Podman |
 
 ## Next
 

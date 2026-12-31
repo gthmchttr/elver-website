@@ -16,7 +16,7 @@ Each folder in `lake` is one table.
 The tables are those of the namespace `lake`.
 
 @when from=files
-This loads two tables from {{from}} into {{to}}. Each subfolder of `data` is one table. Save it as `{{file}}`.
+This loads two tables from {{from}} into {{to}}. Each file or subfolder of `data` is one table. Save it as `{{file}}`.
 
 @pair yaml
 
@@ -31,6 +31,10 @@ A topic cannot be replaced, so the pipeline names `write`. With `full` and `appe
 
 @environment
 
+If Elver is not here yet, [get it](install.html). The connectors are programs of their own:
+
+@pair install
+
 Then run it. `check` reaches both ends, `plan` says what will happen and why, and `run` loads.
 
 <div class="steps"><div class="term"><p class="cmd">elver check {{file}}</p><p class="cmd">elver plan {{file}}</p><p class="cmd">elver run {{file}}</p></div></div>
@@ -39,37 +43,25 @@ This is what `run` prints:
 
 @pair run
 
-## Settings
+@recommended
 
-Only `from`, `to` and `streams` are needed. Everything else has a default, and every name links to an example.
+## Guide
 
-### What to load, and how
+Every way to load from {{from}} to {{to}}. Each file here is complete: copy it, and change the names.
 
-These go under `settings` for all tables, or under one table for that table alone.
-
-@options stream
-
-These go under `settings` and apply to the whole load. `name` stands at the top of the file.
-
-@options load
-
-### Source: {{from}}
-
-They go under `from`, next to the name of the connector.
-
-@options from
-
-### Destination: {{to}}
-
-They go under `to`, next to the name of the connector.
-
-@options to
+@guide
 
 ## Speed
 
 @pair speed
 
 [How it was measured](speed.html), and what makes a load faster.
+
+## Types
+
+What each type becomes on this route. Values are never rounded or cut.
+
+@pair types
 
 ## Limits
 
@@ -329,18 +321,6 @@ They go under `to`, next to the name of the connector.
 @when to=parquet
 - **`numeric` without a precision** is written as text, because Parquet decimals have a fixed one.
 - **A new column** is only in new files. Some programs need to be told to read files with different columns together.
-
-## Guide
-
-Every way to load from {{from}} to {{to}}. Each file here is complete: copy it, and change the names.
-
-@guide
-
-## Types
-
-What each type becomes on this route. Values are never rounded or cut.
-
-@pair types
 
 ## Read next
 

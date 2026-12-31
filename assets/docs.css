@@ -72,10 +72,6 @@ h1.pick { font: 700 clamp(1.9rem, 5vw, 3.1rem)/1.2 var(--display); font-variatio
 .menu details summary { padding: 0.18rem 0; cursor: pointer; line-height: 1.35; font-weight: 400; }
 .menu details[open] summary { font-weight: 600; }
 .menu details > ul { padding-left: 1.1rem; margin-bottom: 0.4rem; }
-.options tbody th { white-space: nowrap; font-weight: 400; }
-.options td > * + * { margin-top: 0.45rem; }
-.options .left { color: var(--soft); font-size: 0.9375rem; }
-.options code { overflow-wrap: anywhere; }
 .accepts li + li { margin-top: 0.3rem; }
 .accepts ul { margin: 0.3rem 0 0; }
 .matrix p { font-weight: 600; margin: 0; }
@@ -151,9 +147,6 @@ article .table { max-width: 45rem; }
   .support.one :is(th, td) { border: 0; padding: 0; min-width: 0 !important; }
   .support.one .side { padding-top: 1.4rem; }
   .support.one td:last-child { grid-column: 1 / -1; color: var(--soft); font-size: 0.9375rem; }
-  .options thead { display: none; }
-  .options tr { display: block; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
-  .options :is(th, td) { display: block; border: 0; padding: 0; margin-top: 0.3rem; min-width: 0 !important; }
 }
 @media (min-width: 40rem) {
   .routes { grid-template-columns: max-content 1fr; align-items: center; }

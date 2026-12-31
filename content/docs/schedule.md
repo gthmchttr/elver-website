@@ -54,11 +54,11 @@ The exit code says how a run ended. Let your job runner send an alert for anythi
 
 `elver run orders.yaml --json` prints one JSON document with the rows of each table, and what failed and why.
 
+If a source or destination is briefly out of reach, Elver tries again by itself, with longer and longer pauses, before it gives up.
+
 ## Two runs at once
 
 A second run of the same pipeline is refused while the first one is still going. If this happens often, run it less often.
-
-If a source or destination is briefly out of reach, Elver tries again by itself, with longer and longer pauses, before it gives up.
 
 ## In a container
 

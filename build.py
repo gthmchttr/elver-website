@@ -14,7 +14,6 @@ import re
 import shutil
 from pathlib import Path
 
-import accepts
 import scenarios
 import settings
 import speed
@@ -251,13 +250,13 @@ def for_route(text, source, to):
             continue
         blocks.append(block[when.end():] if when else block)
     # Lists that stood apart only because of their conditions are one list again.
-    text = blocks[0]
+    text = "".join(blocks[:1])
     for before, block in zip(blocks, blocks[1:]):
         same = all(re.match(r"- |\d+\. ", b) for b in (before, block)) and before[0] == block[0] or (
             before[0].isdigit() and block[0].isdigit())
         text += ("\n" if same else "\n\n") + block
     words = {"from": SHORT[source], "to": SHORT[to], "source": source, "target": to, "file": "orders.yaml"}
-    text = text.replace("](from.html)", f"]({source}.html)").replace("](to.html)", f"]({to}.html)")
+    text = text.replace("](from.html", f"]({source}.html").replace("](to.html", f"]({to}.html")
     return re.sub(r"\{\{(from|to|source|target|file)\}\}", lambda m: words[m[1]], text)
 
 
@@ -290,6 +289,8 @@ def of_route(name, source, to):
     """The part of a page that `@pair name` stands for."""
     if name == "yaml":
         return pipeline_code("all", source, to)
+    if name == "install":
+        return code('sh title="In your shell"', "elver install " + " ".join(dict.fromkeys((source, to))))
     if name == "types":
         return types_table(source, to)
     if name == "speed":
@@ -319,62 +320,20 @@ def bullets(lines):
     return '<ul class="accepts">' + "".join(items) + "</ul>"
 
 
-def options(which, source, to):
-    """Every setting that this source and destination take, with what each accepts."""
-    merges, both = to not in scenarios.FILES, to not in scenarios.FILES and source not in scenarios.FILES
-    rows = []
+def recommended(source, to):
+    """The settings worth a look for this source and destination, and where all of them are."""
+    text = for_route("\n\n" + (HERE / "content/recommended.md").read_text(), source, to).strip()
+    if text:
+        text = "### Recommended settings\n\nThe example works without them. They help with this source and destination:\n\n" + text + "\n\n"
+    sides = " and ".join(dict.fromkeys(f"[{SHORT[c]}]({c}.html#{settings_of(c)})" for c in (source, to)))
+    return render(text + f"All settings: {sides}, and those of [the pipeline file](pipeline-file.html), "
+                  "such as `read`, `write` and `errors`.")[0]
 
-    def add(name, meaning, default, example, link, lines=None):
-        left = f"If left out: {default}" if default else "Required"
-        shown = " ".join(f"<code>{html.escape(line)}</code>" for line in example.split("\n"))
-        lines = lines or accepts.of(name, source, to)
-        given = "" if any(f"`{example}`" in line for line in lines) else f'<p class="left">Example: {shown}</p>'
-        rows.append(f'<tr><th scope="row"><a href="{link}"><code>{name}</code></a></th>'
-                    f"<td><p>{inline(meaning)}</p>{bullets(lines)}"
-                    f'<p class="left">{inline(left)}</p>{given}</td></tr>')
 
-    page = "pipeline-file.html#"
-    if which == "stream":
-        add("read", "What to read on each run.", "`full`",
-            "read: resume" if source == "kafka" else "read: { cursor: updated_at }", page + "read")
-        add("write", "How to write it.", "`merge` if there is a key, as a topic cannot be replaced" if to == "kafka"
-            else "`replace` after a full read" + (", or else `merge`" if merges else ""),
-            "write: merge" if merges else "write: append", page + "write")
-        if merges:
-            add("key", "The columns that identify a row, for `merge`.",
-                "the key of the messages with `changes: true`, else none" if source == "kafka"
-                else "the primary key of the source" if source not in (*scenarios.STORED, "iceberg") else f"`key` under `{source}`",
-                "key: [order_id, line]", page + "key")
-        add("columns", "Load only these columns.", "all of them", "columns: [id, name]", page + "columns")
-        add("max_rejected", "How many bad rows to leave out of each table before the load fails.", "`0`, or `1000` with `errors`",
-            "max_rejected: 100", page + "max-rejected")
-        add("errors", "Whether to save the bad rows, and where.", "`false`", "errors: true", page + "errors")
-        add("as", "Another name in the destination. Only under a table.", "the same name", "as: old_orders", page + "as")
-        add("from", f"Settings of {SHORT[source]} for this table alone. Only under a table.", "those at the top of the file",
-            scenarios.OWN[source], page + "from-and-to")
-        if to in scenarios.OWN_TO:
-            add("to", f"Settings of {SHORT[to]} for this table alone. Only under a table.",
-                "those at the top of the file", scenarios.OWN_TO[to], page + "from-and-to")
-    elif which == "load":
-        if merges and to not in ("delta", "iceberg", "kafka"):
-            add("together", "Whether the tables are loaded as one.", "`false`", "together: true", page + "together")
-        if both:
-            add("profile", "How often to commit.", "`auto`", "profile: large", page + "profile")
-        add("parallelism", "How many lanes move data at a time.", "one for each processor core", "parallelism: 2",
-            page + "parallelism")
-        add("name", "The name under which the pipeline finds its saved place.", "the name of the file", "name: orders",
-            page + "name")
-        if "iceberg" in (source, to) or source in scenarios.STORED or to in scenarios.STORED:
-            add("storage", "Logins and servers for files in a cloud or on the web. It stands at the top of the file.",
-                "found where the tools of each cloud keep them", "storage: { s3://acme-lake: { region: eu-central-1 } }",
-                "cloud.html#settings")
-    else:
-        connector, side = (source, "read") if which == "from" else (to, "write")
-        for c, its, s in settings.load():
-            if c == connector and its in (side, "both"):
-                add(s["name"], s["meaning"], s.get("default"), s["example"], f"{c}.html#{its}-{slug(s['name'])}", s["accepts"])
-    return ('<div class="table options"><table><thead><tr><th scope="col">Setting</th>'
-            f'<th scope="col">What it does and accepts</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+def settings_of(connector):
+    """The heading of its page under which the settings begin."""
+    title = re.search(r"(?m)^## (Settings .+)$", (HERE / f"content/docs/{connector}.md").read_text())
+    return slug(title[1])
 
 
 def guide(source, to):
@@ -504,10 +463,8 @@ def render(text, pair=None):
         elif part := re.fullmatch(r"@pair (\w+)", block):
             kind = "wide" if part[1] in ("types", "speed") else "code"
             out.append((kind, of_route(part[1], *pair)))
-        elif part := re.fullmatch(r"@accepts (\w+)", block):
-            out.append(("text", bullets(accepts.of(part[1]))))
-        elif part := re.fullmatch(r"@options (\w+)", block):
-            out.append(("wide", options(part[1], *pair)))
+        elif block == "@recommended":
+            out += recommended(*pair)
         elif block == "@guide":
             out += guide(*pair)
         elif part := re.fullmatch(r"@example (\w+)", block):
@@ -803,14 +760,14 @@ def main():
         title = route_title(source, to)
         meta = {
             "title": title, "kind": "docs",
-            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, every setting, speed, limits and a guide.",
+            "description": f"Load data from {SHORT[source]} to {SHORT[to]} with Elver: an example, a guide, the speed, types and limits.",
         }
         blocks, headings = render(text, (source, to))
         write_page(f"{source}-to-{to}", meta, picker(source, to) + arrange(blocks), headings, "", source)
         ways = ", ".join(scenarios.label(n, source) for n in scenarios.scenarios(source, to))
         if source in scenarios.FOLLOWED:
             ways += ". CDC (change data capture)"
-        index.append([route(source, to), title, "", f"Example, settings, speed, limits and guide: {ways}."])
+        index.append([route(source, to), title, "", f"Example, guide, speed, types and limits: {ways}."])
 
     write_search(index)
 
